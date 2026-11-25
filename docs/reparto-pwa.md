@@ -108,7 +108,9 @@ La pestaña **ENTREGAS** del admin pasa a ser el panel de despacho. Todo sale de
 
 - **Contadores clicables**: Hoy, Pendientes, Entregados, Vencidos y Sin
   repartidor filtran la tabla. «Pendientes» usa el scope `pendientes=1`, así que
-  comparte la lista de estados no finales con los contadores.
+  comparte la lista de estados no finales con los contadores. «Vencidos» además
+  excluye entregas cuya orden ya está `DELIVERED`: son deuda histórica y siguen
+  visibles en el histórico (`incluirCerrados`), pero no cuentan como atraso.
 - **Despacho**: sección con las entregas pendientes de hoy sin `assignedTo`
   (`pendientes=1&sinAsignar=1`). Cada fila permite elegir un repartidor activo
   y llama a `PATCH /deliveries/:id/assign`. El servidor registra la auditoría

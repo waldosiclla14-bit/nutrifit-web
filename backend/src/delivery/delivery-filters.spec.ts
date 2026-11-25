@@ -1,4 +1,4 @@
-import { DeliveryStatus } from '@prisma/client';
+import { DeliveryStatus, OrderStatus } from '@prisma/client';
 import {
   DELIVERY_ORDER_BY,
   buildDeliveryWhere,
@@ -112,13 +112,22 @@ describe('buildDeliveryWhere', () => {
     expect(where.AND).toContainEqual({ deliveryDay: { gte: '2026-11-16', lte: '2026-11-22' } });
   });
 
-  it('vencidos: solo días anteriores y estados no finales', () => {
+  it('vencidos: solo días anteriores, estados no finales y orden no entregada', () => {
     const where = buildDeliveryWhere({ vencidos: '1' }) as any;
     const hoy = todayChileISO();
     expect(where.AND).toContainEqual({ deliveryDay: { lt: hoy } });
     expect(where.AND).toContainEqual({ status: { in: ESTADOS_PENDIENTES } });
+    expect(where.AND).toContainEqual({ order: { status: { not: OrderStatus.DELIVERED } } });
     expect(ESTADOS_PENDIENTES).not.toContain(DeliveryStatus.DELIVERED);
     expect(ESTADOS_PENDIENTES).not.toContain(DeliveryStatus.CANCELLED);
+  });
+
+  it('el filtro de orden entregada no se aplica a otros scopes', () => {
+    const hoy = todayChileISO();
+    const pendientes = buildDeliveryWhere({ day: hoy, pendientes: true }) as any;
+    const completos = buildDeliveryWhere({ incluirCerrados: true }) as any;
+    expect(pendientes.AND).not.toContainEqual({ order: { status: { not: OrderStatus.DELIVERED } } });
+    expect(completos.AND).toBeUndefined();
   });
 
   it('pendientes usa la lista de estados no finales, no la visible por defecto', () => {

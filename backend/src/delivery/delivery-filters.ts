@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { DeliveryStatus, Prisma } from '@prisma/client';
+import { DeliveryStatus, OrderStatus, Prisma } from '@prisma/client';
 import { startOfChileDay, todayChileISO } from '../common/date-range';
 import { ESTADOS_PENDIENTES, ESTADOS_VISIBLES } from './delivery-rules';
 
@@ -11,7 +11,8 @@ import { ESTADOS_PENDIENTES, ESTADOS_VISIBLES } from './delivery-rules';
  * - Hoy:       deliveryDay = hoy (Chile), sin canceladas ni reprogramadas.
  * - Pendientes: de Hoy, estados no finales.
  * - Entregados: de Hoy, estado DELIVERED.
- * - Vencidos:  deliveryDay < hoy y estado no final. Nunca se suman a Pendientes.
+ * - Vencidos:  deliveryDay < hoy y estado no final, cuya orden no esté ya
+ *              DELIVERED. Nunca se suman a Pendientes.
  * - Semana:    deliveryDay entre lunes y domingo de la semana Chile.
  */
 export type DeliveryScope = {
@@ -100,6 +101,9 @@ export function buildDeliveryWhere(scope: DeliveryScope = {}): Prisma.DeliveryWh
     // Atrasadas: día anterior al de hoy, todavía sin estado final.
     and.push({ deliveryDay: { lt: todayChileISO() } });
     and.push({ status: { in: ESTADOS_PENDIENTES } });
+    // Deuda histórica: órdenes ya DELIVERED cuyo registro de entrega quedó en
+    // un estado no final. No son trabajo pendiente y no se reescribe su fila.
+    and.push({ order: { status: { not: OrderStatus.DELIVERED } } });
   } else if (truthy(scope.incluirCerrados)) {
     // Sin recorte por fecha: histórico completo.
   } else if (scope.day) {

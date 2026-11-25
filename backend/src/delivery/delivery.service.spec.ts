@@ -371,6 +371,8 @@ describe('DeliveryService', () => {
 
       const hoyWhere = prismaMock.delivery.groupBy.mock.calls[0][0].where;
       expect(hoyWhere).toEqual(buildDeliveryWhere({ day: counters.hoy.dia }));
+      const vencidosWhere = prismaMock.delivery.count.mock.calls[0][0].where;
+      expect(vencidosWhere).toEqual(buildDeliveryWhere({ vencidos: true }));
       expect(counters.hoy.dia).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     });
 
