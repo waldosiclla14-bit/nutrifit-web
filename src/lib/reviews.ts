@@ -1,11 +1,9 @@
 import type { UserReview } from '@/types';
-import { API_BASE } from '@/lib/api';
 
-// El backend expone las rutas bajo el prefijo global `/api` (main.ts:
-// setGlobalPrefix('api')). Sin ese prefijo la petición llegaba a
-// `/reviews/...`, que no existe: 404 en la ficha de producto y al enviar
-// una reseña. El resto del cliente lo resuelve con el rewrite `/erp`.
-const REVIEWS_URL = `${API_BASE}/api/reviews`;
+// Mismo-origen vía el rewrite `/erp` → `${API_BASE}/api` (next.config.mjs).
+// Antes se llamaba directo a Render y el navegador bloqueaba GET y POST por
+// CORS en local, así que la ficha nunca mostraba reseñas ni permitía enviar.
+const REVIEWS_URL = '/erp/reviews';
 
 export async function getProductReviews(productSlug: string): Promise<UserReview[]> {
   try {

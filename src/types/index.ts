@@ -96,6 +96,8 @@ export type UserReview = {
   text: string;
   createdAt: number;
   verified?: boolean;
+  /** Fotos adjuntas por el cliente (guardadas en el dispositivo en la demo local). */
+  photos?: string[];
 };
 
 export type CartItem = {

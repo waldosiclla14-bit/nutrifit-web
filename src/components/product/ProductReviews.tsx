@@ -1,11 +1,44 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
-import { Star } from 'lucide-react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import Image from 'next/image';
+import { Camera, Star, X } from 'lucide-react';
 import type { UserReview } from '@/types';
 import { getProductReviews, saveReview } from '@/lib/reviews';
 import { formatDate } from '@/lib/utils';
 import Stars from '@/components/ui/Stars';
+
+// Las fotos se guardan aparte en el dispositivo: el backend de reseñas aún no
+// tiene campo de multimedia. Así el bloque es funcional en local sin migración.
+const photosKey = (slug: string) => `nutrifit:review-photos:${slug}`;
+type PhotoMap = Record<string, string[]>;
+
+function loadPhotos(slug: string): PhotoMap {
+  try {
+    const raw = window.localStorage.getItem(photosKey(slug));
+    return raw ? (JSON.parse(raw) as PhotoMap) : {};
+  } catch {
+    return {};
+  }
+}
+
+async function shrinkPhoto(file: File): Promise<string> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('No se pudo leer la foto'));
+    reader.readAsDataURL(file);
+  });
+  const img = new window.Image();
+  img.src = dataUrl;
+  await img.decode();
+  const scale = Math.min(1, 640 / Math.max(img.width, img.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(img.width * scale));
+  canvas.height = Math.max(1, Math.round(img.height * scale));
+  canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.75);
+}
 
 export default function ProductReviews({
   productSlug,
@@ -24,18 +57,30 @@ export default function ProductReviews({
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [photos, setPhotos] = useState<PhotoMap>({});
+  const [newPhoto, setNewPhoto] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     getProductReviews(productSlug).then((r) => {
-      if (active) { setReviews(r); setLoaded(true); }
+      if (active) {
+        const stored = loadPhotos(productSlug);
+        setPhotos(stored);
+        setReviews(r.map((review) => ({ ...review, photos: stored[review.id] })));
+        setLoaded(true);
+      }
     });
     return () => { active = false; };
   }, [productSlug]);
 
+  // Promedio ponderado: las reseñas del backend se suman al rating histórico
+  // del producto; antes se promediaban solas y contradecían el 4.9 de arriba.
+  const totalCount = reviewCount + reviews.length;
   const average =
-    reviews.length > 0
-      ? reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length
+    totalCount > 0
+      ? (initialRating * reviewCount +
+          reviews.reduce((acc, r) => acc + r.rating, 0)) /
+        totalCount
       : initialRating;
 
   const submit = async (e: FormEvent) => {
@@ -54,15 +99,37 @@ export default function ProductReviews({
       // El cliente no puede marcar su propia reseña como verificada: eso lo
       // decide la tienda al comprobar el pedido.
       const review = await saveReview(productSlug, name, rating, text.trim(), false);
-      setReviews((prev) => [review, ...prev]);
+      const updated = newPhoto ? { ...review, photos: [newPhoto] } : review;
+      if (newPhoto) {
+        const next = { ...loadPhotos(productSlug), [review.id]: [newPhoto] };
+        setPhotos(next);
+        try {
+          window.localStorage.setItem(photosKey(productSlug), JSON.stringify(next));
+        } catch {
+          // almacenamiento sin espacio: la foto sigue visible en esta sesión
+        }
+      }
+      setReviews((prev) => [updated, ...prev]);
       setDone(true);
       setName('');
       setRating(5);
       setText('');
+      setNewPhoto(null);
     } catch (err: any) {
       setError(err?.message || 'Error al guardar la reseña.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const pickPhoto = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError('');
+    try {
+      setNewPhoto(await shrinkPhoto(file));
+    } catch {
+      setError('No se pudo adjuntar la foto. Intenta con otra imagen.');
     }
   };
 
@@ -73,9 +140,7 @@ export default function ProductReviews({
         <div className="flex items-center gap-2 text-sm">
           <Stars rating={average} size={16} />
           <span className="font-bold">{average.toFixed(1)}</span>
-          <span className="text-gray-500">
-            ({reviews.length + reviewCount} reseñas)
-          </span>
+          <span className="text-gray-500">({totalCount} reseñas)</span>
         </div>
       </div>
 
@@ -88,6 +153,25 @@ export default function ProductReviews({
                 <span className="text-[11px] text-gray-500">{formatDate(r.createdAt)}</span>
               </div>
               <p className="mt-3 text-sm leading-relaxed">&ldquo;{r.text}&rdquo;</p>
+              {r.photos && r.photos.length > 0 && (
+                <div className="mt-3 flex gap-2">
+                  {r.photos.map((src, i) => (
+                    <div
+                      key={`${r.id}-${i}`}
+                      className="relative h-16 w-16 overflow-hidden rounded-xl border border-sport-border bg-sport-surface"
+                    >
+                      <Image
+                        src={src}
+                        alt={`Foto de la reseña de ${r.name}`}
+                        fill
+                        unoptimized
+                        sizes="64px"
+                        className="object-cover"
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
               <p className="mt-3 text-xs font-bold uppercase tracking-wide text-gray-500">
                 — {r.name}
               </p>
@@ -148,6 +232,39 @@ export default function ProductReviews({
             rows={3}
             className="input resize-none"
           />
+          <div className="flex flex-wrap items-center gap-2">
+            {newPhoto ? (
+              <div className="relative h-16 w-16 overflow-hidden rounded-xl border border-sport-border">
+                <Image
+                  src={newPhoto}
+                  alt="Foto que adjuntarás a tu reseña"
+                  fill
+                  unoptimized
+                  sizes="64px"
+                  className="object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => setNewPhoto(null)}
+                  aria-label="Quitar foto"
+                  className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-bl-lg bg-white/90 text-gray-800"
+                >
+                  <X size={12} />
+                </button>
+              </div>
+            ) : (
+              <label className="flex cursor-pointer items-center gap-2 rounded-full border border-sport-border px-4 py-2 text-xs font-bold text-gray-600 hover:border-sport-green">
+                <Camera size={14} /> Adjuntar foto (opcional)
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={pickPhoto}
+                  className="sr-only"
+                  aria-label="Adjuntar foto a la reseña"
+                />
+              </label>
+            )}
+          </div>
           {error && <p className="text-xs font-semibold text-red-500">{error}</p>}
           <p className="text-xs leading-relaxed text-gray-600">
             Las reseñas se publican como opiniones de clientes. El sello «compra verificada» solo

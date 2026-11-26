@@ -2,8 +2,8 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
-import { Check, ChevronRight, Heart, MessageCircle, Minus, Plus, ShoppingBag, ShieldCheck, Truck } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Check, ChevronRight, Heart, MessageCircle, ShoppingBag, ShieldCheck, Truck } from 'lucide-react';
 import type { Product } from '@/types';
 import { useCart } from '@/context/CartContext';
 import { useFavorites } from '@/context/FavoritesContext';
@@ -11,10 +11,15 @@ import { formatPrice, getDiscount, cx, verifiedOldPrice, lineDiscount } from '@/
 import { siteConfig } from '@/lib/site-config';
 import RatingSummary from '@/components/ui/RatingSummary';
 import ProductCard from '@/components/product/ProductCard';
-import BuyTogether from '@/components/product/BuyTogether';
+import ProductGallery from '@/components/product/ProductGallery';
+import PackTiers from '@/components/product/PackTiers';
+import RoutineBuilder from '@/components/product/RoutineBuilder';
+import ProductStickyBar from '@/components/product/ProductStickyBar';
+import ReorderReminder from '@/components/product/ReorderReminder';
 import ProductReviews from '@/components/product/ProductReviews';
 import StockUrgency from '@/components/product/StockUrgency';
 import BundleOffers from '@/components/product/BundleOffers';
+import { packTiers, PACK_FIXED_TOTALS } from '@/lib/packs';
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
@@ -31,7 +36,7 @@ export default function ProductDetail({
 }) {
   const { addItem, openCart } = useCart();
   const { isFavorite, toggleFavorite } = useFavorites();
-  const [qty, setQty] = useState(1);
+  const [packQty, setPackQty] = useState(1);
   const [flavor, setFlavor] = useState(product.variants?.[0]?.name ?? '');
   const discount = getDiscount(product);
   const fav = isFavorite(product.id);
@@ -42,17 +47,34 @@ export default function ProductDetail({
   const rating = selected?.rating ?? product.rating;
   const reviews = selected?.reviews ?? product.reviews;
   const cartName = selected ? `${product.name} (${selected.name})` : product.name;
+  const [activeImage, setActiveImage] = useState(img);
+  useEffect(() => setActiveImage(img), [img]);
 
-  const addToCart = (q: number) => {
+  const tiers = useMemo(
+    () => packTiers(product.price, Math.min(3, stock), PACK_FIXED_TOTALS[product.id]),
+    [product.id, product.price, stock],
+  );
+  const tier = tiers.find((t) => t.qty === packQty) ?? tiers[0] ?? {
+    qty: 1,
+    unitPrice: product.price,
+    total: product.price,
+    saving: 0,
+  };
+  const gallery = useMemo(
+    () => Array.from(new Set([product.image, ...(product.variants ?? []).map((v) => v.image)])),
+    [product.image, product.variants],
+  );
+
+  const addToCart = () => {
     addItem({
       productId: product.id,
       slug: product.slug,
       name: cartName,
-      price: product.price,
+      price: tier.unitPrice,
       oldPrice: verifiedOldPrice(product),
-      discount: lineDiscount(product),
+      discount: lineDiscount(product) + (product.price - tier.unitPrice),
       image: img,
-      quantity: q,
+      quantity: tier.qty,
       variant: selected?.name,
     });
     openCart();
@@ -61,7 +83,7 @@ export default function ProductDetail({
   const orderViaWhatsApp = () => {
     // Envía al carrito para capturar nombre, teléfono y estación de Metro antes
     // de generar el pedido por WhatsApp (evita que el vendedor pregunte todo).
-    addToCart(qty);
+    addToCart();
   };
 
   const infoCards = useMemo(
@@ -74,7 +96,7 @@ export default function ProductDetail({
   );
 
   return (
-    <div className="container-px py-10">
+    <div className="container-px pb-28 pt-10 lg:pb-10">
       <nav className="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-gray-500">
         <Link href="/" className="transition-colors hover:text-sport-orangeText">
           Inicio
@@ -98,21 +120,13 @@ export default function ProductDetail({
 
       <div className="grid gap-10 lg:grid-cols-2">
         <div>
-          <div className="relative aspect-square overflow-hidden rounded-[2rem] border border-sport-border bg-sport-surface">
-            <Image
-              src={img}
-              alt={cartName}
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-contain p-8"
-            />
-            {discount && (
-              <span className="absolute left-4 top-4 rounded-full bg-sport-green px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-ink">
-                -{discount}%
-              </span>
-            )}
-          </div>
+          <ProductGallery
+            images={gallery}
+            active={activeImage}
+            onChange={setActiveImage}
+            alt={cartName}
+            discount={discount}
+          />
           <ul className="mt-4 grid gap-3 sm:grid-cols-3">
             {infoCards.map((card) => (
               <li key={card.text} className="flex items-center gap-2.5 rounded-2xl bg-sport-surface px-4 py-3 text-xs font-semibold">
@@ -141,18 +155,28 @@ export default function ProductDetail({
             <RatingSummary rating={rating} count={reviews} />
           </div>
 
-          <div className="mt-5 flex items-end gap-3">
+          <div className="mt-5 flex flex-wrap items-end gap-3">
             <span className="font-display text-4xl leading-none tracking-wide">
-              {formatPrice(product.price)}
+              {formatPrice(tier.total)}
             </span>
-            {discount && product.oldPrice && (
-              <span className="pb-1 text-base text-gray-500 line-through">
-                {formatPrice(product.oldPrice)}
+            {tier.qty > 1 && (
+              <span className="pb-1 text-xs text-gray-500">
+                {tier.label} · {formatPrice(tier.unitPrice)} c/u
               </span>
             )}
             {discount && product.oldPrice && (
+              <span className="pb-1 text-base text-gray-500 line-through">
+                {formatPrice(product.oldPrice * tier.qty)}
+              </span>
+            )}
+            {(discount || tier.saving > 0) && (
               <span className="mb-1 rounded-full bg-sport-green px-2 py-0.5 text-xs font-extrabold text-ink">
-                Ahorras {formatPrice(product.oldPrice - product.price)}
+                Ahorras{' '}
+                {formatPrice(
+                  (discount && product.oldPrice
+                    ? (product.oldPrice - product.price) * tier.qty
+                    : 0) + tier.saving,
+                )}
               </span>
             )}
           </div>
@@ -182,12 +206,15 @@ export default function ProductDetail({
                     onClick={() => setFlavor(v.name)}
                     aria-pressed={v.name === flavor}
                     className={cx(
-                      'rounded-full border px-4 py-2 text-sm font-bold transition-all',
+                      'inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition-all',
                       v.name === flavor
                         ? 'border-accent bg-sport-green text-ink shadow-sm'
                         : 'border-sport-border bg-sport-card text-gray-900 hover:border-accent',
                     )}
                   >
+                    <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-md bg-white">
+                      <Image src={v.image} alt="" fill sizes="28px" className="object-contain p-0.5" />
+                    </span>
                     {v.name}
                   </button>
                 ))}
@@ -195,26 +222,11 @@ export default function ProductDetail({
             </div>
           )}
 
-          <div className="mt-6 flex items-center gap-4">
-            <div className="flex items-center rounded-full border border-sport-border">
-              <button
-                type="button"
-                onClick={() => setQty((v) => Math.max(1, v - 1))}
-                aria-label="Disminuir cantidad"
-                className="flex h-12 w-12 items-center justify-center rounded-l-full transition-colors hover:bg-sport-surface"
-              >
-                <Minus size={16} />
-              </button>
-              <span className="w-10 text-center font-bold">{qty}</span>
-              <button
-                type="button"
-                onClick={() => setQty((v) => (stock > 0 ? Math.min(stock, v + 1) : v))}
-                aria-label="Aumentar cantidad"
-                className="flex h-12 w-12 items-center justify-center rounded-r-full transition-colors hover:bg-sport-surface"
-              >
-                <Plus size={16} />
-              </button>
-            </div>
+          {product.category !== 'accesorios' && (
+            <PackTiers tiers={tiers} value={tier.qty} onChange={setPackQty} />
+          )}
+
+          <div className="mt-4 flex items-center gap-4">
             {siteConfig.stock.showCounts && (
               <p className="text-xs text-gray-500">
                 Stock disponible: <strong className="text-gray-900">{stock} uds.</strong>
@@ -239,7 +251,7 @@ export default function ProductDetail({
           )}
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <button type="button" onClick={() => addToCart(qty)} className="btn-primary">
+            <button type="button" onClick={addToCart} className="btn-primary">
               <ShoppingBag size={16} /> Agregar al carrito
             </button>
             <button type="button" onClick={orderViaWhatsApp} className="btn-accent">
@@ -289,15 +301,15 @@ export default function ProductDetail({
         </div>
       </div>
 
+      <ReorderReminder product={product} />
+
+      <RoutineBuilder product={product} variantName={selected?.name} />
+
       <ProductReviews
         productSlug={product.slug}
         initialRating={product.rating}
         reviewCount={product.reviews}
       />
-
-      {related.length > 0 && (
-        <BuyTogether product={product} related={related} variantName={selected?.name} />
-      )}
 
       {related.length > 0 && (
         <div className="mt-14">
@@ -309,6 +321,14 @@ export default function ProductDetail({
           </div>
         </div>
       )}
+
+      <ProductStickyBar
+        name={cartName}
+        image={img}
+        price={tier.total}
+        label={tier.qty > 1 ? `${tier.label} · ahorras ${formatPrice(tier.saving)}` : 'Precio unitario'}
+        onAdd={addToCart}
+      />
     </div>
   );
 }

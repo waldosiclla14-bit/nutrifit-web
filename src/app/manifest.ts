@@ -13,8 +13,9 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: 'portrait',
     background_color: '#FFFFFF',
     theme_color: '#FFFFFF',
-    lang: 'es',
-    categories: ['shopping', 'food'],
+    lang: 'es-CL',
+    dir: 'ltr',
+    categories: ['shopping', 'food', 'sports'],
     shortcuts: [
       {
         name: 'Vender (POS)',
