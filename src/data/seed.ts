@@ -799,6 +799,170 @@ const PRODUCT_RAW: ProductRaw[] = [
     bestseller: true,
     newArrival: true,
   },
+  {
+    id: 38,
+    name: 'Drenaje linfático',
+    brand: 'Maya Verra',
+    category: 'bienestar',
+    categoryLabel: 'Bienestar',
+    price: 12000,
+    oldPrice: 15000,
+    compareAtVerified: true,
+    desc: 'Apoyo linfático tradicional con extractos vegetales. Este suplemento dietético en gotas está formulado para favorecer el drenaje linfático mediante extractos naturales, sin alcohol, ideal para quienes buscan un apoyo natural y efectivo.',
+    benefits: [
+      'Formato en gotas para dosificación precisa',
+      'Sin alcohol, apto para personas sensibles',
+      'Producto con 30 ml',
+    ],
+    stock: 10,
+    rating: 4.9,
+    reviews: 0,
+    badge: 'Promo',
+    image: '/img/drenaje%20linfatico%2030ml%20mayaverra.webp',
+    gallery: [
+      '/img/drenaje%20linfatico%2030ml%20mayaverra.webp',
+      '/img/drenaje%20linfatico%2030ml%20mayaverra%20(2).webp',
+      '/img/drenaje%20linfatico%2030ml%20mayaverra%20(3).webp',
+    ],
+    modoUso: 'Agitar antes de usar y seguir las indicaciones del envase o profesional de salud. Tomar 1 ml (aproximadamente 15–20 gotas o ¼ de cucharadita) en agua, dos veces al día. Mantener fuera del alcance de los niños y conservar en lugar fresco y seco.',
+    nutrientes: [
+      ['Formato', 'Gotas'],
+      ['Contenido', '30 ml'],
+      ['Dosis', '1 ml (15–20 gotas)'],
+      ['Frecuencia', '2 veces al día'],
+      ['Alcohol', 'Sin alcohol'],
+    ],
+    ingredientes: ['Extractos vegetales', 'Sin alcohol', 'Consultar etiqueta para la lista completa'],
+    goal: ['salud', 'bienestar'],
+    tags: ['drenaje', 'linfatico', 'maya-verra', '30ml', 'bienestar', 'gotas', 'sin-alcohol', 'extractos-vegetales'],
+    newArrival: true,
+    variants: [
+      {
+        name: '30 ml',
+        image: '/img/drenaje%20linfatico%2030ml%20mayaverra.webp',
+        stock: 10,
+      },
+    ],
+  },
+  {
+    id: 39,
+    name: 'Aguaje hinojo maca triple',
+    brand: 'Natural Medix',
+    category: 'bienestar',
+    categoryLabel: 'Bienestar',
+    price: 15000,
+    desc: 'El equilibrio natural de la mujer, en una sola fórmula. Siente más energía, vitalidad y bienestar todos los días con la combinación de tres ingredientes ancestrales peruanos: aguaje, hinojo y maca triple.',
+    benefits: [
+      'Más energía y vitalidad para tu día a día, sin estimulantes fuertes',
+      'Apoyo al equilibrio hormonal natural',
+      'Piel más luminosa, cabello y uñas más fuertes',
+      'Digestión más liviana, menos hinchazón',
+      'Bienestar femenino integral: ánimo, deseo y confianza',
+    ],
+    stock: 12,
+    rating: 4.9,
+    reviews: 0,
+    badge: 'Nuevo',
+    image: '/img/Aguaje%20Hinojo%20Maca%20Triple%20100%20capsulas%20natural%20medix.jpeg',
+    modoUso: 'Toma la dosis indicada en el envase, de preferencia con un vaso de agua y junto a tus comidas. Para mejores resultados, úsalo de forma constante y acompáñalo con buena alimentación e hidratación.',
+    nutrientes: [
+      ['Contenido', '100 cápsulas'],
+      ['Origen', 'Ingredientes naturales peruanos'],
+      ['Hormonas añadidas', 'No'],
+      ['Marca', 'Natural Medix'],
+      ['Uso', 'Según indicaciones del envase'],
+    ],
+    ingredientes: [
+      'Aguaje: fruta amazónica rica en fitoestrógenos naturales, vitaminas A, C y E y antioxidantes.',
+      'Hinojo: tradicionalmente usado para favorecer la digestión, reducir gases e hinchazón y apoyar la depuración natural.',
+      'Maca triple: mezcla de maca roja, negra y amarilla, conocida por aportar energía y resistencia física y mental.',
+      'Sin hormonas añadidas',
+    ],
+    goal: ['salud', 'bienestar', 'energia'],
+    tags: ['aguaje', 'hinojo', 'maca', 'natural-medix', '100-capsulas', 'bienestar', 'equilibrio-hormonal', 'energia', 'mujer', 'fitoestrogenos', 'peruano'],
+    faqs: [
+      [
+        '¿Desde cuándo se sienten los cambios?',
+        'Cada cuerpo es distinto. Muchas mujeres notan más energía en las primeras semanas, y cambios en piel y bienestar con el uso constante.',
+      ],
+      [
+        '¿Tiene efectos secundarios?',
+        'Es un producto natural. Si estás embarazada, en lactancia, tomas hormonas o medicamentos, o tienes una condición hormonal, consulta a tu médico antes de usarlo.',
+      ],
+      [
+        '¿Reemplaza a una hormona?',
+        'No. Es un suplemento alimenticio que complementa tu alimentación, no reemplaza un tratamiento médico.',
+      ],
+    ],
+    newArrival: true,
+    variants: [
+      {
+        name: '100 cápsulas',
+        image: '/img/Aguaje%20Hinojo%20Maca%20Triple%20100%20capsulas%20natural%20medix.jpeg',
+        stock: 12,
+      },
+    ],
+  },
+  {
+    id: 40,
+    name: 'Fenogreco Natural Medix',
+    brand: 'Natural Medix',
+    category: 'bienestar',
+    categoryLabel: 'Bienestar',
+    price: 15000,
+    desc: 'El apoyo natural para tu equilibrio, energía y bienestar femenino. El fenogreco es una semilla ancestral usada por siglos para apoyar la salud de la mujer, la digestión y la vitalidad. Ahora en cápsulas, fácil de tomar todos los días.',
+    benefits: [
+      'Apoyo al equilibrio hormonal natural, ideal en el ciclo y la menopausia',
+      'Apoyo a la lactancia, tradicionalmente usado para estimular la producción de leche materna',
+      'Más energía y vitalidad, menos sensación de cansancio',
+      'Apoyo a la digestión, ayuda a reducir hinchazón y pesadez',
+      'Piel, cabello y figura, apoyo a una apariencia más nutrida y saludable',
+      'Apoyo al deseo y bienestar, usado tradicionalmente como afrodisíaco natural',
+    ],
+    stock: 12,
+    rating: 4.9,
+    reviews: 0,
+    badge: 'Nuevo',
+    image: '/img/fenogreco%20100%20capsulas%20natural%20medix.jpg',
+    modoUso: 'Toma la dosis indicada en el envase, de preferencia con un vaso de agua y junto a tus comidas. Úsalo de forma constante para mejores resultados.',
+    nutrientes: [
+      ['Contenido', '100 cápsulas'],
+      ['Origen', '100% natural'],
+      ['Hormonas añadidas', 'No'],
+      ['Marca', 'Natural Medix'],
+      ['Uso', 'Dosis indicada en el envase'],
+    ],
+    ingredientes: [
+      'Fenogreco: planta leguminosa originaria de Asia y el Mediterráneo, cuya semilla es rica en fibra, proteínas vegetales, hierro, magnesio y compuestos naturales.',
+      'Tradicionalmente usado para apoyar el bienestar femenino y acompañar la lactancia.',
+      'Favorece la digestión y apoya niveles saludables de azúcar en sangre dentro de una alimentación equilibrada.',
+      'Sin hormonas añadidas',
+    ],
+    goal: ['salud', 'bienestar', 'energia'],
+    tags: ['fenogreco', 'natural-medix', '100-capsulas', 'bienestar', 'digestivo', 'equilibrio-hormonal', 'lactancia', 'energia', 'mujer', '100-natural'],
+    faqs: [
+      [
+        '¿Me ayuda si estoy en lactancia?',
+        'El fenogreco se usa tradicionalmente para apoyar la lactancia. Si estás en lactancia, consulta a tu médico o matrona antes de usarlo.',
+      ],
+      [
+        '¿Puedo combinarlo con Aguaje + Hinojo + Maca?',
+        'Sí, muchas clientas los combinan para potenciar el bienestar femenino. Si tomas medicamentos u hormonas, consulta primero a tu médico.',
+      ],
+      [
+        '¿Reemplaza un tratamiento médico?',
+        'No. Es un suplemento alimenticio que complementa tu alimentación.',
+      ],
+    ],
+    newArrival: true,
+    variants: [
+      {
+        name: '100 cápsulas',
+        image: '/img/fenogreco%20100%20capsulas%20natural%20medix.jpg',
+        stock: 12,
+      },
+    ],
+  },
 ];
 
 // SKU por id de producto. Formato: NF-<CATEGORIA>-<PRODUCTO>-<TAMAÑO>,
@@ -838,6 +1002,9 @@ export const PRODUCT_SKUS: Record<number, string> = {
   35: 'NF-ACC-KEEP-SHAKER-700ML',
   36: 'NF-PROT-OSTRO-WHEY-700G',
   37: 'NF-PROT-FNL-WHEY-947G',
+  38: 'NF-BIEN-MAYA-DREN-30ML',
+  39: 'NF-BIEN-NMDX-AGUAJE-100C',
+  40: 'NF-BIEN-NMDX-FENO-100C',
 };
 
 /**
@@ -934,6 +1101,13 @@ const PACKAGING_BY_PRODUCT: Record<number, Packaging> = {
 
   // Batidora.
   35: SHAKER_BOTTLE,
+
+  // Frasco de 30 ml (drenaje linfático Maya Verra).
+  38: { weightKg: 0.12, packageDims: { length: 4, width: 4, height: 10 } },
+
+  // Frascos de 100 cápsulas (Natural Medix).
+  39: { ...BOTTLE_PILLS, weightKg: 0.25 },
+  40: { ...BOTTLE_PILLS, weightKg: 0.25 },
 };
 
 export const PRODUCTS: Product[] = PRODUCT_RAW.map((p) => ({
@@ -958,6 +1132,9 @@ export const PRODUCT_ALIASES: Record<string, string> = {
   'fullenergic-100-whey-protein-chocolate-1kg': 'fullenergic-100-whey-protein-1kg',
   'fullenergic-100-whey-protein-manjar-1kg': 'fullenergic-100-whey-protein-1kg',
   'ostrovit-100-whey-protein-700g-chocolate': 'ostrovit-100-whey-protein-700g-chocolate-dream',
+  'drenaje-linfatico-30ml': 'drenaje-linfatico',
+  'aguaje-hinojo-maca': 'aguaje-hinojo-maca-triple',
+  'fenogreco-100-capsulas': 'fenogreco-natural-medix',
 };
 
 export const CATEGORIES: Category[] = [

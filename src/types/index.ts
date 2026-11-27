@@ -41,9 +41,13 @@ export type Product = {
   badge?: string;
   registroIsp?: string;
   image: string;
+  /** Fotos adicionales de la ficha (galería). Si no existe se deriva de `variants`. */
+  gallery?: string[];
   modoUso: string;
   nutrientes: Array<[string, string]>;
   ingredientes: string[];
+  /** Preguntas frecuentes opcionales de la ficha (pregunta, respuesta). */
+  faqs?: Array<[string, string]>;
   goal: string[];
   tags: string[];
   bestseller?: boolean;

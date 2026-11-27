@@ -32,6 +32,8 @@ export const PRICE_STEP = 1000;
 export const PACK_FIXED_TOTALS: Record<number, Record<number, number>> = {
   // FullEnergic 100% Whey Protein 1kg: 1x $16.000 · 2x $30.000 · 3x $42.000
   4: { 1: 16000, 2: 30000, 3: 42000 },
+  // Drenaje linfático Maya Verra 30ml: 1x $12.000 · 2x $22.000 · 3x $30.000
+  38: { 1: 12000, 2: 22000, 3: 30000 },
 };
 
 /** Redondea hacia abajo al múltiplo de `$1.000` más cercano. */

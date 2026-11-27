@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Check, ChevronRight, Heart, MessageCircle, ShoppingBag, ShieldCheck, Truck } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Heart, MessageCircle, ShoppingBag, ShieldCheck, Truck } from 'lucide-react';
 import type { Product } from '@/types';
 import { useCart } from '@/context/CartContext';
 import { useFavorites } from '@/context/FavoritesContext';
@@ -61,8 +61,11 @@ export default function ProductDetail({
     saving: 0,
   };
   const gallery = useMemo(
-    () => Array.from(new Set([product.image, ...(product.variants ?? []).map((v) => v.image)])),
-    [product.image, product.variants],
+    () =>
+      product.gallery?.length
+        ? Array.from(new Set(product.gallery))
+        : Array.from(new Set([product.image, ...(product.variants ?? []).map((v) => v.image)])),
+    [product.gallery, product.image, product.variants],
   );
 
   const addToCart = () => {
@@ -300,6 +303,28 @@ export default function ProductDetail({
           </ul>
         </div>
       </div>
+
+      {product.faqs && product.faqs.length > 0 && (
+        <section className="mt-14 rounded-3xl border border-sport-border p-6" aria-labelledby="product-faq-title">
+          <h2 id="product-faq-title" className="font-display text-xl uppercase tracking-wide">
+            Preguntas frecuentes
+          </h2>
+          <div className="mt-4 divide-y divide-line">
+            {product.faqs.map(([question, answer]) => (
+              <details key={question} className="group py-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-gray-900 [&::-webkit-details-marker]:hidden">
+                  {question}
+                  <ChevronDown
+                    size={18}
+                    className="shrink-0 text-sport-orangeText transition-transform group-open:rotate-180"
+                  />
+                </summary>
+                <p className="mt-2 max-w-[65ch] leading-relaxed text-gray-700">{answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
 
       <ReorderReminder product={product} />
 
