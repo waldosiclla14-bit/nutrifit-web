@@ -26,6 +26,31 @@ export class ReviewsService {
     });
   }
 
+  /**
+   * Reseñas recientes de todo el catálogo + promedio real.
+   * Se usa en la página pública /opiniones. El promedio sale de la DB, nunca
+   * del rating hardcodeado del seed: así el schema.org no inventa estrellas.
+   */
+  async findRecent(limit = 12) {
+    const safeLimit = Math.min(Math.max(Math.trunc(Number(limit)) || 12, 1), 50);
+    const [reviews, aggregate] = await Promise.all([
+      this.prisma.review.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: safeLimit,
+      }),
+      this.prisma.review.aggregate({
+        _avg: { rating: true },
+        _count: { rating: true },
+      }),
+    ]);
+
+    return {
+      reviews,
+      count: aggregate._count.rating,
+      average: aggregate._avg.rating === null ? null : Math.round(aggregate._avg.rating * 10) / 10,
+    };
+  }
+
   async create(body: CreateReviewBody) {
     const productSlug = body.productSlug?.trim();
     if (!productSlug) throw new BadRequestException('productSlug es obligatorio');
