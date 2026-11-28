@@ -118,6 +118,32 @@ const OMEGA_DAILY_COST = `${formatPrice(Math.round(OMEGA_PREMIUM.price / 30))} /
 const BCAA_PRODUCT = PRODUCTS.find((p) => p.slug === 'fnl-bcaa-amino-180-capsulas')!;
 const WHEY_FOR_TIMING = PRODUCTS.find((p) => p.slug === 'fullenergic-100-whey-protein-1kg')!;
 
+/**
+ * Las guías nuevas buscan el producto por nombre completo: si cambia el slug
+ * al regenerar el catálogo, el enlace sigue apuntando a la ficha correcta.
+ */
+function productByName(name: string): Product {
+  const product = PRODUCTS.find((p) => p.name === name);
+  if (!product) throw new Error(`Producto del catálogo no encontrado: ${name}`);
+  return product;
+}
+
+/** Costo diario usando solo días declarados en la ficha (nunca estimados). */
+function dailyCost(product: Product, declaredDays: number): string {
+  return Number.isFinite(declaredDays) && declaredDays > 0
+    ? `≈${formatPrice(Math.round(product.price / declaredDays))} / día`
+    : 'No declarado';
+}
+
+const BERBERINA = productByName('Rain Berberina 1000mg – 60 Cápsulas Vegetales');
+const CITRULINA = productByName('Rain L-Citrulina Ultra Booster 1800mg – 90 Cápsulas');
+const ARGININA = productByName('FNL L-Arginina 650 mg – 200 Cápsulas');
+const NO_BOOSTER = productByName('Rain Óxido Nítrico Ultra Booster 1200 mg – 60 Cápsulas');
+const COLAGENO = productByName('FNL Colágeno Hidrolizado 150 Cápsulas (2,5 meses)');
+const WHEY_WOMAN = productByName('FNL Sport Nutrition Whey Protein Woman');
+const CARNITINA = productByName('FNL L-Carnitina 90 Cápsulas 1500mg Sin Sabor');
+const SHILAJIT = productByName('Rain Shilajit 500mg – 90 Cápsulas Vegetales');
+
 export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'precio-whey-protein-chile-2026',
@@ -1443,6 +1469,396 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         q: '¿Dónde compro BCAA o whey originales en Chile?',
         a: 'Revisa sello, lote, vencimiento y boleta, y valida el registro en el RNT del ISP: https://www.ispch.cl/rnt/. En NutriFit puedes comparar fichas y recibir en Metro de Santiago.',
+      },
+    ],
+  },
+  {
+    slug: 'berberina-como-tomar-chile',
+    title: 'Berberina 1000 mg: cómo tomarla y qué dice la evidencia en Chile',
+    excerpt:
+      'Dosis declarada, horario, precio real por día y límites de la evidencia. Guía local sin promesas de peso ni reemplazo de tratamiento.',
+    category: 'Guías',
+    readTime: '6 min',
+    date: '2026-11-27',
+    updated: '2026-11-27',
+    summary:
+      'En Chile, Rain Berberina 1000 mg declara 500 mg por cápsula y 2 cápsulas al día (una con el almuerzo y otra con la cena): 60 cápsulas cuestan ' +
+      formatPrice(BERBERINA.price) +
+      ', unos ' +
+      dailyCost(BERBERINA, 30).replace(' / día', '') +
+      '. Un metaanálisis de 18 documentos encontró diferencias en marcadores metabólicos con berberina sola, pero eso no la convierte en un tratamiento ni en un quemador de grasa: sigue la ficha y consulta si tomas medicamentos.',
+    keywords: [
+      'berberina chile',
+      'berberina como tomar',
+      'berberina 1000 mg precio chile',
+      'berberina para que sirve chile',
+    ],
+    products: [BERBERINA.slug, SHILAJIT.slug],
+    related: ['rain-vs-fnl', 'donde-comprar-suplementos-santiago', 'como-saber-si-un-suplemento-es-original'],
+    blocks: [
+      {
+        type: 'p',
+        text: 'La respuesta corta en Chile es: la dosis que declara el envase de Rain Berberina es 2 cápsulas diarias de 500 mg, repartidas con el almuerzo y la cena. El envase de 60 cápsulas declara 1 mes de uso, así que el costo diario se calcula con el precio del catálogo: ' +
+          dailyCost(BERBERINA, 30) +
+          '. No hay una dosis universal válida para todas las personas.',
+      },
+      { type: 'h2', text: 'Qué dice la evidencia (y qué no dice)' },
+      {
+        type: 'p',
+        text: 'El metaanálisis «Efficacy and Safety of Berberine Alone for Several Metabolic Disorders» reunió 18 documentos elegibles y reportó diferencias estadísticas en triglicéridos, colesterol total, LDL, HDL, HOMA-IR y glucosa en ayunas. Los propios autores plantean que se necesitan estudios mejores. No es un medicamento, no reemplaza un tratamiento indicado por un médico y esta guía no promete pérdida de peso. Fuente: https://pmc.ncbi.nlm.nih.gov/articles/PMC8107691/.',
+      },
+      { type: 'h2', text: 'Ficha del producto disponible en nuestro catálogo' },
+      {
+        type: 'table',
+        head: ['Producto', 'Dosis declarada', 'Envase', 'Precio envase', 'Costo diario'],
+        rows: [
+          [
+            BERBERINA.name,
+            '500 mg por cápsula; 2 cápsulas al día (1.000 mg/día)',
+            '60 cápsulas vegetales (1 mes)',
+            formatPrice(BERBERINA.price),
+            dailyCost(BERBERINA, 30),
+          ],
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Precios en pesos chilenos, calculados desde las fichas vigentes: precio ÷ 30 días declarados. Aviso de transparencia: NutriFit vende estos productos; mostramos solo nuestro catálogo, no un ranking independiente. Si una ficha no declara un dato, en nuestras guías aparece «No declarado».',
+      },
+      { type: 'h2', text: 'Cómo usarla con criterio' },
+      {
+        type: 'ul',
+        items: [
+          'Respeta la posología de la etiqueta: 1 cápsula con el almuerzo y 1 con la cena, con abundante agua.',
+          'Si tomas medicamentos para la glucosa, anticoagulantes o tienes una condición crónica, consulta al profesional antes de empezar: la evidencia no sustituye la indicación clínica.',
+          'No la combines automáticamente con otros productos para «bajar de peso»: revisa las etiquetas y evita duplicar ingredientes.',
+          'Compra con boleta, revisa lote y vencimiento, y valida el registro sanitario en el RNT del ISP: https://www.ispch.cl/rnt/.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'En NutriFit puedes revisar la ficha completa y recibir tu pedido en estaciones de Metro de Santiago o a domicilio en la Región Metropolitana. Ante cualquier duda sobre dosis o interacciones, la indicación profesional prevalece sobre esta guía.',
+      },
+    ],
+    faq: [
+      {
+        q: '¿Cuántas cápsulas de berberina 1000 mg debo tomar al día?',
+        a: 'La ficha de Rain Berberina declara 2 cápsulas diarias de 500 mg: una con el almuerzo y otra con la cena, para 1.000 mg al día. No excedas la dosis del envase sin indicación profesional.',
+      },
+      {
+        q: '¿Cuánto cuesta la berberina al mes en Chile?',
+        a: 'El envase de 60 cápsulas cuesta ' + formatPrice(BERBERINA.price) + ' en nuestro catálogo. Como declara 30 días de uso, el costo estimado es ' + dailyCost(BERBERINA, 30) + '. Precio en pesos chilenos.',
+      },
+      {
+        q: '¿La berberina sirve para bajar de peso?',
+        a: 'No lo prometemos. El metaanálisis citado estudió marcadores metabólicos, no pérdida de peso garantizada. Fuente: https://pmc.ncbi.nlm.nih.gov/articles/PMC8107691/.',
+      },
+      {
+        q: '¿Puedo tomar berberina si estoy con medicamentos?',
+        a: 'Consulta primero al profesional que te los indicó. Un suplemento no reemplaza un tratamiento ni debe sumarse sin revisar posibles interacciones.',
+      },
+      {
+        q: '¿Dónde compro berberina original en Santiago?',
+        a: 'Revisa sello, lote, vencimiento y boleta, y consulta el RNT del ISP: https://www.ispch.cl/rnt/. NutriFit entrega en Metro de Santiago y a domicilio en la Región Metropolitana.',
+      },
+    ],
+  },
+  {
+    slug: 'colageno-hidrolizado-cuantos-mg-chile',
+    title: 'Colágeno hidrolizado en Chile: cuánto tomar y qué declara la evidencia',
+    excerpt:
+      'Qué dicen las fichas locales, cuánto cuesta al día y por qué no prometemos cambios en la piel sin evidencia de calidad.',
+    category: 'Guías',
+    readTime: '6 min',
+    date: '2026-11-27',
+    updated: '2026-11-27',
+    summary:
+      'En Chile, FNL Colágeno Hidrolizado declara péptidos tipo I de bovino de ≤2.000 Da, 2 cápsulas al día y 150 cápsulas (2,5 meses) por ' +
+      formatPrice(COLAGENO.price) +
+      ' (≈' +
+      formatPrice(Math.round(COLAGENO.price / 75)) +
+      '/día). Un metaanálisis de 23 ensayos mostró mejoras al agrupar todos los estudios, pero al separar por financiamiento y calidad desaparecieron: por eso no prometemos cambios en piel, uñas ni articulaciones.',
+    keywords: [
+      'colageno hidrolizado chile',
+      'cuanto tomar colageno en capsulas',
+      'colageno hidrolizado precio chile',
+      'colageno para la piel evidencia',
+    ],
+    products: [COLAGENO.slug, WHEY_WOMAN.slug],
+    related: ['como-saber-si-un-suplemento-es-original', 'cuanta-proteina-tomar-al-dia', 'mejores-marcas-suplementos-chile'],
+    blocks: [
+      {
+        type: 'p',
+        text: 'La respuesta corta en Chile es seguir la posología de la ficha: 2 cápsulas al día con agua o jugo natural. La presentación de 150 cápsulas declara 2,5 meses (75 días), por lo que el costo es ' +
+          formatPrice(Math.round(COLAGENO.price / 75)) +
+          ' al día con el precio de ' +
+          formatPrice(COLAGENO.price) +
+          '. La ficha no declara miligramos de colágeno por cápsula: ese dato queda como «No declarado».',
+      },
+      { type: 'h2', text: 'Qué encontró la evidencia' },
+      {
+        type: 'p',
+        text: 'Una revisión sistemática y metaanálisis de 23 ensayos randomizados (1.474 participantes) informó mejoras en hidratación, elasticidad y arrugas al agrupar todos los estudios. Pero al separarlos, los estudios sin financiamiento farmacéutico no mostraron efecto y los estudios de alta calidad tampoco; la conclusión de los autores es que hoy no hay evidencia clínica que respalde usar colágeno para prevenir o tratar el envejecimiento de la piel. Fuentes: https://pubmed.ncbi.nlm.nih.gov/40324552/ y https://doi.org/10.1016/j.amjmed.2025.04.034.',
+      },
+      { type: 'h2', text: 'Qué puedes comparar en el catálogo chileno' },
+      {
+        type: 'table',
+        head: ['Producto', 'Colágeno declarado', 'Dosis según ficha', 'Precio envase', 'Costo diario'],
+        rows: [
+          [
+            COLAGENO.name,
+            'Péptidos tipo I bovino ≤2.000 Da; mg por cápsula: No declarado',
+            '2 cápsulas al día',
+            formatPrice(COLAGENO.price),
+            formatPrice(Math.round(COLAGENO.price / 75)) + ' / día (75 días declarados)',
+          ],
+          [
+            WHEY_WOMAN.name,
+            'Colágeno hidrolizado en ingredientes; mg por porción: No declarado',
+            '1 porción en 200–250 ml de agua o leche',
+            formatPrice(WHEY_WOMAN.price),
+            'No declarado',
+          ],
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Precios en pesos chilenos. Calculamos el costo diario solo cuando el envase declara una cantidad de días o de cápsulas y una dosis única; si no, mostramos «No declarado». Aviso de transparencia: NutriFit vende estos productos; esta tabla compara solo nuestro catálogo.',
+      },
+      { type: 'h2', text: 'Cómo elegir sin dejarse llevar por el marketing' },
+      {
+        type: 'ul',
+        items: [
+          'Pide la etiqueta: si no indica miligramos de colágeno por porción ni peso molecular, no puedes comparar dosis entre marcas.',
+          'Si buscas proteína para masa muscular, prioriza una proteína completa con gramos declarados; el colágeno no se usa como reemplazo de una porción de whey.',
+          'No interpretes «2,5 meses» como una promesa de resultados: es solo el rendimiento declarado del envase.',
+          'Verifica sello, lote y vencimiento, y consulta el registro sanitario en el RNT del ISP: https://www.ispch.cl/rnt/.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'En NutriFit despachamos con boleta y ofrecemos entrega en estaciones de Metro de Santiago o a domicilio en la Región Metropolitana. Esta guía es información, no indicación médica.',
+      },
+    ],
+    faq: [
+      {
+        q: '¿Cuánto colágeno hidrolizado debo tomar al día?',
+        a: 'Sigue la ficha del producto: FNL Colágeno Hidrolizado indica 2 cápsulas diarias. No declares una dosis en miligramos si el envase no la informa: en la ficha de este producto aparece como «No declarado».',
+      },
+      {
+        q: '¿Cuánto dura y cuánto cuesta al día el envase de 150 cápsulas?',
+        a: 'La ficha declara 2,5 meses (75 días) a 2 cápsulas diarias y un precio de ' + formatPrice(COLAGENO.price) + '. El costo estimado es ' + formatPrice(Math.round(COLAGENO.price / 75)) + ' al día.',
+      },
+      {
+        q: '¿El colágeno mejora la piel?',
+        a: 'No podemos afirmarlo como resultado garantizado. El metaanálisis de 23 ensayos encontró mejoras al agrupar los estudios, pero no en los estudios de alta calidad ni en los sin financiamiento farmacéutico. Fuente: https://pubmed.ncbi.nlm.nih.gov/40324552/.',
+      },
+      {
+        q: '¿El colágeno reemplaza la proteína de mi entrenamiento?',
+        a: 'No. FNL Sport Nutrition Whey Protein Woman declara 28 g de proteína por porción; el colágeno hidrolizado de esa ficha no declara miligramos. Para proteína total, revisa siempre los gramos declarados.',
+      },
+      {
+        q: '¿Dónde comprar colágeno original en Santiago?',
+        a: 'Revisa lote, vencimiento y boleta, y valida el registro en el RNT del ISP: https://www.ispch.cl/rnt/. En NutriFit puedes recibir en Metro de Santiago.',
+      },
+    ],
+  },
+  {
+    slug: 'l-carnitina-para-que-sirve-chile',
+    title: 'L-carnitina: para qué sirve y cuánto tomar en Chile',
+    excerpt:
+      'Dosis declarada, precio por día y lo que muestran realmente los estudios: rendimiento en alta intensidad, no “quema grasa” garantizada.',
+    category: 'Guías',
+    readTime: '6 min',
+    date: '2026-11-27',
+    updated: '2026-11-27',
+    summary:
+      'En Chile, FNL L-Carnitina declara 500 mg de L-carnitina tartrato por cápsula y 3 cápsulas al día: 1.500 mg de tartrato diarios, 90 cápsulas por ' +
+      formatPrice(CARNITINA.price) +
+      ' (≈' +
+      formatPrice(Math.round(CARNITINA.price / 30)) +
+      '/día). Una revisión sistemática encontró efectos en rendimiento de alta intensidad con dosis distintas a la de esta ficha y sin mejoras en ejercicio moderado; no hay base para prometer que «quema grasa».',
+    keywords: [
+      'l carnitina chile',
+      'carnitina para que sirve',
+      'cuanto tomar l carnitina',
+      'l carnitina precio chile',
+    ],
+    products: [CARNITINA.slug, 'fnl-creatina-monohidratada-1kg-200-porciones-6-6-meses'],
+    related: ['creatina-guia-completa', 'stack-suplementos', 'donde-comprar-suplementos-santiago'],
+    blocks: [
+      {
+        type: 'p',
+        text: 'La respuesta corta: la L-carnitina participa en el transporte de ácidos grasos a la mitocondria, pero eso no significa que tomarla queme grasa por sí sola. La ficha chilena de FNL declara 500 mg de L-carnitina tartrato por cápsula y 3 cápsulas diarias con agua: 1.500 mg de tartrato al día, con un costo de ' +
+          formatPrice(Math.round(CARNITINA.price / 30)) +
+          ' diarios para un envase de ' +
+          formatPrice(CARNITINA.price) +
+          '. La ficha no declara cuántos miligramos de L-carnitina base contiene ese tartrato: «No declarado».',
+      },
+      { type: 'h2', text: 'Qué muestran los estudios' },
+      {
+        type: 'p',
+        text: 'Una revisión sistemática de 11 estudios encontró que 3–4 g ingeridos 60–90 minutos antes de la prueba, o 2–2,72 g/día durante 9–24 semanas, mejoraron algunas variables de rendimiento de alta intensidad; no hubo mejoras en ejercicio de intensidad moderada. La dosis de la ficha local (1.500 mg de tartrato al día) es menor a esos rangos estudiados, así que no podemos trasladar esos resultados al producto. Fuente: https://pmc.ncbi.nlm.nih.gov/articles/PMC8704793/.',
+      },
+      {
+        type: 'p',
+        text: 'Una revisión sistemática más reciente de 18 estudios indicó que L-carnitina puede favorecer algunos resultados de resistencia, pero su fama de ayudante para “quemar grasa” no está respaldada por la evidencia a corto plazo. Fuente: https://doi.org/10.1123/ijsnem.2026-0077.',
+      },
+      { type: 'h2', text: 'Ficha y precio reales en Chile' },
+      {
+        type: 'table',
+        head: ['Producto', 'Forma declarada', 'Dosis según ficha', 'Precio envase', 'Costo diario'],
+        rows: [
+          [
+            CARNITINA.name,
+            '500 mg de L-carnitina tartrato por cápsula; mg de base: No declarado',
+            '3 cápsulas al día con abundante agua',
+            formatPrice(CARNITINA.price),
+            formatPrice(Math.round(CARNITINA.price / 30)) + ' / día (30 días declarados)',
+          ],
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Precio en pesos chilenos calculado desde la ficha: 90 cápsulas ÷ 3 diarias = 30 días. Aviso de transparencia: NutriFit vende estos productos; mostramos nuestro catálogo y no un ranking independiente.',
+      },
+      { type: 'h2', text: 'Cómo usarla con expectativas realistas' },
+      {
+        type: 'ul',
+        items: [
+          'Sigue la dosis de la etiqueta y no esperes un efecto «quemagrasas»: la pérdida de peso depende del balance energético total.',
+          'Si tu prioridad es rendimiento, compara primero creatina y proteína con gramos declarados; la carnitina no las reemplaza.',
+          'La cápsula contiene gelatina: la ficha indica que no es apta para veganos.',
+          'Revisa lote, vencimiento y boleta, y valida el registro sanitario en el RNT del ISP: https://www.ispch.cl/rnt/.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'NutriFit entrega en Metro de Santiago y a domicilio en la Región Metropolitana. Si tienes una condición médica o tomas medicamentos, consulta al profesional antes de suplementarte.',
+      },
+    ],
+    faq: [
+      {
+        q: '¿Para qué sirve la L-carnitina?',
+        a: 'Participa en el transporte de ácidos grasos a las mitocondrias. En estudios de alta intensidad se han observado efectos en algunas variables de rendimiento, pero no en ejercicio moderado y sin prueba de “quema grasa”. Fuente: https://pmc.ncbi.nlm.nih.gov/articles/PMC8704793/.',
+      },
+      {
+        q: '¿Cuánto tomar según la ficha de FNL?',
+        a: '3 cápsulas al día con abundante agua. Cada cápsula declara 500 mg de L-carnitina tartrato, para 1.500 mg de tartrato diarios. Los miligramos de L-carnitina base no están declarados.',
+      },
+      {
+        q: '¿Cuánto cuesta al mes en Chile?',
+        a: 'El envase de 90 cápsulas cuesta ' + formatPrice(CARNITINA.price) + '. A 3 cápsulas diarias declara 30 días, es decir ' + formatPrice(Math.round(CARNITINA.price / 30)) + ' al día.',
+      },
+      {
+        q: '¿Sirve para adelgazar?',
+        a: 'No lo prometemos. Las revisiones citadas no respaldan la fama de la L-carnitina como quemador de grasa a corto plazo: https://doi.org/10.1123/ijsnem.2026-0077.',
+      },
+      {
+        q: '¿Dónde comprar L-carnitina en Santiago?',
+        a: 'Pide boleta, revisa lote y vencimiento, y verifica el registro en el RNT del ISP: https://www.ispch.cl/rnt/. NutriFit entrega en estaciones de Metro de Santiago.',
+      },
+    ],
+  },
+  {
+    slug: 'citrulina-vs-arginina-chile',
+    title: 'Citrulina vs arginina: cuál elegir en Chile (dosis y precios reales)',
+    excerpt:
+      'Diferencia farmacológica, dosis declaradas, precios CLP y cuándo tiene sentido cada formato. Sin promesas de “pump” garantizado.',
+    category: 'Comparativas',
+    readTime: '6 min',
+    date: '2026-11-27',
+    updated: '2026-11-27',
+    summary:
+      'La L-citrulina es precursora de la L-arginina y, según una revisión de farmacología clínica, evita el metabolismo hepático de primer paso y tiene mayor biodisponibilidad. En el catálogo de NutriFit en Chile, Rain L-Citrulina declara 600 mg por cápsula y 3 al día (' +
+      formatPrice(CITRULINA.price) +
+      ', ≈' +
+      formatPrice(Math.round(CITRULINA.price / 30)) +
+      '/día), frente a FNL L-Arginina con 650 mg por cápsula y 1 al día (' +
+      formatPrice(ARGININA.price) +
+      ', ≈' +
+      formatPrice(Math.round(ARGININA.price / 200)) +
+      '/día). Comparamos etiqueta y precio, no calidad no verificable.',
+    keywords: [
+      'citrulina vs arginina chile',
+      'citrulina o arginina cual elegir',
+      'citrulina precio chile',
+      'arginina 650 mg precio chile',
+    ],
+    products: [CITRULINA.slug, ARGININA.slug, NO_BOOSTER.slug],
+    related: ['rain-vs-fnl', 'stack-suplementos', 'bcaa-vs-whey-chile'],
+    blocks: [
+      {
+        type: 'p',
+        text: 'La respuesta corta: si eliges entre citrulina y arginina por cómo se absorben, la revisión farmacológica describe a la L-citrulina como precursora de L-arginina con mayor biodisponibilidad porque evita el primer paso hepático y circula más tiempo. Eso no garantiza más “pump” ni resultados deportivos: los propios autores piden más estudios farmacocinéticos. Fuente: https://pmc.ncbi.nlm.nih.gov/articles/PMC7274894/.',
+      },
+      { type: 'h2', text: 'Dosis y precios declarados en Chile' },
+      {
+        type: 'table',
+        head: ['Producto', 'Principio declarado', 'Dosis según ficha', 'Precio envase', 'Costo diario'],
+        rows: [
+          [
+            CITRULINA.name,
+            '600 mg de L-citrulina por cápsula; 1.800 mg/día con 3 cápsulas',
+            '1 cápsula 3 veces al día; antes de entrenar, 30–60 min',
+            formatPrice(CITRULINA.price),
+            dailyCost(CITRULINA, 30),
+          ],
+          [
+            ARGININA.name,
+            '650 mg de L-arginina por porción',
+            '1 cápsula al día con un vaso de agua',
+            formatPrice(ARGININA.price),
+            dailyCost(ARGININA, 200),
+          ],
+          [
+            NO_BOOSTER.name,
+            '400 mg L-arginina + 50 mg L-citrulina por porción de 2 cápsulas',
+            '2 cápsulas al día, 30–45 min antes de entrenar',
+            formatPrice(NO_BOOSTER.price),
+            dailyCost(NO_BOOSTER, 30),
+          ],
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Precios en pesos chilenos calculados solo con días declarados: 90 cápsulas ÷ 3, 200 cápsulas ÷ 1 y 60 cápsulas ÷ 2, respectivamente. Aviso de transparencia: NutriFit vende estos productos; comparamos catálogo propio, presentación, dosis y precio, no atribuimos calidad superior sin evidencia verificable.',
+      },
+      { type: 'h2', text: 'Cómo decidir según tu objetivo' },
+      {
+        type: 'ul',
+        items: [
+          'Si prefieres un solo aminoácido con dosis clara, la ficha de Rain L-Citrulina declara 600 mg por cápsula y permite repartir 3 cápsulas diarias.',
+          'Si buscas un formato simple de 1 cápsula, FNL L-Arginina declara 650 mg por porción y 200 cápsulas por envase.',
+          'Si quieres una mezcla, Rain Óxido Nítrico declara 400 mg de arginina y 50 mg de citrulina por porción: revisa si te conviene esa combinación antes de pagar por ella.',
+          'Verifica sello, lote, vencimiento y boleta, y revisa el registro sanitario en el RNT del ISP: https://www.ispch.cl/rnt/.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Tanto la citrulina como la arginina pueden combinarse con otros suplementos, pero no reemplazan proteína completa, creatina ni una alimentación suficiente. NutriFit despacha con boleta y entrega en estaciones de Metro de Santiago o a domicilio en la Región Metropolitana.',
+      },
+    ],
+    faq: [
+      {
+        q: '¿Cuál es la diferencia entre citrulina y arginina?',
+        a: 'La L-citrulina es precursora de la L-arginina. Según la revisión farmacológica citada, evita el metabolismo hepático de primer paso, tiene mayor biodisponibilidad y una circulación más prolongada. Fuente: https://pmc.ncbi.nlm.nih.gov/articles/PMC7274894/.',
+      },
+      {
+        q: '¿Cuánto cuesta cada una al día en Chile?',
+        a: 'Rain L-Citrulina: ' + formatPrice(CITRULINA.price) + ' por 90 cápsulas a 3 diarias (' + dailyCost(CITRULINA, 30) + '). FNL L-Arginina: ' + formatPrice(ARGININA.price) + ' por 200 cápsulas a 1 diaria (' + dailyCost(ARGININA, 200) + ').',
+      },
+      {
+        q: '¿La citrulina da más “pump” que la arginina?',
+        a: 'No lo garantizamos. La diferencia demostrada en la fuente citada es farmacocinética, no una promesa de resultado visible en el entrenamiento.',
+      },
+      {
+        q: '¿Puedo tomar la mezcla de óxido nítrico en vez de elegir una?',
+        a: 'Puedes comparar la ficha: Rain Óxido Nítrico declara 400 mg de arginina y 50 mg de citrulina por porción de 2 cápsulas, con un costo de ' + dailyCost(NO_BOOSTER, 30) + '. Revisa si esa dosis se ajusta a lo que buscas.',
+      },
+      {
+        q: '¿Dónde comprar citrulina o arginina originales en Santiago?',
+        a: 'Verifica lote, vencimiento y boleta, y consulta el RNT del ISP: https://www.ispch.cl/rnt/. NutriFit ofrece entrega en Metro de Santiago.',
       },
     ],
   },

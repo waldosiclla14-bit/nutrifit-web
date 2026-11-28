@@ -198,6 +198,152 @@ describe('guías nuevas con foco en Chile', () => {
   });
 });
 
+describe('guías locales de bienestar y rendimiento', () => {
+  const slugs = [
+    'berberina-como-tomar-chile',
+    'colageno-hidrolizado-cuantos-mg-chile',
+    'l-carnitina-para-que-sirve-chile',
+    'citrulina-vs-arginina-chile',
+  ];
+
+  it.each(slugs)('%s responde primero, cita fuentes verificables y declara conflicto de interés', (slug) => {
+    const post = getPost(slug)!;
+
+    expect(post).toBeDefined();
+    expect(post.summary).toContain('Chile');
+    expect(post.updated).toBe('2026-11-27');
+    expect(post.faq!.length).toBeGreaterThanOrEqual(4);
+    expect(
+      post.blocks.some(
+        (block) =>
+          block.type === 'p' &&
+          /https:\/\/(pmc\.ncbi\.nlm\.nih\.gov|pubmed\.ncbi\.nlm\.nih\.gov|doi\.org)\//.test(
+            block.text,
+          ),
+      ),
+    ).toBe(true);
+    expect(
+      post.blocks.some(
+        (block) => block.type === 'p' && block.text.includes('NutriFit vende estos productos'),
+      ),
+    ).toBe(true);
+
+    for (const productSlug of post.products ?? []) {
+      expect(PRODUCTS.some((p) => p.slug === productSlug)).toBe(true);
+    }
+    for (const relatedSlug of post.related ?? []) {
+      expect(BLOG_POSTS.some((p) => p.slug === relatedSlug)).toBe(true);
+    }
+  });
+
+  it.each(slugs)('%s usa precios CLP, Metro de Santiago y RNT del ISP', (slug) => {
+    const post = getPost(slug)!;
+    const text = [post.summary ?? '', ...post.blocks.map((block) => JSON.stringify(block))].join(' ');
+
+    expect(text).toMatch(/\$/);
+    expect(text).toContain('Metro de Santiago');
+    expect(text).toContain('https://www.ispch.cl/rnt/');
+  });
+
+  it('la guía de berberina calcula el costo desde la ficha y no promete pérdida de peso', () => {
+    const post = getPost('berberina-como-tomar-chile')!;
+    const product = PRODUCTS.find((p) => p.name === 'Rain Berberina 1000mg – 60 Cápsulas Vegetales')!;
+    const table = post.blocks.find(
+      (block): block is Extract<BlogBlock, { type: 'table' }> =>
+        block.type === 'table' && block.head.includes('Costo diario'),
+    )!;
+
+    expect(table.rows[0][3]).toBe(formatPrice(product.price));
+    expect(table.rows[0][4]).toBe(`≈${formatPrice(Math.round(product.price / 30))} / día`);
+    expect(post.summary).toContain(formatPrice(product.price));
+    expect(post.blocks.some((block) => block.type === 'p' && block.text.includes('PMC8107691'))).toBe(
+      true,
+    );
+    expect(
+      post.faq!.some(
+        (item) => item.a.includes('No lo prometemos') && item.a.includes('PMC8107691'),
+      ),
+    ).toBe(true);
+  });
+
+  it('la guía de colágeno reporta la conclusión crítica del metaanálisis y marca lo no declarado', () => {
+    const post = getPost('colageno-hidrolizado-cuantos-mg-chile')!;
+    const product = PRODUCTS.find(
+      (p) => p.name === 'FNL Colágeno Hidrolizado 150 Cápsulas (2,5 meses)',
+    )!;
+    const table = post.blocks.find(
+      (block): block is Extract<BlogBlock, { type: 'table' }> =>
+        block.type === 'table' && block.head.includes('Colágeno declarado'),
+    )!;
+
+    expect(table.rows).toHaveLength(2);
+    expect(table.rows[0][0]).toBe(product.name);
+    expect(table.rows[0][1]).toContain('No declarado');
+    expect(table.rows[0][3]).toBe(formatPrice(product.price));
+    expect(table.rows[0][4]).toContain(formatPrice(Math.round(product.price / 75)));
+    expect(table.rows[1][4]).toBe('No declarado');
+    expect(
+      post.blocks.some(
+        (block) =>
+          block.type === 'p' &&
+          block.text.includes('https://pubmed.ncbi.nlm.nih.gov/40324552/') &&
+          block.text.includes('no hay evidencia clínica'),
+      ),
+    ).toBe(true);
+  });
+
+  it('la guía de L-carnitina distingue tartrato declarado de L-carnitina base', () => {
+    const post = getPost('l-carnitina-para-que-sirve-chile')!;
+    const product = PRODUCTS.find((p) => p.name === 'FNL L-Carnitina 90 Cápsulas 1500mg Sin Sabor')!;
+    const table = post.blocks.find(
+      (block): block is Extract<BlogBlock, { type: 'table' }> =>
+        block.type === 'table' && block.head.includes('Forma declarada'),
+    )!;
+
+    expect(table.rows[0][1]).toContain('mg de base: No declarado');
+    expect(table.rows[0][3]).toBe(formatPrice(product.price));
+    expect(table.rows[0][4]).toContain(formatPrice(Math.round(product.price / 30)));
+    expect(
+      post.blocks.some(
+        (block) => block.type === 'p' && block.text.includes('https://pmc.ncbi.nlm.nih.gov/articles/PMC8704793/'),
+      ),
+    ).toBe(true);
+    expect(
+      post.blocks.some(
+        (block) => block.type === 'p' && block.text.includes('https://doi.org/10.1123/ijsnem.2026-0077'),
+      ),
+    ).toBe(true);
+  });
+
+  it('la comparativa citrulina vs arginina calcula tres costos diarios sin inventar dosis', () => {
+    const post = getPost('citrulina-vs-arginina-chile')!;
+    const table = post.blocks.find(
+      (block): block is Extract<BlogBlock, { type: 'table' }> =>
+        block.type === 'table' && block.head.includes('Principio declarado'),
+    )!;
+    const expected = [
+      ['Rain L-Citrulina Ultra Booster 1800mg – 90 Cápsulas', 90, 3],
+      ['FNL L-Arginina 650 mg – 200 Cápsulas', 200, 1],
+      ['Rain Óxido Nítrico Ultra Booster 1200 mg – 60 Cápsulas', 60, 2],
+    ];
+
+    expect(table.rows).toHaveLength(3);
+    expected.forEach(([name, capsules, dailyCapsules], index) => {
+      const product = PRODUCTS.find((p) => p.name === name)!;
+      expect(table.rows[index][0]).toBe(product.name);
+      expect(table.rows[index][3]).toBe(formatPrice(product.price));
+      expect(table.rows[index][4]).toBe(
+        `≈${formatPrice(Math.round(product.price / ((capsules as number) / (dailyCapsules as number))))} / día`,
+      );
+    });
+    expect(
+      post.blocks.some(
+        (block) => block.type === 'p' && block.text.includes('https://pmc.ncbi.nlm.nih.gov/articles/PMC7274894/'),
+      ),
+    ).toBe(true);
+  });
+});
+
 describe('fuentes verificables de las guías', () => {
   it('referencia el Registro Nacional de Trámites del ISP', () => {
     const post = getPost('como-saber-si-un-suplemento-es-original')!;

@@ -457,6 +457,34 @@ propio y `updated` para `dateModified`. Los tests validan que los precios se
 deriven de `PRODUCTS`, que no se inventen cifras ausentes y que las fuentes
 verificables estén presentes.
 
+### 5.20 Cuatro guías locales de bienestar y rendimiento
+
+Nueva tanda answer-first con demanda SERP chilena confirmada (berberina,
+colágeno hidrolizado, L-carnitina y citrulina vs. arginina):
+
+- `/blog/berberina-como-tomar-chile`: dosis declarada de 2 cápsulas/día,
+  costo calculado desde 30 días y metaanálisis de 18 documentos
+  (`https://pmc.ncbi.nlm.nih.gov/articles/PMC8107691/`). No promete pérdida de
+  peso ni reemplaza tratamiento.
+- `/blog/colageno-hidrolizado-cuantos-mg-chile`: distingue los péptidos tipo I
+  declarados de los miligramos no declarados. Cita el metaanálisis de 23 ECA
+  (`https://pubmed.ncbi.nlm.nih.gov/40324552/`) y su conclusión crítica: sin
+  efecto en estudios de alta calidad ni en los no financiados por industria.
+- `/blog/l-carnitina-para-que-sirve-chile`: reporta 500 mg de tartrato por
+  cápsula y advierte que la ficha no declara miligramos de L-carnitina base.
+  Contrasta la dosis local con los rangos estudiados en alta intensidad
+  (`https://pmc.ncbi.nlm.nih.gov/articles/PMC8704793/`) y con la revisión que
+  desmiente la fama de «quemagrasas» (`https://doi.org/10.1123/ijsnem.2026-0077`).
+- `/blog/citrulina-vs-arginina-chile`: tabla de tres productos con dosis
+  declaradas y costo diario calculado; cita la diferencia farmacocinética de la
+  citrulina (`https://pmc.ncbi.nlm.nih.gov/articles/PMC7274894/`) sin prometer
+  «pump» garantizado.
+
+Las cuatro usan precios CLP del catálogo local, RNT del ISP, entrega en Metro
+de Santiago, FAQ visible, `updated` y aviso de conflicto de interés. Los tests
+validan que los cálculos salgan de `PRODUCTS` y que los datos ausentes se
+marquen como «No declarado».
+
 ---
 
 ## 6. Verificación realizada
@@ -465,8 +493,8 @@ verificables estén presentes.
 |---|---|
 | `npx tsc --noEmit` | ✅ sin errores |
 | `npm run lint` | ✅ sin errores (solo warning de config ESLint legacy) |
-| `npm run build` | ✅ compila; genera `/llms.txt`, `/llms-full.txt`, `/entrega-metro`, `/opiniones`, 4 páginas de marca, 8 landings por objetivo y 15 artículos |
-| `npx jest` (suite completa) | ✅ 243/243 tests, 27 suites (incluye 12 nuevas invariantes de las guías chilenas, 8 de precio por proteína, 5 de costo real de creatina y las citas del RNT del ISP y la ISSN) |
+| `npm run build` | ✅ compila; genera `/llms.txt`, `/llms-full.txt`, `/entrega-metro`, `/opiniones`, 4 páginas de marca, 8 landings por objetivo y 19 artículos |
+| `npx jest` (suite completa) | ✅ 255/255 tests, 27 suites (incluye 12 invariantes de las guías chilenas, 12 nuevas de berberina/colágeno/carnitina/citrulina, 8 de precio por proteína, 5 de costo real de creatina y las citas del RNT del ISP y la ISSN) |
 | ESLint en archivos tocados | ✅ sin errores (solo warning de config legacy `.eslintrc`) |
 | `npx tsc --noEmit` en `backend/` | ✅ sin errores |
 | `/llms.txt` generado | ✅ incluye negocio, categorías, marcas, objetivos, guías, entrega, opiniones y bestsellers |
@@ -488,7 +516,7 @@ verificables estén presentes.
 
 | Herramienta | Qué medir | Frecuencia |
 |---|---|---|
-| Google Search Console | Impresiones/clics de las 15 guías y 8 objetivos; consultas nuevas | Semanal |
+| Google Search Console | Impresiones/clics de las 19 guías y 8 objetivos; consultas nuevas | Semanal |
 | Bing Webmaster Tools | Indexación y consultas (alimenta ChatGPT) | Semanal |
 | GA4 | Tráfico orgánico → producto → WhatsApp | Semanal |
 | Posición manual | "precio whey protein chile", "suplementos para fuerza", "entrega metro" | Mensual |
@@ -497,7 +525,7 @@ verificables estén presentes.
 ### KPIs a 90 días
 
 - 8/8 landings por objetivo indexadas.
-- 15/15 guías indexadas y con al menos 1 consulta long-tail cada una.
+- 19/19 guías indexadas y con al menos 1 consulta long-tail cada una.
 - +30% de impresiones orgánicas vs. línea base.
 - Al menos 1 guía apareciendo en AI Overviews o citada por un asistente.
 - Tráfico orgánico → clic a ficha de producto (medir en GA4).
@@ -519,8 +547,9 @@ verificables estén presentes.
    desde las páginas de marca.
 4. **Guías de uso y comparativas locales**: ya publicadas las cuatro del punto
    5.19 (`cómo tomar whey`, `omega-3`, `proteína vegana vs whey` y `BCAA vs
-   whey`), todas con precios CLP del catálogo y entrega en Metro. Falta pedir su
-   indexación en Search Console y Bing.
+   whey`) y las cuatro del punto 5.20 (`berberina`, `colágeno`, `L-carnitina` y
+   `citrulina vs arginina`), todas con precios CLP del catálogo y entrega en
+   Metro. Falta pedir su indexación en Search Console y Bing.
 5. **Guías locales por zona**: solo si se puede aportar contenido único
    (puntos de entrega, tiempos reales, recomendaciones). No crear una página por
    estación con el mismo texto. `/entrega-metro` ya existe y hay que pedir su
