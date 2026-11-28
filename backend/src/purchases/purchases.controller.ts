@@ -47,6 +47,18 @@ export class PurchasesController {
     return this.purchasesService.getSuppliers();
   }
 
+  // Las rutas estáticas deben declararse antes de `@Get(':id')`: Nest resuelve
+  // por orden de declaración y, si no, `alerts`/`reports` se interpretan como ids.
+  @Get('alerts')
+  async getAlerts() {
+    return this.purchasesService.getAlerts();
+  }
+
+  @Get('reports')
+  async getReports(@Query() query: any) {
+    return this.purchasesService.getReports(query);
+  }
+
   @Get(':id')
   async findOne(@Param('id') id: string) {
     return this.purchasesService.findOne(id);
@@ -98,16 +110,6 @@ export class PurchasesController {
   @Post(':id/ocr')
   async processOCR(@Param('id') id: string) {
     return this.purchasesService.processOCR(id, this.ocrService);
-  }
-
-  @Get('alerts')
-  async getAlerts() {
-    return this.purchasesService.getAlerts();
-  }
-
-  @Get('reports')
-  async getReports(@Query() query: any) {
-    return this.purchasesService.getReports(query);
   }
 
   @Post('match-products')
