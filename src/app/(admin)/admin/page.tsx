@@ -202,14 +202,10 @@ function Dashboard({
   const [ordenesInit, setOrdenesInit] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [density, setDensity] = useState<'comfortable' | 'compact'>(() => {
-    if (typeof window === 'undefined') return 'comfortable';
-    try {
-      return localStorage.getItem('nutrifit_admin_density') === 'compact' ? 'compact' : 'comfortable';
-    } catch {
-      return 'comfortable';
-    }
-  });
+  // El valor inicial debe ser el mismo en servidor y cliente: leer localStorage
+  // durante el render provoca un hydration mismatch. Se aplica justo después de montar.
+  const [density, setDensity] = useState<'comfortable' | 'compact'>('comfortable');
+  const [densityLoaded, setDensityLoaded] = useState(false);
   // El skeleton global sólo aplica al primer arranque: en cambios de pestaña
   // se mantiene la vista anterior (cada módulo ya tiene su propio skeleton).
   const firstLoad = useRef(true);
@@ -280,14 +276,27 @@ function Dashboard({
 
   useEffect(() => {
     try {
+      if (localStorage.getItem('nutrifit_admin_density') === 'compact') setDensity('compact');
+    } catch {
+      // almacenamiento bloqueado: se mantiene la vista cómoda
+    }
+    setDensityLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!densityLoaded) return;
+    try {
       localStorage.setItem('nutrifit_admin_density', density);
     } catch {
       // almacenamiento bloqueado: el modo sigue activo durante la sesión
     }
-  }, [density]);
+  }, [density, densityLoaded]);
 
-  const userName =
-    getSessionUser()?.email?.split('@')[0] || 'Equipo';
+  // Igual que la densidad: la sesión vive en localStorage y no existe en el SSR.
+  const [userName, setUserName] = useState('Equipo');
+  useEffect(() => {
+    setUserName(getSessionUser()?.email?.split('@')[0] || 'Equipo');
+  }, []);
 
   const navGroups = [
     {
