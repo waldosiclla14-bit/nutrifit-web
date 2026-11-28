@@ -25,7 +25,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className="text-sm font-bold uppercase tracking-widest text-gray-800">Contacto</h4>
+          <h3 className="text-sm font-bold uppercase tracking-widest text-gray-800">Contacto</h3>
           <ul className="mt-4 space-y-2.5 text-sm text-gray-600">
             <li>
               WhatsApp:{' '}
@@ -45,7 +45,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className="text-sm font-bold uppercase tracking-widest text-gray-800">Enlaces</h4>
+          <h3 className="text-sm font-bold uppercase tracking-widest text-gray-800">Enlaces</h3>
           <ul className="mt-4 space-y-2.5 text-sm text-gray-600">
             <li><Link href="/sobre-nosotros" className="transition-colors hover:text-sport-greenText">Sobre nosotros</Link></li>
             <li><Link href="/productos" className="transition-colors hover:text-sport-greenText">Catálogo</Link></li>
@@ -59,7 +59,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className="text-sm font-bold uppercase tracking-widest text-gray-800">Información</h4>
+          <h3 className="text-sm font-bold uppercase tracking-widest text-gray-800">Información</h3>
           <ul className="mt-4 space-y-2.5 text-sm text-gray-600">
             <li><Link href="/legal#politicas-envio" className="transition-colors hover:text-sport-greenText">Políticas de Entrega</Link></li>
             <li><Link href="/legal#terminos" className="transition-colors hover:text-sport-greenText">Términos y Condiciones</Link></li>

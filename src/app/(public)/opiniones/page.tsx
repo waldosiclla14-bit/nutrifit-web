@@ -260,7 +260,7 @@ export default async function OpinionesPage() {
                     </div>
                     <p className="mt-4 flex-1 text-sm leading-relaxed text-gray-700">“{r.text}”</p>
                     <p className="mt-4 text-xs font-bold text-gray-900">{r.name}</p>
-                    <p className="text-[11px] text-gray-400">{formatDate(r.createdAt)}</p>
+                    <p className="text-[11px] text-gray-600">{formatDate(r.createdAt)}</p>
                     {product && (
                       <Link
                         href={`/productos/${product.slug}`}
@@ -372,7 +372,7 @@ export default async function OpinionesPage() {
               </details>
             ))}
           </div>
-          <p className="mt-6 text-xs leading-relaxed text-gray-400">
+          <p className="mt-6 text-xs leading-relaxed text-gray-600">
             ¿Compraste recientemente?{' '}
             <a href={waLink} target="_blank" rel="noopener noreferrer" className="font-bold text-sport-greenText">
               Cuéntanos cómo te fue
