@@ -485,6 +485,37 @@ de Santiago, FAQ visible, `updated` y aviso de conflicto de interés. Los tests
 validan que los cálculos salgan de `PRODUCTS` y que los datos ausentes se
 marquen como «No declarado».
 
+### 5.21 Cuatro guías de bienestar y micronutrientes con evidencia crítica
+
+Tanda answer-first para consultas chilenas con SERP activa (ashwagandha, melena
+de león, ZMA/magnesio y vitamina C). Todas contrastan la ficha local con
+evidencia sistemática y evitan prometer resultados:
+
+- `/blog/ashwagandha-800mg-como-tomar-chile`: 2 cápsulas/día, 45 días declarados
+  y 800 mg sin precisar si son por cápsula o por porción («No declarado»). Cita
+  el metaanálisis de 7 estudios de cortisol y 6 de estrés percibido
+  (`https://pubmed.ncbi.nlm.nih.gov/40746175/`): baja de cortisol, sin efecto
+  significativo en PSS (p=0,40).
+- `/blog/melena-de-leon-para-que-sirve-chile`: 1 cápsula/día, 90 días y mg de
+  extracto «No declarado». La revisión de 26 estudios
+  (`https://pmc.ncbi.nlm.nih.gov/articles/PMC12434001/`) muestra señales en
+  ensayos pequeños y un estudio de cohorte sin efectos: no se promete memoria.
+  Se advierte que la cápsula contiene gelatina.
+- `/blog/zma-para-dormir-chile`: 2 cápsulas/día, 45 días y mg de magnesio/zinc/B6
+  «No declarado». La revisión de 9 estudios y 7.582 adultos
+  (`https://pubmed.ncbi.nlm.nih.gov/35184264/`) encuentra asociación
+  observacional, pero ECA contradictorios: no se promete dormir mejor.
+- `/blog/vitamina-c-1000-mg-no-acida-chile`: ascorbato de sodio, 1 cápsula/día,
+  90 días y sodio «No declarado». Cochrane
+  (`https://pubmed.ncbi.nlm.nih.gov/23440782/`) no respalda suplementación
+  rutinaria en la población general; se aclara que revisó ácido ascórbico, no
+  ascorbato de sodio, y que «no ácida» es afirmación comercial de la ficha.
+
+Las cuatro usan precios CLP derivados de `PRODUCTS`, RNT del ISP, entrega en
+Metro de Santiago, FAQ visible, `updated`, aviso de conflicto de interés
+y enlaces internos a guías ya publicadas. Los tests verifican los cálculos y que
+lo no declarado nunca se convierta en una cifra.
+
 ---
 
 ## 6. Verificación realizada
@@ -493,8 +524,8 @@ marquen como «No declarado».
 |---|---|
 | `npx tsc --noEmit` | ✅ sin errores |
 | `npm run lint` | ✅ sin errores (solo warning de config ESLint legacy) |
-| `npm run build` | ✅ compila; genera `/llms.txt`, `/llms-full.txt`, `/entrega-metro`, `/opiniones`, 4 páginas de marca, 8 landings por objetivo y 19 artículos |
-| `npx jest` (suite completa) | ✅ 255/255 tests, 27 suites (incluye 12 invariantes de las guías chilenas, 12 nuevas de berberina/colágeno/carnitina/citrulina, 8 de precio por proteína, 5 de costo real de creatina y las citas del RNT del ISP y la ISSN) |
+| `npm run build` | ✅ compila; genera `/llms.txt`, `/llms-full.txt`, `/entrega-metro`, `/opiniones`, 4 páginas de marca, 8 landings por objetivo y 23 artículos |
+| `npx jest` (suite completa) | ✅ 267/267 tests, 27 suites (incluye 12 invariantes de las guías chilenas, 12 de berberina/colágeno/carnitina/citrulina, 12 de ashwagandha/melena de león/ZMA/vitamina C, 8 de precio por proteína, 5 de costo real de creatina y las citas del RNT del ISP y la ISSN) |
 | ESLint en archivos tocados | ✅ sin errores (solo warning de config legacy `.eslintrc`) |
 | `npx tsc --noEmit` en `backend/` | ✅ sin errores |
 | `/llms.txt` generado | ✅ incluye negocio, categorías, marcas, objetivos, guías, entrega, opiniones y bestsellers |
@@ -516,7 +547,7 @@ marquen como «No declarado».
 
 | Herramienta | Qué medir | Frecuencia |
 |---|---|---|
-| Google Search Console | Impresiones/clics de las 19 guías y 8 objetivos; consultas nuevas | Semanal |
+| Google Search Console | Impresiones/clics de las 23 guías y 8 objetivos; consultas nuevas | Semanal |
 | Bing Webmaster Tools | Indexación y consultas (alimenta ChatGPT) | Semanal |
 | GA4 | Tráfico orgánico → producto → WhatsApp | Semanal |
 | Posición manual | "precio whey protein chile", "suplementos para fuerza", "entrega metro" | Mensual |
@@ -525,7 +556,7 @@ marquen como «No declarado».
 ### KPIs a 90 días
 
 - 8/8 landings por objetivo indexadas.
-- 19/19 guías indexadas y con al menos 1 consulta long-tail cada una.
+- 23/23 guías indexadas y con al menos 1 consulta long-tail cada una.
 - +30% de impresiones orgánicas vs. línea base.
 - Al menos 1 guía apareciendo en AI Overviews o citada por un asistente.
 - Tráfico orgánico → clic a ficha de producto (medir en GA4).
@@ -548,8 +579,9 @@ marquen como «No declarado».
 4. **Guías de uso y comparativas locales**: ya publicadas las cuatro del punto
    5.19 (`cómo tomar whey`, `omega-3`, `proteína vegana vs whey` y `BCAA vs
    whey`) y las cuatro del punto 5.20 (`berberina`, `colágeno`, `L-carnitina` y
-   `citrulina vs arginina`), todas con precios CLP del catálogo y entrega en
-   Metro. Falta pedir su indexación en Search Console y Bing.
+   `citrulina vs arginina`) y las cuatro del punto 5.21 (`ashwagandha`, `melena
+   de león`, `ZMA` y `vitamina C`), todas con precios CLP del catálogo y entrega
+   en Metro. Falta pedir su indexación en Search Console y Bing.
 5. **Guías locales por zona**: solo si se puede aportar contenido único
    (puntos de entrega, tiempos reales, recomendaciones). No crear una página por
    estación con el mismo texto. `/entrega-metro` ya existe y hay que pedir su

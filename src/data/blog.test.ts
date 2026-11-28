@@ -344,6 +344,138 @@ describe('guías locales de bienestar y rendimiento', () => {
   });
 });
 
+describe('guías locales de adaptógenos, cognición y micronutrientes', () => {
+  const slugs = [
+    'ashwagandha-800mg-como-tomar-chile',
+    'melena-de-leon-para-que-sirve-chile',
+    'zma-para-dormir-chile',
+    'vitamina-c-1000-mg-no-acida-chile',
+  ];
+
+  it.each(slugs)('%s responde primero, cita fuentes verificables y declara conflicto de interés', (slug) => {
+    const post = getPost(slug)!;
+
+    expect(post).toBeDefined();
+    expect(post.summary).toContain('Chile');
+    expect(post.updated).toBe('2026-11-27');
+    expect(post.faq!.length).toBeGreaterThanOrEqual(4);
+    expect(
+      post.blocks.some(
+        (block) =>
+          block.type === 'p' &&
+          /https:\/\/(pmc\.ncbi\.nlm\.nih\.gov|pubmed\.ncbi\.nlm\.nih\.gov|doi\.org)\//.test(
+            block.text,
+          ),
+      ),
+    ).toBe(true);
+    expect(
+      post.blocks.some(
+        (block) => block.type === 'p' && block.text.includes('NutriFit vende estos productos'),
+      ),
+    ).toBe(true);
+
+    for (const productSlug of post.products ?? []) {
+      expect(PRODUCTS.some((p) => p.slug === productSlug)).toBe(true);
+    }
+    for (const relatedSlug of post.related ?? []) {
+      expect(BLOG_POSTS.some((p) => p.slug === relatedSlug)).toBe(true);
+    }
+  });
+
+  it.each(slugs)('%s usa precios CLP, Metro de Santiago y RNT del ISP', (slug) => {
+    const post = getPost(slug)!;
+    const text = [post.summary ?? '', ...post.blocks.map((block) => JSON.stringify(block))].join(' ');
+
+    expect(text).toMatch(/\$/);
+    expect(text).toContain('Metro de Santiago');
+    expect(text).toContain('https://www.ispch.cl/rnt/');
+  });
+
+  it('la guía de ashwagandha distingue cortisol de estrés percibido y calcula 45 días', () => {
+    const post = getPost('ashwagandha-800mg-como-tomar-chile')!;
+    const product = PRODUCTS.find(
+      (p) => p.name === 'FNL Ashwagandha 800mg + Vit B6 + Vit B12 – 90 Cápsulas',
+    )!;
+    const table = post.blocks.find(
+      (block): block is Extract<BlogBlock, { type: 'table' }> => block.type === 'table',
+    )!;
+
+    expect(table.rows[0][0]).toBe(product.name);
+    expect(table.rows[0][1]).toContain('No declarado');
+    expect(table.rows[0][3]).toBe(formatPrice(product.price));
+    expect(table.rows[0][4]).toBe(`≈${formatPrice(Math.round(product.price / 45))} / día`);
+    expect(
+      post.blocks.some(
+        (block) => block.type === 'p' && block.text.includes('https://pubmed.ncbi.nlm.nih.gov/40746175/'),
+      ),
+    ).toBe(true);
+    expect(
+      post.faq!.some(
+        (item) => item.a.includes('No lo prometemos') && item.a.includes('40746175'),
+      ),
+    ).toBe(true);
+  });
+
+  it('la guía de melena de león reporta resultados mixtos y no promete memoria', () => {
+    const post = getPost('melena-de-leon-para-que-sirve-chile')!;
+    const product = PRODUCTS.find((p) => p.name === 'FNL Melena de León 90 Cápsulas')!;
+    const table = post.blocks.find(
+      (block): block is Extract<BlogBlock, { type: 'table' }> => block.type === 'table',
+    )!;
+
+    expect(table.rows[0][1]).toContain('mg por cápsula');
+    expect(table.rows[0][1]).toContain('No declarado');
+    expect(table.rows[0][3]).toBe(formatPrice(product.price));
+    expect(table.rows[0][4]).toBe(`≈${formatPrice(Math.round(product.price / 90))} / día`);
+    expect(
+      post.blocks.some(
+        (block) =>
+          block.type === 'p' && block.text.includes('https://pmc.ncbi.nlm.nih.gov/articles/PMC12434001/'),
+      ),
+    ).toBe(true);
+    expect(post.faq!.some((item) => item.q === '¿Es vegana?' && item.a === 'No. La ficha declara gelatina en la cápsula, así que no es apta para veganos.')).toBe(true);
+  });
+
+  it('la guía de ZMA marca los miligramos no declarados y no promete sueño', () => {
+    const post = getPost('zma-para-dormir-chile')!;
+    const product = PRODUCTS.find((p) => p.name === 'FNL ZMA Bestial – 90 Cápsulas')!;
+    const table = post.blocks.find(
+      (block): block is Extract<BlogBlock, { type: 'table' }> => block.type === 'table',
+    )!;
+
+    expect(table.rows[0][1]).toContain('mg: No declarado');
+    expect(table.rows[0][3]).toBe(formatPrice(product.price));
+    expect(table.rows[0][4]).toBe(`≈${formatPrice(Math.round(product.price / 45))} / día`);
+    expect(
+      post.blocks.some(
+        (block) => block.type === 'p' && block.text.includes('https://pubmed.ncbi.nlm.nih.gov/35184264/'),
+      ),
+    ).toBe(true);
+    expect(post.faq!.some((item) => item.a.includes('No lo prometemos'))).toBe(true);
+  });
+
+  it('la guía de vitamina C no promete prevenir resfríos y advierte el sodio no declarado', () => {
+    const post = getPost('vitamina-c-1000-mg-no-acida-chile')!;
+    const product = PRODUCTS.find(
+      (p) => p.name === 'FNL Vitamina C 1000mg Neutra / No Ácida 90 Cápsulas (3 meses)',
+    )!;
+    const table = post.blocks.find(
+      (block): block is Extract<BlogBlock, { type: 'table' }> => block.type === 'table',
+    )!;
+
+    expect(table.rows[0][1]).toContain('sodio: No declarado');
+    expect(table.rows[0][3]).toBe(formatPrice(product.price));
+    expect(table.rows[0][4]).toBe(`≈${formatPrice(Math.round(product.price / 90))} / día`);
+    expect(
+      post.blocks.some(
+        (block) => block.type === 'p' && block.text.includes('https://pubmed.ncbi.nlm.nih.gov/23440782/'),
+      ),
+    ).toBe(true);
+    expect(post.faq!.some((item) => item.a.includes('No lo prometemos'))).toBe(true);
+    expect(post.faq!.some((item) => item.q.includes('sodio'))).toBe(true);
+  });
+});
+
 describe('fuentes verificables de las guías', () => {
   it('referencia el Registro Nacional de Trámites del ISP', () => {
     const post = getPost('como-saber-si-un-suplemento-es-original')!;

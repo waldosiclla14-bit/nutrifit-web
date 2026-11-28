@@ -143,6 +143,11 @@ const COLAGENO = productByName('FNL Colágeno Hidrolizado 150 Cápsulas (2,5 mes
 const WHEY_WOMAN = productByName('FNL Sport Nutrition Whey Protein Woman');
 const CARNITINA = productByName('FNL L-Carnitina 90 Cápsulas 1500mg Sin Sabor');
 const SHILAJIT = productByName('Rain Shilajit 500mg – 90 Cápsulas Vegetales');
+const ASHWAGANDHA = productByName('FNL Ashwagandha 800mg + Vit B6 + Vit B12 – 90 Cápsulas');
+const MELENA = productByName('FNL Melena de León 90 Cápsulas');
+const ZMA = productByName('FNL ZMA Bestial – 90 Cápsulas');
+const VITAMINA_C = productByName('FNL Vitamina C 1000mg Neutra / No Ácida 90 Cápsulas (3 meses)');
+const VITAMINS_WOMAN = productByName('FNL Vitamins Woman 60 Cápsulas');
 
 export const BLOG_POSTS: BlogPost[] = [
   {
@@ -1859,6 +1864,402 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         q: '¿Dónde comprar citrulina o arginina originales en Santiago?',
         a: 'Verifica lote, vencimiento y boleta, y consulta el RNT del ISP: https://www.ispch.cl/rnt/. NutriFit ofrece entrega en Metro de Santiago.',
+      },
+    ],
+  },
+  {
+    slug: 'ashwagandha-800mg-como-tomar-chile',
+    title: 'Ashwagandha 800 mg en Chile: cómo tomarla y qué dice la evidencia',
+    excerpt:
+      'Dosis declarada, precio por día y la diferencia entre cortisol y estrés percibido. Sin promesas de relajación garantizada.',
+    category: 'Guías',
+    readTime: '6 min',
+    date: '2026-11-27',
+    updated: '2026-11-27',
+    summary:
+      'En Chile, FNL Ashwagandha declara 800 mg de ashwagandha con vitamina B6 y B12, 2 cápsulas al día y 90 cápsulas (1,5 meses) por ' +
+      formatPrice(ASHWAGANDHA.price) +
+      ' (≈' +
+      formatPrice(Math.round(ASHWAGANDHA.price / 45)) +
+      '/día). Una revisión sistemática con metaanálisis encontró una baja significativa de cortisol, pero no mejoró el estrés percibido: por eso no prometemos «menos estrés». La ficha no precisa si los 800 mg son por cápsula o por porción diaria: No declarado.',
+    keywords: [
+      'ashwagandha chile',
+      'ashwagandha 800 mg como tomar',
+      'ashwagandha precio chile',
+      'ashwagandha estres evidencia',
+    ],
+    products: [ASHWAGANDHA.slug, MELENA.slug],
+    related: ['donde-comprar-suplementos-santiago', 'melena-de-leon-para-que-sirve-chile', 'como-saber-si-un-suplemento-es-original'],
+    blocks: [
+      {
+        type: 'p',
+        text: 'La respuesta corta en Chile es seguir la ficha: 2 cápsulas al día con abundante agua. El envase de 90 cápsulas declara 1,5 meses (45 días), por lo que el costo es ' +
+          dailyCost(ASHWAGANDHA, 45) +
+          ' con un precio de ' +
+          formatPrice(ASHWAGANDHA.price) +
+          '. La ficha declara «800 mg» de ashwagandha, 10 mg de vitamina B6 y 12 mcg de B12, pero no indica si esas cantidades son por cápsula o por porción diaria: «No declarado».',
+      },
+      { type: 'h2', text: 'Qué encontró la evidencia (y qué no)' },
+      {
+        type: 'p',
+        text: 'Una revisión sistemática con metaanálisis de ensayos randomizados (7 estudios para cortisol y 6 para estrés percibido, 488 participantes) encontró una reducción significativa de cortisol (-1,16 µg/dL; IC 95% -1,64 a -0,69; p<0,001), pero ningún efecto significativo en la escala de estrés percibido (SMD -0,355; IC 95% -1,188 a 0,47; p=0,40). La heterogeneidad fue moderada (I²=50,9%), el riesgo de sesgo fue en general moderado y los autores piden más datos de seguridad a largo plazo y de dosis. Un marcador biológico no equivale a sentir menos estrés: no prometemos cambios en ánimo, sueño ni ansiedad. Fuentes: https://pubmed.ncbi.nlm.nih.gov/40746175/ y https://doi.org/10.1177/02601060251363647.',
+      },
+      { type: 'h2', text: 'Ficha y precio reales en Chile' },
+      {
+        type: 'table',
+        head: ['Producto', 'Declaración de la ficha', 'Dosis según ficha', 'Precio envase', 'Costo diario'],
+        rows: [
+          [
+            ASHWAGANDHA.name,
+            '800 mg de ashwagandha; B6 10 mg y B12 12 mcg (por cápsula o porción: No declarado)',
+            '2 cápsulas al día con abundante agua',
+            formatPrice(ASHWAGANDHA.price),
+            dailyCost(ASHWAGANDHA, 45),
+          ],
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Precio en pesos chilenos calculado desde la ficha: 90 cápsulas ÷ 2 diarias = 45 días declarados. Aviso de transparencia: NutriFit vende estos productos; mostramos solo nuestro catálogo, no un ranking independiente. Si una ficha no declara un dato, en nuestras guías aparece «No declarado».',
+      },
+      { type: 'h2', text: 'Cómo usarla con criterio' },
+      {
+        type: 'ul',
+        items: [
+          'Respeta la posología del envase: 2 cápsulas diarias con abundante agua, sin duplicar dosis por sentir que “no funciona”.',
+          'Si estás embarazada, en lactancia, tienes una condición hepática o tomas medicamentos, consulta al profesional antes de empezar: la evidencia no reemplaza la indicación clínica.',
+          'No la sumes automáticamente a otros productos “adaptógenos” o para dormir: revisa las etiquetas para no repetir ingredientes.',
+          'Compra con boleta, revisa lote y vencimiento, y valida el registro sanitario en el RNT del ISP: https://www.ispch.cl/rnt/.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'En NutriFit puedes revisar la ficha completa y recibir tu pedido en estaciones de Metro de Santiago o a domicilio en la Región Metropolitana. Esta guía es información, no indicación médica.',
+      },
+    ],
+    faq: [
+      {
+        q: '¿Cómo se toma la ashwagandha 800 mg?',
+        a: 'Según la ficha de FNL: 2 cápsulas al día con abundante agua. La ficha declara 800 mg de ashwagandha, pero no especifica si es por cápsula o por porción diaria: «No declarado».',
+      },
+      {
+        q: '¿Cuánto cuesta y cuánto dura el envase en Chile?',
+        a: 'El envase de 90 cápsulas cuesta ' + formatPrice(ASHWAGANDHA.price) + ' en nuestro catálogo. A 2 cápsulas diarias declara 45 días (1,5 meses), es decir ' + dailyCost(ASHWAGANDHA, 45) + '.',
+      },
+      {
+        q: '¿La ashwagandha reduce el estrés?',
+        a: 'No lo prometemos como resultado. El metaanálisis encontró una baja de cortisol, pero no un efecto significativo en la escala de estrés percibido (p=0,40). Fuente: https://pubmed.ncbi.nlm.nih.gov/40746175/.',
+      },
+      {
+        q: '¿Los 800 mg son por cápsula o por día?',
+        a: 'La ficha no lo precisa, así que la respuesta honesta es «No declarado». No conviertas una cifra ambigua en una dosis exacta: revisa siempre el rotulo del producto que compras.',
+      },
+      {
+        q: '¿Puedo tomarla si estoy con medicamentos?',
+        a: 'Consulta primero al profesional que te los indicó. Un suplemento no reemplaza un tratamiento y puede no ser adecuado en embarazo, lactancia o ciertas condiciones.',
+      },
+      {
+        q: '¿Dónde comprar ashwagandha original en Santiago?',
+        a: 'Pide boleta, revisa lote y vencimiento, y verifica el registro en el RNT del ISP: https://www.ispch.cl/rnt/. NutriFit ofrece entrega en Metro de Santiago.',
+      },
+    ],
+  },
+  {
+    slug: 'melena-de-leon-para-que-sirve-chile',
+    title: 'Melena de León en Chile: para qué sirve, dosis y qué dice la evidencia',
+    excerpt:
+      'Qué declara la ficha local, cuánto cuesta al día y por qué una revisión sistemática no permite prometer memoria ni ánimo mejorados.',
+    category: 'Guías',
+    readTime: '6 min',
+    date: '2026-11-27',
+    updated: '2026-11-27',
+    summary:
+      'En Chile, FNL Melena de León declara 1 cápsula al día y 90 cápsulas (3 meses) por ' +
+      formatPrice(MELENA.price) +
+      ' (≈' +
+      formatPrice(Math.round(MELENA.price / 90)) +
+      '/día); la ficha no declara miligramos por cápsula: No declarado. Una revisión sistemática de 26 estudios encontró señales cognitivas en ensayos pequeños, pero un estudio de cohorte con 10 g/día no mostró cambios: no prometemos mejor memoria. La cápsula contiene gelatina, así que no es apta para veganos.',
+    keywords: [
+      'melena de leon chile',
+      'hericium erinaceus chile precio',
+      'melena de leon para que sirve',
+      'melena de leon dosis capsulas',
+    ],
+    products: [MELENA.slug, ASHWAGANDHA.slug],
+    related: ['donde-comprar-suplementos-santiago', 'ashwagandha-800mg-como-tomar-chile', 'como-saber-si-un-suplemento-es-original'],
+    blocks: [
+      {
+        type: 'p',
+        text: 'La respuesta corta: la ficha chilena indica 1 cápsula al día con abundante agua o según indicación profesional, y declara 90 cápsulas para 3 meses. Con un precio de ' +
+          formatPrice(MELENA.price) +
+          ', el costo es ' +
+          dailyCost(MELENA, 90) +
+          '. La ficha nombra el hongo (Hericium erinaceus), pero no declara miligramos por cápsula ni estandarización de extracto: «No declarado».',
+      },
+      { type: 'h2', text: 'Qué mostró la revisión sistemática' },
+      {
+        type: 'p',
+        text: 'Una revisión sistemática publicada en 2025 reunió 26 estudios (5 ensayos randomizados, 3 pilotos clínicos, 15 de laboratorio, 1 cohorte, 1 caso clínico y 1 análisis computacional). Un ensayo y un piloto mostraron un aumento ponderado de 1,17 puntos en MMSE, pero un estudio de cohorte con 10 g/día durante 4 semanas no encontró efectos significativos en flexibilidad metabólica ni cognición. También se reportaron molestias estomacales, diarrea, dolor de cabeza y una reacción alérgica grave en un caso clínico. Los autores concluyen que hay señales prometedoras, no resultados garantizados. Fuentes: https://pmc.ncbi.nlm.nih.gov/articles/PMC12434001/ y https://doi.org/10.3389/fnut.2025.1641246.',
+      },
+      {
+        type: 'p',
+        text: 'Esto no es un tratamiento para demencia, depresión ni ansiedad, y nada de lo anterior autoriza a prometer que «mejora la memoria». Ante síntomas cognitivos o de ánimo, la evaluación profesional prevalece sobre cualquier suplemento.',
+      },
+      { type: 'h2', text: 'Ficha y precio reales en Chile' },
+      {
+        type: 'table',
+        head: ['Producto', 'Declaración de la ficha', 'Dosis según ficha', 'Precio envase', 'Costo diario'],
+        rows: [
+          [
+            MELENA.name,
+            'Hericium erinaceus; mg por cápsula y estandarización: No declarado',
+            '1 cápsula al día con abundante agua o según indicación profesional',
+            formatPrice(MELENA.price),
+            dailyCost(MELENA, 90),
+          ],
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Precio en pesos chilenos calculado desde la ficha: 90 cápsulas ÷ 1 diaria = 90 días declarados. Aviso de transparencia: NutriFit vende estos productos; comparamos solo catálogo propio, sin atribuir beneficios no verificables.',
+      },
+      { type: 'h2', text: 'Cómo elegir sin dejarse llevar por el marketing' },
+      {
+        type: 'ul',
+        items: [
+          'Pide la etiqueta: si no indica miligramos de extracto ni estandarización, no puedes comparar dosis entre marcas.',
+          'La cápsula declara gelatina: este producto no es apto para veganos.',
+          'Si tu prioridad es proteína o creatina para entrenar, la melena de león no reemplaza esos gramos declarados.',
+          'Verifica sello, lote, vencimiento y boleta, y consulta el registro sanitario en el RNT del ISP: https://www.ispch.cl/rnt/.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'NutriFit despacha con boleta y ofrece entrega en estaciones de Metro de Santiago o a domicilio en la Región Metropolitana. Esta guía es información, no indicación médica.',
+      },
+    ],
+    faq: [
+      {
+        q: '¿Para qué sirve la melena de león?',
+        a: 'Es un hongo comestible estudiado por sus posibles efectos cognitivos y de ánimo. La revisión sistemática encontró señales en estudios pequeños y resultados mixtos en otros: no prometemos memoria ni ánimo mejorados. Fuente: https://pmc.ncbi.nlm.nih.gov/articles/PMC12434001/.',
+      },
+      {
+        q: '¿Cuánto se toma y cuánto cuesta al día en Chile?',
+        a: 'La ficha de FNL indica 1 cápsula al día con abundante agua; 90 cápsulas declaran 3 meses y cuestan ' + formatPrice(MELENA.price) + ', es decir ' + dailyCost(MELENA, 90) + '.',
+      },
+      {
+        q: '¿Cuántos miligramos de extracto tiene cada cápsula?',
+        a: 'No declarado. La ficha nombra Hericium erinaceus, pero no informa miligramos por cápsula ni estandarización: no inventamos una cifra.',
+      },
+      {
+        q: '¿Es vegana?',
+        a: 'No. La ficha declara gelatina en la cápsula, así que no es apta para veganos.',
+      },
+      {
+        q: '¿Tiene efectos secundarios?',
+        a: 'La revisión citada menciona molestia estomacal, diarrea, dolor de cabeza y un caso de reacción alérgica. Si notas síntomas, suspende y consulta a un profesional.',
+      },
+      {
+        q: '¿Dónde comprar melena de león original en Santiago?',
+        a: 'Revisa lote, vencimiento y boleta, y valida el registro en el RNT del ISP: https://www.ispch.cl/rnt/. En NutriFit puedes recibir en Metro de Santiago.',
+      },
+    ],
+  },
+  {
+    slug: 'zma-para-dormir-chile',
+    title: 'ZMA para dormir en Chile: qué dice la evidencia y cuánto cuesta',
+    excerpt:
+      'Magnesio, zinc y B6 según la ficha local: precio por día, límites de la evidencia y por qué no prometemos dormir mejor.',
+    category: 'Guías',
+    readTime: '6 min',
+    date: '2026-11-27',
+    updated: '2026-11-27',
+    summary:
+      'En Chile, FNL ZMA Bestial declara 2 cápsulas al día y 90 cápsulas (45 días) por ' +
+      formatPrice(ZMA.price) +
+      ' (≈' +
+      formatPrice(Math.round(ZMA.price / 45)) +
+      '/día), sin miligramos de magnesio, zinc ni B6: No declarado. Una revisión sistemática de 9 estudios y 7.582 personas encontró una asociación entre el estado de magnesio y la calidad del sueño, pero los ensayos controlados dieron resultados contradictorios: no prometemos dormir mejor.',
+    keywords: [
+      'zma chile',
+      'zma para dormir evidencia',
+      'magnesio para dormir chile',
+      'zma precio chile capsulas',
+    ],
+    products: [ZMA.slug, MELENA.slug],
+    related: ['donde-comprar-suplementos-santiago', 'melena-de-leon-para-que-sirve-chile', 'stack-suplementos'],
+    blocks: [
+      {
+        type: 'p',
+        text: 'La respuesta corta: la ficha chilena de FNL ZMA Bestial declara una porción habitual de 2 cápsulas al día con abundante agua y un envase de 90 cápsulas. Eso son 45 días declarados, con un costo de ' +
+          dailyCost(ZMA, 45) +
+          ' para un precio de ' +
+          formatPrice(ZMA.price) +
+          '. La ficha enumera óxido, carbonato y L-treonato de magnesio, zinc bisglicinato y vitamina B6, pero no declara miligramos de ninguno: «No declarado».',
+      },
+      { type: 'h2', text: 'Qué dice la evidencia sobre magnesio y sueño' },
+      {
+        type: 'p',
+        text: 'Una revisión sistemática de 9 estudios (cross-sectional, cohortes y ensayos randomizados; 7.582 adultos) encontró que los estudios observacionales asocian el estado de magnesio con la calidad del sueño, pero los ensayos controlados mostraron resultados contradictorios e inciertos. Los autores concluyen que se necesitan ensayos mejor diseñados, con muestras mayores y seguimiento de más de 12 semanas. Fuentes: https://pubmed.ncbi.nlm.nih.gov/35184264/ y https://doi.org/10.1007/s12011-022-03162-1.',
+      },
+      {
+        type: 'p',
+        text: 'Ojo con la inferencia: que una revisión estudie magnesio no significa que valide una fórmula concreta de ZMA, una dosis no declarada ni un efecto para dormir en una persona determinada. Si tienes insomnio persistente, ronquidos o somnolencia diurna, consulta a un profesional antes de suplementarte.',
+      },
+      { type: 'h2', text: 'Ficha y precio reales en Chile' },
+      {
+        type: 'table',
+        head: ['Producto', 'Declaración de la ficha', 'Dosis según ficha', 'Precio envase', 'Costo diario'],
+        rows: [
+          [
+            ZMA.name,
+            'Magnesio (óxido, carbonato y L-treonato), zinc bisglicinato y B6; mg: No declarado',
+            '2 cápsulas al día con abundante agua',
+            formatPrice(ZMA.price),
+            dailyCost(ZMA, 45),
+          ],
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Precio en pesos chilenos calculado desde la ficha: 90 cápsulas ÷ 2 diarias = 45 días declarados. Aviso de transparencia: NutriFit vende estos productos; mostramos solo nuestro catálogo, no un ranking independiente.',
+      },
+      { type: 'h2', text: 'Cómo usarla con expectativas realistas' },
+      {
+        type: 'ul',
+        items: [
+          'Sigue la dosis del envase: 2 cápsulas al día con abundante agua; más no significa dormir más rápido.',
+          'Revisa cafeína, horarios y pantallas antes de atribuir el descanso a un suplemento: los hábitos tienen más evidencia que una cápsula.',
+          'Si tomas medicamentos o tienes una condición renal, consulta al profesional: el magnesio no es inocuo en todas las personas.',
+          'Compra con boleta, revisa lote y vencimiento, y valida el registro sanitario en el RNT del ISP: https://www.ispch.cl/rnt/.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'En NutriFit despachamos con boleta y ofrecemos entrega en estaciones de Metro de Santiago o a domicilio en la Región Metropolitana. Esta guía es información, no indicación médica.',
+      },
+    ],
+    faq: [
+      {
+        q: '¿El ZMA ayuda a dormir?',
+        a: 'No lo prometemos. La revisión sistemática encontró asociación en estudios observacionales, pero los ensayos controlados fueron contradictorios. Fuente: https://pubmed.ncbi.nlm.nih.gov/35184264/.',
+      },
+      {
+        q: '¿Cuánto se toma y cuánto cuesta al día en Chile?',
+        a: 'La ficha de FNL indica 2 cápsulas al día con abundante agua. El envase de 90 cápsulas declara 45 días y cuesta ' + formatPrice(ZMA.price) + ', es decir ' + dailyCost(ZMA, 45) + '.',
+      },
+      {
+        q: '¿Cuántos miligramos de magnesio y zinc tiene?',
+        a: 'No declarado. La ficha nombra las formas (óxido, carbonato y L-treonato de magnesio; zinc bisglicinato), pero no informa cantidades; no inventamos una cifra.',
+      },
+      {
+        q: '¿Puedo tomarlo todas las noches?',
+        a: 'La ficha indica 2 cápsulas al día con agua. Si tienes una condición renal, tomas medicamentos o notas efectos adversos, consulta al profesional antes de continuar.',
+      },
+      {
+        q: '¿Dónde comprar ZMA original en Santiago?',
+        a: 'Pide boleta, revisa lote y vencimiento, y verifica el registro en el RNT del ISP: https://www.ispch.cl/rnt/. NutriFit ofrece entrega en Metro de Santiago.',
+      },
+    ],
+  },
+  {
+    slug: 'vitamina-c-1000-mg-no-acida-chile',
+    title: 'Vitamina C 1000 mg “no ácida” en Chile: cuánto tomar y qué evidencia hay',
+    excerpt:
+      'Ascorbato de sodio según la ficha, precio por día y lo que realmente encontró Cochrane sobre resfríos. Sin promesas de inmunidad.',
+    category: 'Guías',
+    readTime: '6 min',
+    date: '2026-11-27',
+    updated: '2026-11-27',
+    summary:
+      'En Chile, FNL Vitamina C 1000mg declara ascorbato de sodio, 1 cápsula al día y 90 cápsulas (3 meses) por ' +
+      formatPrice(VITAMINA_C.price) +
+      ' (≈' +
+      formatPrice(Math.round(VITAMINA_C.price / 90)) +
+      '/día); el contenido de sodio no está declarado: No declarado. La revisión Cochrane con 29 comparaciones y 11.306 personas no encontró que la suplementación rutinaria prevenga resfríos en la población general: no prometemos inmunidad ni “evitar gripas”. Además, esa revisión estudió ácido ascórbico, no ascorbato de sodio.',
+    keywords: [
+      'vitamina c 1000 mg chile',
+      'vitamina c no acida precio chile',
+      'ascorbato de sodio vs acido ascorbico',
+      'vitamina c resfrios evidencia',
+    ],
+    products: [VITAMINA_C.slug, VITAMINS_WOMAN.slug],
+    related: ['donde-comprar-suplementos-santiago', 'como-saber-si-un-suplemento-es-original', 'mejores-marcas-suplementos-chile'],
+    blocks: [
+      {
+        type: 'p',
+        text: 'La respuesta corta: 1 cápsula al día con abundante agua, sin exponer el envase sobre 20 °C, según la ficha. Las 90 cápsulas declaran 3 meses (90 días) y cuestan ' +
+          formatPrice(VITAMINA_C.price) +
+          ', o ' +
+          dailyCost(VITAMINA_C, 90) +
+          '. La ficha declara 1.000 mg de vitamina C en forma de ascorbato de sodio, pero no informa cuánto sodio aporta esa sal: «No declarado».',
+      },
+      { type: 'h2', text: 'Qué dice la revisión Cochrane sobre resfríos' },
+      {
+        type: 'p',
+        text: 'La revisión Cochrane de 2013 reunió 29 comparaciones y 11.306 participantes: en la población general, la suplementación regular no redujo la probabilidad de resfriarse (RR 0,97; IC 95% 0,94–1,00). Un subgrupo de 5 ensayos con 598 maratonistas, esquiadores y soldados en ejercicio subártico sí mostró menos resfríos (RR 0,48). El uso regular acortó la duración en adultos un 8% y en niños un 14%, pero los ensayos que empezaron la vitamina C después de aparecer los síntomas no mostraron un efecto consistente. Los autores concluyen que la suplementación rutinaria no está justificada en la población general. Fuentes: https://pubmed.ncbi.nlm.nih.gov/23440782/ y https://doi.org/10.1002/14651858.CD000980.pub4.',
+      },
+      {
+        type: 'p',
+        text: 'Dos precisiones importantes: esa revisión evaluó ácido ascórbico, no ascorbato de sodio, así que sus resultados no se trasladan automáticamente a esta ficha; y «no ácida» es una afirmación comercial del fabricante sobre tolerancia, no una comparación clínica verificable en este catálogo. No prometemos prevenir gripas ni reforzar defensas.',
+      },
+      { type: 'h2', text: 'Ficha y precio reales en Chile' },
+      {
+        type: 'table',
+        head: ['Producto', 'Declaración de la ficha', 'Dosis según ficha', 'Precio envase', 'Costo diario'],
+        rows: [
+          [
+            VITAMINA_C.name,
+            '1.000 mg de vitamina C (ascorbato de sodio); sodio: No declarado',
+            '1 cápsula al día con abundante agua; no exponer sobre 20 °C',
+            formatPrice(VITAMINA_C.price),
+            dailyCost(VITAMINA_C, 90),
+          ],
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Precio en pesos chilenos calculado desde la ficha: 90 cápsulas ÷ 1 diaria = 90 días declarados. Aviso de transparencia: NutriFit vende estos productos; mostramos solo nuestro catálogo, no un ranking independiente.',
+      },
+      { type: 'h2', text: 'Cómo elegir con criterio' },
+      {
+        type: 'ul',
+        items: [
+          'Sigue la dosis del envase: 1 cápsula al día con agua. La revisión Cochrane no respalda dosis altas “por si acaso” en personas sin exposición extrema.',
+          'Si tienes hipertensión o restricción de sodio, consulta al profesional: al ser ascorbato de sodio, la ficha no declara cuánto sodio aporta.',
+          'Una dieta con frutas y verduras es la fuente habitual de vitamina C; un suplemento complementa, no reemplaza esa alimentación.',
+          'Compra con boleta, revisa lote y vencimiento, y valida el registro sanitario en el RNT del ISP: https://www.ispch.cl/rnt/.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'En NutriFit despachamos con boleta y ofrecemos entrega en estaciones de Metro de Santiago o a domicilio en la Región Metropolitana. Ante síntomas persistentes, consulta a un profesional de salud.',
+      },
+    ],
+    faq: [
+      {
+        q: '¿La vitamina C previene resfríos?',
+        a: 'No lo prometemos. Cochrane encontró RR 0,97 en la población general (sin beneficio claro), con un subgrupo de esfuerzo físico extremo que sí mostró menos resfríos. Fuente: https://pubmed.ncbi.nlm.nih.gov/23440782/.',
+      },
+      {
+        q: '¿Cuánto se toma y cuánto cuesta al día en Chile?',
+        a: 'La ficha de FNL indica 1 cápsula al día con abundante agua. El envase de 90 cápsulas declara 3 meses y cuesta ' + formatPrice(VITAMINA_C.price) + ', es decir ' + dailyCost(VITAMINA_C, 90) + '.',
+      },
+      {
+        q: '¿Qué diferencia hay entre ascorbato de sodio y ácido ascórbico?',
+        a: 'Son formas distintas de vitamina C. La Cochrane revisó ácido ascórbico, no ascorbato de sodio: no podemos extrapolar sus resultados a esta ficha. La etiqueta declara ascorbato de sodio y no informa el sodio aportado.',
+      },
+      {
+        q: '¿Es mejor para el estómago por ser “no ácida”?',
+        a: 'Esa es una afirmación de la ficha del fabricante sobre tolerancia; en este catálogo no hay una comparación clínica que permita afirmar que sea mejor para todas las personas.',
+      },
+      {
+        q: '¿Cuánto sodio contiene?',
+        a: 'No declarado. Si estás con restricción de sodio o tienes hipertensión, consulta al profesional antes de suplementarte.',
+      },
+      {
+        q: '¿Dónde comprar vitamina C original en Santiago?',
+        a: 'Revisa lote, vencimiento y boleta, y valida el registro en el RNT del ISP: https://www.ispch.cl/rnt/. En NutriFit puedes recibir en Metro de Santiago.',
       },
     ],
   },
