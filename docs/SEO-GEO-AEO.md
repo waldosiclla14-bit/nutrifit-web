@@ -565,6 +565,7 @@ dato ausente en una cifra.
 | `/llms.txt` generado | ✅ incluye negocio, categorías, marcas, objetivos, guías, entrega, opiniones y bestsellers |
 | `/robots.txt` | ✅ incluye `GPTBot`, `PerplexityBot`, `ClaudeBot`, `Google-Extended`, etc. |
 | `/sitemap.xml` | ✅ incluye `/marcas/*`, `/productos/objetivo/*`, `/entrega-metro`, `/opiniones` y guías |
+| Deploy `22e55e1` en Vercel | ✅ `success`; las 4 URLs nuevas responden 200 con FAQ, RNT, Metro de Santiago y precios reales; sus slugs están en `sitemap.xml` y `llms-full.txt` |
 
 ### Cómo revisar tú mismo tras el deploy
 
