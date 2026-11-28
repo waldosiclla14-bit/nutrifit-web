@@ -198,7 +198,10 @@ export type CustomerProfile = {
 export type BlogBlock =
   | { type: 'p'; text: string }
   | { type: 'h2'; text: string }
-  | { type: 'ul'; items: string[] };
+  | { type: 'ul'; items: string[] }
+  | { type: 'table'; head: string[]; rows: string[][] };
+
+export type BlogFaq = { q: string; a: string };
 
 export type BlogPost = {
   slug: string;
@@ -207,6 +210,22 @@ export type BlogPost = {
   category: string;
   readTime: string;
   date: string;
+  /** Última revisión del contenido (ISO). Se muestra y va en dateModified. */
+  updated?: string;
+  /**
+   * Respuesta directa de 1–3 frases al inicio del artículo. Es lo que los
+   * motores generativos (Google AI Overviews, ChatGPT, Perplexity) extraen
+   * como cita, así que debe responder la pregunta del título sin rodeos.
+   */
+  summary?: string;
+  /** Preguntas conversacionales que responde el artículo (bloque visible). */
+  faq?: BlogFaq[];
+  /** Slugs de productos recomendados (enlazados al final del artículo). */
+  products?: string[];
+  /** Slugs de otros artículos relacionados. */
+  related?: string[];
+  /** Términos que describen el contenido (`keywords` en Article JSON-LD). */
+  keywords?: string[];
   image?: string;
   blocks: BlogBlock[];
 };

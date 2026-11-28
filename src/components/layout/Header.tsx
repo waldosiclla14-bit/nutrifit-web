@@ -12,8 +12,9 @@ const NAV = [
   { href: '/', label: 'Inicio' },
   { href: '/productos', label: 'Catálogo' },
   { href: '/marcas', label: 'Marcas' },
+  { href: '/blog', label: 'Guías' },
   { href: '/#combos', label: 'Combos' },
-  { href: '/#opiniones', label: 'Opiniones' },
+  { href: '/opiniones', label: 'Opiniones' },
 ];
 
 export default function Header() {
@@ -89,7 +90,7 @@ export default function Header() {
                     {Object.entries(GOALS).map(([key, label]) => (
                       <Link
                         key={key}
-                        href={`/productos?goal=${key}`}
+                        href={`/productos/objetivo/${key}`}
                         onClick={() => setOpenMenu(null)}
                         className="rounded-xl px-3 py-2 text-sm font-semibold text-gray-900 transition-colors hover:bg-sport-surface hover:text-sport-greenText"
                       >
@@ -101,7 +102,7 @@ export default function Header() {
               )}
             </div>
 
-            {NAV.slice(1, 3).map((item) => (
+            {NAV.slice(1, 4).map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
@@ -111,7 +112,7 @@ export default function Header() {
               </Link>
             ))}
             <Link
-              href="/#opiniones"
+              href="/opiniones"
               className="text-sm font-semibold text-gray-900 transition-colors hover:text-sport-greenText"
             >
               Opiniones
@@ -204,7 +205,7 @@ export default function Header() {
                 {Object.entries(GOALS).map(([key, label]) => (
                   <Link
                     key={key}
-                    href={`/productos?goal=${key}`}
+                    href={`/productos/objetivo/${key}`}
                     onClick={() => setMenuOpen(false)}
                     className="chip"
                   >

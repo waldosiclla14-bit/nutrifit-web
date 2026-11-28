@@ -6,6 +6,8 @@ import {
   buildDeliveryOrderMessage,
   buildTickTickLine,
   buildCancelOrderMessage,
+  buildWhatsAppMessage,
+  buildReviewRequestMessage,
   trustFooter,
   waMeUrl,
 } from './whatsapp';
@@ -101,6 +103,32 @@ describe('buildDeliveryOrderMessage', () => {
     expect(msg).not.toContain('utm_source=');
     expect(trustFooter()).toContain('maps.app.goo.gl');
     expect(trustFooter()).toContain('instagram.com/nutrifitsuplementos_cl');
+  });
+});
+
+describe('buildWhatsAppMessage', () => {
+  const base = {
+    name: 'Camila',
+    phone: '912345678',
+    orderNumber: 'NF-000218',
+    items: [
+      { productId: 1, name: 'Proteína Whey 1 kg', variantName: 'Vainilla', price: 30000, quantity: 1, image: '' },
+      { productId: 2, name: 'Creatina 300 g', price: 15000, quantity: 2, image: '' },
+    ],
+    subtotal: 60000,
+    shipping: 0,
+    total: 60000,
+  };
+
+  it('incluye el sabor/variante para que bodega despache el producto correcto', () => {
+    const msg = buildWhatsAppMessage(base);
+    expect(msg).toContain('NUEVO PEDIDO · NF-000218');
+    expect(msg).toContain('1. Proteína Whey 1 kg (Vainilla)');
+    expect(msg).toContain('2. Creatina 300 g');
+  });
+
+  it('no agrega paréntesis vacíos cuando no hay variante', () => {
+    expect(buildWhatsAppMessage(base)).not.toContain('Creatina 300 g ()');
   });
 });
 
@@ -269,5 +297,24 @@ describe('openWhatsApp', () => {
     expect(result).toBe('opened');
     expect(clickSpy).toHaveBeenCalled();
     createSpy.mockRestore();
+  });
+});
+
+describe('buildReviewRequestMessage', () => {
+  it('incluye el número de pedido, el enlace de Google y la petición de honestidad', () => {
+    const msg = buildReviewRequestMessage({ name: 'Ana', orderNumber: 'NF-123' });
+
+    expect(msg).toContain('Hola Ana');
+    expect(msg).toContain('NF-123');
+    expect(msg).toContain(BRAND.mapsUrl);
+    expect(msg).toContain('experiencia honesta');
+  });
+
+  it('funciona sin nombre ni pedido y genera un link wa.me válido', () => {
+    const msg = buildReviewRequestMessage();
+    const url = waMeUrl(BRAND.whatsapp, msg);
+
+    expect(msg).not.toContain('undefined');
+    expect(url).toContain(`https://wa.me/${BRAND.whatsappDigits}?text=`);
   });
 });

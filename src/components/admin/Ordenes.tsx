@@ -1,9 +1,9 @@
 ﻿'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MessageCircle, Pencil, Trash2 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
-import { formatPrice, formatTime12 } from '@/lib/utils';
+import { formatPrice, formatPhone, formatTime12 } from '@/lib/utils';
 import { toast, useConfirm } from '@/lib/feedback';
 import { handleAuthError } from '@/lib/admin/helpers';
 import { STATUS_LABEL, PAYMENT_LABEL } from '@/lib/admin/constants';
@@ -18,6 +18,53 @@ import { EditOrderModal } from './EditOrderModal';
 
 const PAGE_LIMIT = 50;
 
+type RowAction = { key: string; node: ReactNode; primary?: boolean };
+
+/** Acciones por fila: 1–2 primarias visibles y el resto en un menú ⋯. */
+function ActionsMenu({ actions }: { actions: RowAction[] }) {
+  const [open, setOpen] = useState(false);
+  const primary = actions.filter((a) => a.primary).slice(0, 2);
+  const secondary = actions.filter((a) => !a.primary);
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {primary.map((a) => (
+        <Fragment key={a.key}>{a.node}</Fragment>
+      ))}
+      {secondary.length > 0 && (
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-label="Más acciones"
+            aria-expanded={open}
+            className="ds-btn-secondary h-9 w-9 p-0 text-base font-black leading-none"
+          >
+            ⋯
+          </button>
+          {open && (
+            <>
+              <button
+                type="button"
+                className="fixed inset-0 z-10 cursor-default"
+                aria-label="Cerrar menú de acciones"
+                onClick={() => setOpen(false)}
+              />
+              <div className="absolute right-0 top-full z-20 mt-1 w-48 rounded-xl border border-line bg-paper p-1 shadow-xl [&_a]:w-full [&_a]:justify-start [&_a]:min-h-0 [&_button]:w-full [&_button]:justify-start [&_button]:min-h-0">
+                {secondary.map((a) => (
+                  <div key={a.key} onClick={() => setOpen(false)}>
+                    {a.node}
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Ordenes({ token, initialStatus, onInitConsumed }: { token: string; initialStatus?: string; onInitConsumed?: () => void }) {
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [total, setTotal] = useState(0);
@@ -27,6 +74,10 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
   const [busyId, setBusyId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>(initialStatus ?? '');
+  const [showAllFilters, setShowAllFilters] = useState(false);
+  // Búsqueda server-side (debounced): encuentra pedidos aunque no estén en la
+  // página ya cargada.
+  const [serverQuery, setServerQuery] = useState('');
 
   // Al llegar desde el banner de agendados, aterrizar ya filtrado (una sola vez)
   useEffect(() => {
@@ -50,7 +101,9 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
       if (append) setLoadingMore(true);
       else setLoading(true);
       try {
-        const res = await apiFetch<any>(`/orders?page=${p}&limit=${PAGE_LIMIT}`, { token });
+        const params = new URLSearchParams({ page: String(p), limit: String(PAGE_LIMIT) });
+        if (serverQuery) params.set('search', serverQuery);
+        const res = await apiFetch<any>(`/orders?${params}`, { token });
         const data: AdminOrder[] = res?.data || res || [];
         setOrders((prev) => (append ? [...prev, ...data] : data));
         setTotal(typeof res?.total === 'number' ? res.total : data.length);
@@ -64,26 +117,44 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
         setLoadingMore(false);
       }
     },
-    [token, logout],
+    [token, logout, serverQuery],
   );
 
   const reloadAll = useCallback(async () => {
     try {
-      const pages = pageRef.current;
+      // Con búsqueda activa basta recargar la primera página de resultados.
+      const pages = serverQuery ? 1 : pageRef.current;
+      const results = await Promise.all(
+        Array.from({ length: pages }, (_, i) => {
+          const params = new URLSearchParams({
+            page: String(i + 1),
+            limit: String(PAGE_LIMIT),
+          });
+          if (serverQuery) params.set('search', serverQuery);
+          return apiFetch<any>(`/orders?${params}`, { token });
+        }),
+      );
       const all: AdminOrder[] = [];
       let t = 0;
-      for (let p = 1; p <= pages; p++) {
-        const res = await apiFetch<any>(`/orders?page=${p}&limit=${PAGE_LIMIT}`, { token });
+      for (const res of results) {
         all.push(...(res?.data || res || []));
         if (typeof res?.total === 'number') t = res.total;
       }
       setOrders(all);
       setTotal(t);
+      // Con búsqueda activa el resultado se reduce a una página.
+      if (serverQuery) pageRef.current = 1;
     } catch (err: any) {
       if (handleAuthError(err, logout)) return;
       toast.error(err?.message || 'Error al cargar órdenes.');
     }
-  }, [token, logout]);
+  }, [token, logout, serverQuery]);
+
+  // Debounce del buscador: 350 ms para no disparar una request por tecla.
+  useEffect(() => {
+    const id = window.setTimeout(() => setServerQuery(query.trim()), 350);
+    return () => window.clearTimeout(id);
+  }, [query]);
 
   useEffect(() => {
     loadPage(1, false);
@@ -190,9 +261,10 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
     }
   };
 
-  const renderActions = (o: AdminOrder) => (
-    <>
-      {o.status === 'AGENDADO' && (
+  const renderActions = (o: AdminOrder): RowAction[] => {
+    const out: RowAction[] = [];
+    if (o.status === 'AGENDADO') {
+      out.push({ key: 'confirm', primary: true, node: (
         <button
           disabled={busyId === o.id}
           onClick={() => act(() => apiFetch(`/orders/${o.id}/status`, { method: 'PATCH', token, body: { status: 'CONFIRMED' } }), o.id, 'Agendado confirmado: ya cuenta en ventas.')}
@@ -200,8 +272,10 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
         >
           Confirmar venta
         </button>
-      )}
-      {o.status === 'PENDING' && (
+      ) });
+    }
+    if (o.status === 'PENDING') {
+      out.push({ key: 'confirm', primary: true, node: (
         <button
           disabled={busyId === o.id}
           onClick={() => act(() => apiFetch(`/orders/${o.id}/status`, { method: 'PATCH', token, body: { status: 'CONFIRMED' } }), o.id, 'Orden confirmada.')}
@@ -209,8 +283,10 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
         >
           Confirmar
         </button>
-      )}
-      {o.status === 'CONFIRMED' && (
+      ) });
+    }
+    if (o.status === 'CONFIRMED') {
+      out.push({ key: 'pay', primary: true, node: (
         <button
           disabled={busyId === o.id}
           onClick={() => setPaymentOrder(o)}
@@ -218,8 +294,10 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
         >
           Marcar pagado
         </button>
-      )}
-      {o.status === 'PAID' && (
+      ) });
+    }
+    if (o.status === 'PAID') {
+      out.push({ key: 'delivered', primary: true, node: (
         <button
           disabled={busyId === o.id}
           onClick={() => act(() => apiFetch(`/orders/${o.id}/status`, { method: 'PATCH', token, body: { status: 'DELIVERED' } }), o.id, 'Orden marcada como entregada.')}
@@ -227,8 +305,10 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
         >
           Entregado
         </button>
-      )}
-      {['PAID', 'DELIVERED'].includes(o.status) && (
+      ) });
+    }
+    if (['PAID', 'DELIVERED'].includes(o.status)) {
+      out.push({ key: 'return', node: (
         <button
           disabled={busyId === o.id}
           onClick={async () => {
@@ -259,8 +339,10 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
         >
           Devolver
         </button>
-      )}
-      {['CANCELLED', 'RETURNED'].includes(o.status) && (
+      ) });
+    }
+    if (['CANCELLED', 'RETURNED'].includes(o.status)) {
+      out.push({ key: 'notify', node: (
         <button
           disabled={busyId === o.id}
           onClick={() => notifyWhatsApp(o, 'cancelled')}
@@ -269,8 +351,10 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
         >
           <MessageCircle size={12} /> Avisar
         </button>
-      )}
-      {o.status === 'CONFIRMED' && (o as any).scheduledAt && o.deliveryType === 'METRO' && (
+      ) });
+    }
+    if (o.status === 'CONFIRMED' && (o as any).scheduledAt && o.deliveryType === 'METRO') {
+      out.push({ key: 'notify-today', node: (
         <button
           disabled={busyId === o.id}
           onClick={() => notifyWhatsApp(o, 'scheduled')}
@@ -279,8 +363,10 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
         >
           <MessageCircle size={12} /> Avisar es hoy
         </button>
-      )}
-      {!['CANCELLED', 'DELIVERED', 'RETURNED'].includes(o.status) && (
+      ) });
+    }
+    if (!['CANCELLED', 'DELIVERED', 'RETURNED'].includes(o.status)) {
+      out.push({ key: 'cancel', node: (
         <button
           disabled={busyId === o.id}
           onClick={async () => {
@@ -298,8 +384,10 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
         >
           Cancelar
         </button>
-      )}
-      {!['PAID', 'DELIVERED'].includes(o.status) && (
+      ) });
+    }
+    if (!['PAID', 'DELIVERED'].includes(o.status)) {
+      out.push({ key: 'delete', node: (
         <button
           disabled={busyId === o.id}
           onClick={async () => {
@@ -317,8 +405,10 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
         >
           <Trash2 size={12} /> Eliminar
         </button>
-      )}
-      {!['CANCELLED', 'RETURNED', 'DELIVERED'].includes(o.status) && (
+      ) });
+    }
+    if (!['CANCELLED', 'RETURNED', 'DELIVERED'].includes(o.status)) {
+      out.push({ key: 'edit', node: (
         <button
           disabled={busyId === o.id}
           onClick={() => setEditOrder(o)}
@@ -327,8 +417,10 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
         >
           <Pencil size={12} /> Editar
         </button>
-      )}
-      {o.customer?.phone && (
+      ) });
+    }
+    if (o.customer?.phone) {
+      out.push({ key: 'wa', primary: true, node: (
         <a
           href={waLink(o)}
           target="_blank"
@@ -337,9 +429,10 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
         >
           <MessageCircle size={12} /> WhatsApp
         </a>
-      )}
-    </>
-  );
+      ) });
+    }
+    return out;
+  };
 
   if (loading && orders.length === 0) {
     return (
@@ -386,6 +479,9 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
           CSV
         </button>
       </div>
+      <p className="mt-2 text-[11px] font-bold text-muted">
+        {filtered.length} de {total} pedidos · {orders.length} cargados
+      </p>
       <div className="scrollbar-hide mt-2 flex items-center gap-1.5 overflow-x-auto pb-1">
         <button
           onClick={() => setStatusFilter('')}
@@ -393,18 +489,28 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
         >
           Todos · {orders.length}
         </button>
-        {statusOptions.map((s) => (
+        {statusOptions
+          .filter((s) => showAllFilters || statusFilter === s || (statusCounts[s] || 0) > 0)
+          .map((s) => (
+            <button
+              key={s}
+              onClick={() => setStatusFilter(statusFilter === s ? '' : s)}
+              className={`ds-chip shrink-0 ${statusFilter === s ? 'ds-chip-active' : ''}`}
+            >
+              {STATUS_LABEL[s]} · {statusCounts[s] || 0}
+            </button>
+          ))}
+        {statusOptions.some((s) => !statusCounts[s]) && (
           <button
-            key={s}
-            onClick={() => setStatusFilter(statusFilter === s ? '' : s)}
-            className={`ds-chip shrink-0 ${statusFilter === s ? 'ds-chip-active' : ''}`}
+            onClick={() => setShowAllFilters((v) => !v)}
+            className="ds-chip shrink-0 border border-dashed border-line"
           >
-            {STATUS_LABEL[s]} · {statusCounts[s] || 0}
+            {showAllFilters ? 'Menos filtros' : 'Más filtros'}
           </button>
-        ))}
+        )}
       </div>
-      <div className="mt-4 hidden overflow-x-auto rounded-xl border border-line bg-card lg:block">
-        <Table>
+      <div className="mt-4 hidden max-h-[70vh] overflow-auto rounded-xl border border-line bg-card lg:block">
+        <Table className="ds-sticky-head">
           <TableHeader>
             <TableRow className="text-[11px] uppercase tracking-widest text-muted-foreground">
               <TableHead>Pedido</TableHead>
@@ -428,15 +534,20 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
                 </TableCell>
                 <TableCell>
                   <p className="font-semibold truncate">{o.customer?.name || '—'}</p>
-                  <p className="text-[11px] text-muted-foreground">{o.customer?.phone || ''}</p>
+                  <p className="text-[11px] text-muted-foreground">{formatPhone(o.customer?.phone)}</p>
                 </TableCell>
-                <TableCell className="text-xs">
+                <TableCell className="text-xs whitespace-nowrap">
                   {o.deliveryType === 'METRO' ? (
                     <>
-                      <p>Metro {o.metroLine}</p>
-                      <p className="text-muted-foreground">{o.metroStation}</p>
-                      {o.deliveryDay && <p className="text-muted-foreground">Día: {o.deliveryDay}</p>}
-                      {o.deliveryTime && <p className="text-muted-foreground">Hora: {formatTime12(o.deliveryTime)}</p>}
+                      <p className="font-semibold">L{o.metroLine || '?'} · {o.metroStation || '—'}</p>
+                      {(o.deliveryDay || o.deliveryTime) && (
+                        <p className="text-muted-foreground">
+                          {o.deliveryDay
+                            ? `${o.deliveryDay.slice(8, 10)}/${o.deliveryDay.slice(5, 7)}`
+                            : ''}
+                          {o.deliveryTime ? ` · ${formatTime12(o.deliveryTime)}` : ''}
+                        </p>
+                      )}
                     </>
                   ) : o.deliveryType === 'ENVIO_DOMICILIO' ? (
                     <>
@@ -458,9 +569,7 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
                   <OrderStatusBadge status={o.status} />
                 </TableCell>
                 <TableCell>
-                  <div className="flex flex-wrap gap-1.5">
-                    {renderActions(o)}
-                  </div>
+                  <ActionsMenu actions={renderActions(o)} />
                 </TableCell>
               </TableRow>
             ))}
@@ -491,7 +600,7 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
               <p className="shrink-0 font-bold tabular-nums">{formatPrice(o.total)}</p>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              {o.customer?.phone || ''}
+              {formatPhone(o.customer?.phone)}
               {o.deliveryType === 'METRO'
                 ? ` · Metro ${o.metroLine || ''} ${o.metroStation || ''}`
                 : o.deliveryType === 'ENVIO_DOMICILIO'
@@ -503,8 +612,8 @@ export function Ordenes({ token, initialStatus, onInitConsumed }: { token: strin
               {PAYMENT_LABEL[o.paymentMethod || ''] || 'Pago'} · {o.paymentStatus === 'CONFIRMED' ? 'Pagado' : 'Pendiente'}
               {(o as any).scheduledAt ? ` · Agendado para el ${new Date((o as any).scheduledAt).toLocaleDateString('es-CL')}` : ''}
             </p>
-            <div className="mt-3 grid grid-cols-2 gap-2 [&>*]:justify-center">
-              {renderActions(o)}
+            <div className="mt-3">
+              <ActionsMenu actions={renderActions(o)} />
             </div>
           </div>
         ))}

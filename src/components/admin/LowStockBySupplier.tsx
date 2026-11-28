@@ -32,16 +32,16 @@ export default function LowStockBySupplier({ token, onReceiveStock }: Props) {
   const [groups, setGroups] = useState<SupplierGroup[]>([]);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [showAll, setShowAll] = useState<Record<string, boolean>>({});
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const data = await apiFetch<SupplierGroup[]>('/products/low-stock-by-supplier', { token });
       setGroups(data || []);
-      // Auto-expand groups with products
-      const exp: Record<string, boolean> = {};
-      (data || []).forEach((g) => { exp[g.supplierId || '__none__'] = true; });
-      setExpanded(exp);
+      // Colapsados por defecto: el dashboard no debe convertirse en una lista
+      // de 60 SKUs que obligue a hacer scroll para ver el resto de métricas.
+      setExpanded({});
     } catch {
       setGroups([]);
     } finally {
@@ -87,7 +87,8 @@ export default function LowStockBySupplier({ token, onReceiveStock }: Props) {
 
       {groups.map((group) => {
         const key = group.supplierId || '__none__';
-        const isExpanded = expanded[key] !== false;
+        const isExpanded = expanded[key] === true;
+        const visible = showAll[key] ? group.products : group.products.slice(0, 5);
 
         return (
           <div key={key} className="rounded-2xl border border-line bg-paper overflow-hidden">
@@ -115,16 +116,18 @@ export default function LowStockBySupplier({ token, onReceiveStock }: Props) {
             {/* Products list */}
             {isExpanded && (
               <div className="border-t border-line">
-                {group.products.map((p) => (
+                {visible.map((p) => (
                   <div
                     key={p.variantId}
                     className="flex items-center justify-between px-4 py-2 border-b border-line/30 last:border-0"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-ink truncate">{p.productName}</p>
-                      <p className="text-[10px] text-muted">{p.variantName} · {p.sku}</p>
+                      <p className="text-xs font-semibold text-ink truncate" title={p.productName}>{p.productName}</p>
+                      <p className="text-[10px] text-muted truncate" title={`${p.variantName} · ${p.sku}`}>
+                        {p.variantName} · {p.sku}
+                      </p>
                     </div>
-                    <div className="flex items-center gap-2 ml-2">
+                    <div className="flex items-center gap-2 ml-2 shrink-0">
                       <span className={`text-xs font-bold ${p.stock === 0 ? 'text-red-500' : 'text-amber-600'}`}>
                         {p.stock}
                       </span>
@@ -132,6 +135,17 @@ export default function LowStockBySupplier({ token, onReceiveStock }: Props) {
                     </div>
                   </div>
                 ))}
+                {group.products.length > 5 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAll((prev) => ({ ...prev, [key]: !prev[key] }))}
+                    className="w-full px-4 py-2 text-left text-[11px] font-bold text-[var(--accent-text)] hover:bg-soft/50"
+                  >
+                    {showAll[key]
+                      ? 'Ver menos'
+                      : `Ver los ${group.products.length - 5} restantes`}
+                  </button>
+                )}
 
                 {/* Receive stock button */}
                 {onReceiveStock && (

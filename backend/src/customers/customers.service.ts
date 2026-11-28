@@ -10,9 +10,29 @@ export class CustomersService {
     const page = Math.max(1, parseInt(query?.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, parseInt(query?.limit, 10) || 50));
 
+    // Búsqueda libre server-side: nombre, email, RUT o teléfono (con o sin +56).
+    const search = typeof query?.search === 'string' ? query.search.trim() : '';
+    const where: any = {};
+    if (search) {
+      const digits = search.replace(/\D/g, '');
+      where.OR = [
+        { name: { contains: search, mode: 'insensitive' } },
+        { email: { contains: search, mode: 'insensitive' } },
+        { rut: { contains: search } },
+        { phone: { contains: search } },
+        ...(digits ? [{ phone: { contains: digits } }] : []),
+      ];
+    }
+
     const [data, total] = await Promise.all([
-      this.prisma.customer.findMany({ include, orderBy: { createdAt: 'desc' }, skip: (page - 1) * limit, take: limit }),
-      this.prisma.customer.count(),
+      this.prisma.customer.findMany({
+        where,
+        include,
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.customer.count({ where }),
     ]);
     return { data, total, page, limit };
   }

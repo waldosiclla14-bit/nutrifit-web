@@ -192,6 +192,17 @@ export class OrdersService implements OnModuleInit {
       where.paymentStatus = query.paymentStatus;
     }
     if (query.customerId) where.customerId = query.customerId;
+    // Búsqueda libre del OMS: nº de pedido, cliente, teléfono o estación.
+    // Sin esto el buscador del admin sólo mira la página ya cargada.
+    const search = typeof query.search === 'string' ? query.search.trim() : '';
+    if (search) {
+      where.OR = [
+        { orderNumber: { contains: search, mode: 'insensitive' } },
+        { customerName: { contains: search, mode: 'insensitive' } },
+        { customerPhone: { contains: search } },
+        { metroStation: { contains: search, mode: 'insensitive' } },
+      ];
+    }
     if (query.dateFrom || query.dateTo) {
       where.createdAt = {};
       if (query.dateFrom) {

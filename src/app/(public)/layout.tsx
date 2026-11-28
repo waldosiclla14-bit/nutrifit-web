@@ -32,12 +32,28 @@ export default function PublicLayout({
     description:
       'Suplementos originales en Chile. Whey protein, creatina, vitaminas y bienestar. Compra por WhatsApp y entrega en estaciones de metro.',
     slogan: BRAND.tagline,
-    sameAs: [BRAND.instagramUrl],
+    sameAs: [
+      BRAND.instagramUrl,
+      BRAND.mapsUrl,
+      'https://share.google/9QJjdmhKNR05MTyCM',
+    ],
+    knowsAbout: [
+      'suplementos deportivos',
+      'whey protein',
+      'creatina monohidratada',
+      'proteína vegana',
+      'vitaminas y minerales',
+      'entrega en Metro de Santiago',
+    ],
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Santiago',
       addressCountry: 'CL',
     },
+    areaServed: [
+      { '@type': 'City', name: 'Santiago de Chile' },
+      { '@type': 'AdministrativeArea', name: 'Región Metropolitana' },
+    ],
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer service',

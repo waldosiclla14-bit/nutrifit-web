@@ -244,6 +244,10 @@ export function Pos({ token, onLogout }: { token: string; onLogout: () => void }
   const searchRef = useRef<HTMLInputElement | null>(null);
   const cartRef = useRef<HTMLDivElement | null>(null);
   const customerNameRef = useRef<HTMLInputElement | null>(null);
+  // Los atajos de teclado se registran una sola vez: refs para invocar siempre
+  // la versión más reciente de estas acciones sin re-suscribir el listener.
+  const pauseSaleRef = useRef<() => void>(() => {});
+  const resetSaleFormRef = useRef<() => void>(() => {});
 
   const scrollToCart = () => cartRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -297,13 +301,13 @@ export function Pos({ token, onLogout }: { token: string; onLogout: () => void }
         customerNameRef.current?.focus();
       } else if (e.key === 'F3' && cart.length > 0) {
         e.preventDefault();
-        pauseSale();
+        pauseSaleRef.current();
       } else if (e.key === 'F4' && cart.length > 0 && !saving) {
         e.preventDefault();
         scrollToCart();
       } else if ((e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && e.target === document.body) {
         e.preventDefault();
-        resetSaleForm();
+        resetSaleFormRef.current();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -446,7 +450,7 @@ export function Pos({ token, onLogout }: { token: string; onLogout: () => void }
     } finally {
       if (initial) setLoading(false);
     }
-  }, [token]);
+  }, [token, onLogout]);
 
   useEffect(() => {
     load();
@@ -652,6 +656,10 @@ export function Pos({ token, onLogout }: { token: string; onLogout: () => void }
     resetSaleForm();
     toast.info(`Venta de ${formatPrice(total)} puesta en espera.`);
   };
+
+  // Mantener los refs sincronizados en cada render (ver atajos F3 / N).
+  resetSaleFormRef.current = resetSaleForm;
+  pauseSaleRef.current = pauseSale;
 
   const resumeHold = (h: Hold) => {
     persistHolds(holds.filter((x) => x.id !== h.id));

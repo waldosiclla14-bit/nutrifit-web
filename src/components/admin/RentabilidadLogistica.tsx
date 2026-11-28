@@ -212,12 +212,18 @@ export function RentabilidadLogistica({ token }: { token: string }) {
           // Respaldo mientras Render despliega el endpoint nuevo: se arma la
           // vista desde los endpoints existentes de entregas y pedidos.
           try {
-            const [ds, os] = await Promise.all([
-              apiFetch<any>('/deliveries?limit=300', { token }),
-              apiFetch<any>('/orders?limit=300', { token }),
+            // `limit` se topa en 100 en /orders: se piden 3 páginas para cubrir
+            // las ~300 órdenes recientes que necesita el respaldo.
+            const [ds, o1, o2, o3] = await Promise.all([
+              apiFetch<any>('/deliveries?limit=200', { token }),
+              apiFetch<any>('/orders?limit=100&page=1', { token }).catch(() => null),
+              apiFetch<any>('/orders?limit=100&page=2', { token }).catch(() => null),
+              apiFetch<any>('/orders?limit=100&page=3', { token }).catch(() => null),
             ]);
             const dlist = Array.isArray(ds) ? ds : ds?.data || [];
-            const olist = Array.isArray(os) ? os : os?.data || [];
+            const olist = [o1, o2, o3].flatMap((res) =>
+              Array.isArray(res) ? res : res?.data || [],
+            );
             const byId = new Map(olist.map((o: any) => [o.id, o]));
             const terminal = ['DELIVERED', 'CANCELLED', 'NOT_DELIVERED', 'CUSTOMER_UNAVAILABLE', 'INCIDENT'];
             return dlist
@@ -959,7 +965,7 @@ export function RentabilidadLogistica({ token }: { token: string }) {
         <div className="space-y-2">
           <div className="rounded-2xl border border-line bg-paper p-3 shadow-sm">
             <p className="text-[11px] text-muted">
-              Entregas en curso. <strong className="text-ink">No generan obligaciÃ³n de pago</strong> hasta que se marquen como entregadas. Al completarse, aparecen automÃ¡ticamente en "Rentabilidad por entrega".
+              Entregas en curso. <strong className="text-ink">No generan obligación de pago</strong> hasta que se marquen como entregadas. Al completarse, aparecen automáticamente en &ldquo;Rentabilidad por entrega&rdquo;.
             </p>
           </div>
           {activeDeliveries.length === 0 ? (

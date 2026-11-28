@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Train } from 'lucide-react';
 import Reveal from '@/components/ui/Reveal';
 
@@ -28,6 +29,12 @@ export default function MetroCoverage() {
                 </span>
               ))}
             </div>
+            <Link
+              href="/entrega-metro"
+              className="mt-6 inline-flex items-center gap-1.5 text-sm font-extrabold text-sport-orangeText underline underline-offset-4"
+            >
+              Ver cobertura y tarifas de entrega
+            </Link>
           </div>
         </Reveal>
       </div>

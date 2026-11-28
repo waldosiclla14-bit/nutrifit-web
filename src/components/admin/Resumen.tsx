@@ -171,26 +171,6 @@ export function Resumen({
     load();
   }, [load]);
 
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      try {
-        const [ls, sg] = await Promise.all([
-          apiFetch<any[]>('/products/low-stock', { token }).catch(() => [] as any[]),
-          apiFetch<AdminSegments>('/customers/segments', { token }).catch(() => null),
-        ]);
-        if (!alive) return;
-        setLowStock(normalizeLowStock(Array.isArray(ls) ? ls : []));
-        setSegments(sg);
-      } catch {
-        if (alive) toast.error('Error al cargar stock y clientes.');
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [token]);
-
   const loadPending = useCallback(async () => {
     try {
       const res = await apiFetch<any>('/orders?status=PENDING&page=1&limit=5', { token });
@@ -200,56 +180,52 @@ export function Resumen({
     }
   }, [token]);
 
-  useEffect(() => {
-    loadPending();
-  }, [loadPending]);
-
-  // Agendados que vencen: scheduledAt <= hoy (día local). Volumen bajo,
-  // filtro en cliente sobre status=AGENDADO del servidor.
+  // Datos secundarios en una sola tanda: aparecen juntos (sin saltos de layout)
+  // y comparten un único manejo de error.
   useEffect(() => {
     let alive = true;
     (async () => {
-      try {
-        const res = await apiFetch<any>('/orders?status=AGENDADO&page=1&limit=100', { token });
-        const list: AdminOrder[] = res?.data || res || [];
-        const n = new Date();
-        const pad = (v: number) => String(v).padStart(2, '0');
-        const today = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`;
-        const due = list
-          .filter((o: any) => String(o.scheduledAt || '').slice(0, 10) <= today)
-          .sort((a: any, b: any) => String(a.scheduledAt || '').localeCompare(String(b.scheduledAt || '')));
-        if (alive) setDueAgendados(due);
-      } catch {
-        if (alive) setDueAgendados([]);
+      const n = new Date();
+      const pad = (v: number) => String(v).padStart(2, '0');
+      const today = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`;
+
+      const [ls, sg, pend, ag, dels, alerts] = await Promise.allSettled([
+        apiFetch<any[]>('/products/low-stock', { token }),
+        apiFetch<AdminSegments>('/customers/segments', { token }),
+        apiFetch<any>('/orders?status=PENDING&page=1&limit=5', { token }),
+        apiFetch<any>('/orders?status=AGENDADO&page=1&limit=100', { token }),
+        apiFetch<any>(`/deliveries?dateFrom=${today}&dateTo=${today}&limit=100`, { token }),
+        apiFetch<any>('/admin/purchases/alerts', { token }),
+      ]);
+      if (!alive) return;
+
+      setLowStock(
+        ls.status === 'fulfilled' && Array.isArray(ls.value) ? normalizeLowStock(ls.value) : [],
+      );
+      setSegments(sg.status === 'fulfilled' ? sg.value : null);
+
+      if (pend.status === 'fulfilled') {
+        setPending(pend.value?.data || pend.value || []);
       }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [token]);
 
-  // Logística hoy + compras pendientes (mismo patrón que agendados)
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      try {
-        const n = new Date();
-        const pad = (v: number) => String(v).padStart(2, '0');
-        const today = `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`;
-        const [dels, alerts] = await Promise.all([
-          apiFetch<any>(`/deliveries?dateFrom=${today}&dateTo=${today}&limit=100`, { token }).catch(() => null),
-          apiFetch<any>('/admin/purchases/alerts', { token }).catch(() => []),
-        ]);
-        if (!alive) return;
-        const list = dels?.data || dels || [];
+      if (ag.status === 'fulfilled') {
+        const list: AdminOrder[] = ag.value?.data || ag.value || [];
+        setDueAgendados(
+          list
+            .filter((o: any) => String(o.scheduledAt || '').slice(0, 10) <= today)
+            .sort((a: any, b: any) =>
+              String(a.scheduledAt || '').localeCompare(String(b.scheduledAt || '')),
+            ),
+        );
+      }
+
+      if (dels.status === 'fulfilled') {
+        const list = dels.value?.data || dels.value || [];
         setTodayDeliveries(Array.isArray(list) ? list : []);
-        setPurchaseAlerts(Array.isArray(alerts) ? alerts : []);
-      } catch {
-        if (alive) {
-          setTodayDeliveries([]);
-          setPurchaseAlerts([]);
-        }
       }
+      setPurchaseAlerts(
+        alerts.status === 'fulfilled' && Array.isArray(alerts.value) ? alerts.value : [],
+      );
     })();
     return () => {
       alive = false;
@@ -371,8 +347,11 @@ export function Resumen({
   }, [segments]);
 
   if (!stats) return (
-    <div className="flex items-center justify-center py-20">
-      <p className="text-muted text-sm">Error al cargar datos del dashboard.</p>
+    <div className="flex flex-col items-center justify-center gap-3 py-20">
+      <p className="text-muted text-sm">No se pudieron cargar los datos del dashboard.</p>
+      <button onClick={onChanged} className="ds-btn-primary px-4 py-2 text-xs">
+        Reintentar
+      </button>
     </div>
   );
 
@@ -465,6 +444,47 @@ export function Resumen({
 
   return (
     <div className="space-y-6">
+      {/* Lo que requiere acción va primero: es lo único que el operador debe ver sin scroll. */}
+      {(stats.pendingOrders > 0 || pending.length > 0) && (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <p className="text-[13px] font-bold">
+              ⚠️ Requieren acción · {Math.max(stats.pendingOrders, pending.length)}
+            </p>
+            <button onClick={() => onNavigate('ordenes')} className="text-[13px] font-medium text-[var(--accent-text)]">
+              Ver pedidos →
+            </button>
+          </div>
+          {pending.slice(0, 3).map((o) => (
+            <div key={o.id} className="ds-card ds-card-action-warning p-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-[14px] font-medium">
+                    {o.orderNumber} · {o.customer?.name || o.customerName || '—'}
+                  </p>
+                  <p className="mt-0.5 truncate text-[11px] text-[var(--text-secondary)]">
+                    {o.deliveryType === 'METRO'
+                      ? `Metro ${o.metroLine || ''} ${o.metroStation || ''}`
+                      : o.deliveryType === 'ENVIO_DOMICILIO'
+                        ? 'Domicilio'
+                        : 'Retiro tienda'}
+                    {o.deliveryTime ? ` · ${formatTime12(o.deliveryTime)}` : ''}
+                  </p>
+                </div>
+                <p className="shrink-0 text-[14px] font-medium tabular-nums">{formatPrice(o.total)}</p>
+              </div>
+              <button
+                onClick={() => confirmPending(o.id)}
+                disabled={confirmingId === o.id}
+                className="ds-btn-primary mt-2 w-full py-2 text-[13px] uppercase tracking-wide"
+              >
+                {confirmingId === o.id ? 'Confirmando…' : 'Confirmar'}
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((c) => (
           <Card key={c.label} className="relative overflow-hidden">
@@ -626,47 +646,6 @@ export function Resumen({
           </div>
         );
       })()}
-
-      {pending.length > 0 && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <p className="text-[13px] font-medium">Requieren acción</p>
-            <button onClick={() => onNavigate('ordenes')} className="text-[13px] font-medium text-[var(--accent-text)]">
-              Ver pedidos →
-            </button>
-          </div>
-          {pending.slice(0, 3).map((o) => (
-            <div key={o.id} className="ds-card ds-card-action-warning p-4">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="truncate text-[14px] font-medium">
-                    {o.orderNumber} · {o.customer?.name || o.customerName || '—'}
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
-                    {o.deliveryType === 'METRO'
-                      ? `Metro ${o.metroLine || ''} ${o.metroStation || ''}`
-                      : o.deliveryType === 'ENVIO_DOMICILIO'
-                        ? `Domicilio${o.deliveryDetails ? ` · ${o.deliveryDetails}` : ''}`
-                        : 'Retiro tienda'}
-                    {o.deliveryDay ? ` · ${o.deliveryDay}` : ''}
-                    {o.deliveryTime ? ` ${formatTime12(o.deliveryTime)}` : ''}
-                  </p>
-                </div>
-                <p className="shrink-0 text-[14px] font-medium tabular-nums">{formatPrice(o.total)}</p>
-              </div>
-              <div className="mt-3">
-                <button
-                  onClick={() => confirmPending(o.id)}
-                  disabled={confirmingId === o.id}
-                  className="ds-btn-primary w-full py-2 text-[13px] uppercase tracking-wide"
-                >
-                  {confirmingId === o.id ? 'Confirmando…' : 'Confirmar'}
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
 
       {inventory && (
         <div className="rounded-3xl border border-accent/40 bg-accent/5 p-6">

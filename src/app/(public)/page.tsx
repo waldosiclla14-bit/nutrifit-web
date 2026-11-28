@@ -32,6 +32,14 @@ const localBusinessJsonLd = {
       name: BRAND.name,
       publisher: { '@id': `${BRAND.url}/#organization` },
       inLanguage: 'es-CL',
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: `${BRAND.url}/productos?q={search_term_string}`,
+        },
+        'query-input': 'required name=search_term_string',
+      },
     },
     {
       '@type': 'OnlineStore',
@@ -61,7 +69,9 @@ const localBusinessJsonLd = {
           closes: '20:00',
         },
       ],
-      sameAs: [BRAND.instagramUrl],
+      sameAs: [BRAND.instagramUrl, BRAND.mapsUrl, 'https://share.google/9QJjdmhKNR05MTyCM'],
+      currenciesAccepted: 'CLP',
+      paymentAccepted: 'Efectivo, Transferencia bancaria',
     },
   ],
 };

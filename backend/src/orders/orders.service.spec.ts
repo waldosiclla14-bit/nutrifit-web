@@ -106,6 +106,25 @@ describe('OrdersService', () => {
     it('rejects invalid updatedFrom', async () => {
       await expect(service.findAll({ updatedFrom: 'no-fecha' })).rejects.toThrow(BadRequestException);
     });
+
+    it('busca por nº de pedido, cliente, teléfono o estación', async () => {
+      prisma.order.findMany.mockResolvedValue([]);
+      prisma.order.count.mockResolvedValue(0);
+
+      await service.findAll({ search: 'lucas', page: '1', limit: '50' });
+
+      const where = prisma.order.findMany.mock.calls[0][0].where;
+      expect(where.OR).toEqual(
+        expect.arrayContaining([
+          { orderNumber: { contains: 'lucas', mode: 'insensitive' } },
+          { customerName: { contains: 'lucas', mode: 'insensitive' } },
+          { customerPhone: { contains: 'lucas' } },
+          { metroStation: { contains: 'lucas', mode: 'insensitive' } },
+        ]),
+      );
+      // El total debe usar el mismo filtro que la página.
+      expect(prisma.order.count).toHaveBeenCalledWith({ where });
+    });
   });
 
   describe('validateOrderPayload (private, tested via create)', () => {

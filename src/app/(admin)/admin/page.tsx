@@ -1,6 +1,6 @@
 'use client';
 
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   BarChart3,
@@ -23,6 +23,8 @@ import {
   ShieldCheck,
   Building,
   Coins,
+  List,
+  LayoutList,
 } from 'lucide-react';
 import { apiFetch, fetchSession, getSessionUser, logoutServer } from '@/lib/api';
 import { ConfirmProvider, toast } from '@/lib/feedback';
@@ -97,14 +99,29 @@ export type TabKey =
 export default function AdminPage() {
   const router = useRouter();
   const [authed, setAuthed] = useState(false);
+  const [slowSession, setSlowSession] = useState(false);
   const [tab, setTab] = useState<TabKey>('resumen');
 
   useEffect(() => {
     let cancelled = false;
-    // La sesión vive en cookie HttpOnly: se valida contra el servidor.
-    fetchSession().then((s) => {
+    // El shell se muestra de inmediato; la cookie ya fue validada por el
+    // middleware. Si /auth/me falla por arranque en frío de Render, se reintenta
+    // antes de expulsar al login.
+    const slow = window.setTimeout(() => {
+      if (!cancelled) setSlowSession(true);
+    }, 8000);
+
+    (async () => {
+      let session = await fetchSession();
       if (cancelled) return;
-      if (!s) {
+      if (!session) {
+        await new Promise((r) => window.setTimeout(r, 1500));
+        if (cancelled) return;
+        session = await fetchSession();
+        if (cancelled) return;
+      }
+      window.clearTimeout(slow);
+      if (!session) {
         // Limpiar sesión cosmética ANTES de redirigir: si no, el middleware
         // ve nf_session y rebota /login → /admin en loop infinito.
         logoutServer().finally(() => {
@@ -113,9 +130,12 @@ export default function AdminPage() {
         return;
       }
       setAuthed(true);
-    });
+      setSlowSession(false);
+    })();
+
     return () => {
       cancelled = true;
+      window.clearTimeout(slow);
     };
   }, []);
 
@@ -124,17 +144,6 @@ export default function AdminPage() {
   }, [router]);
 
   const handleSell = useCallback(() => router.push('/pos'), [router]);
-
-  if (!authed) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="space-y-3 text-center">
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-sport-green border-t-transparent" />
-          <p className="text-sm text-muted">Iniciando NutriFit Business OS…</p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <ConfirmProvider>
@@ -145,6 +154,12 @@ export default function AdminPage() {
         onSell={handleSell}
         onLogout={handleLogout}
       />
+      {!authed && (
+        <div className="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-xl border border-line bg-paper px-3 py-2 text-[11px] font-semibold text-muted shadow-lg">
+          <span className="h-3 w-3 animate-spin rounded-full border-2 border-sport-green border-t-transparent" />
+          {slowSession ? 'Conexión lenta · reintentando sesión…' : 'Validando sesión…'}
+        </div>
+      )}
     </ConfirmProvider>
   );
 }
@@ -187,23 +202,33 @@ function Dashboard({
   const [ordenesInit, setOrdenesInit] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [density, setDensity] = useState<'comfortable' | 'compact'>(() => {
+    if (typeof window === 'undefined') return 'comfortable';
+    try {
+      return localStorage.getItem('nutrifit_admin_density') === 'compact' ? 'compact' : 'comfortable';
+    } catch {
+      return 'comfortable';
+    }
+  });
+  // El skeleton global sólo aplica al primer arranque: en cambios de pestaña
+  // se mantiene la vista anterior (cada módulo ya tiene su propio skeleton).
+  const firstLoad = useRef(true);
 
   const loadTab = useCallback(
     async (t: string, silent = false) => {
       if (!silent) setLoading(true);
       try {
         if (t === 'resumen') {
-          const [s, cr, g] = await Promise.all([
+          const [s, cr, g, inv] = await Promise.all([
             apiFetch<AdminStats>('/orders/stats', { token }),
             apiFetch<any | null>('/cash-register/current', { token }),
             apiFetch<AdminGoals>('/config/goals', { token }),
+            apiFetch<AdminInventoryValue>('/products/inventory-value', { token }).catch(() => null),
           ]);
-        setStats(s);
-        setCash(mapCash(cr));
-        setGoals(g);
-          apiFetch<AdminInventoryValue>('/products/inventory-value', { token })
-            .then(setInventory)
-            .catch(() => {});
+          setStats(s);
+          setCash(mapCash(cr));
+          setGoals(g);
+          if (inv) setInventory(inv);
         } else if (t === 'productos') {
           const p = await apiFetch<any[]>('/products/internal', { token });
           setProducts((p || []).map(mapApiProduct));
@@ -218,7 +243,10 @@ function Dashboard({
         }
         if (!silent) toast.error(err?.message || 'Error al cargar datos.');
       } finally {
-        if (!silent) setLoading(false);
+        if (!silent) {
+          setLoading(false);
+          firstLoad.current = false;
+        }
       }
     },
     [token, onLogout],
@@ -231,12 +259,32 @@ function Dashboard({
     loadTab(tab);
   }, [loadTab, tab]);
 
-  // Cash badge for the header — independent of the active tab
+  // Precargar los módulos pesados en idle: el cambio de pestaña es instantáneo.
   useEffect(() => {
-    apiFetch<any | null>('/cash-register/current', { token })
-      .then((cr) => setCash(mapCash(cr)))
-      .catch(() => {});
-  }, [token]);
+    const warm = () => {
+      void import('@/components/admin/Ordenes');
+      void import('@/components/admin/Entregas');
+      void import('@/components/admin/Productos');
+      void import('@/components/admin/Inventario');
+      void import('@/components/admin/Resumen');
+    };
+    const idle = (window as any).requestIdleCallback as
+      | ((cb: () => void, opts?: { timeout: number }) => number)
+      | undefined;
+    const id = idle ? idle(warm, { timeout: 2500 }) : window.setTimeout(warm, 900);
+    return () => {
+      if (idle && (window as any).cancelIdleCallback) (window as any).cancelIdleCallback(id);
+      else window.clearTimeout(id);
+    };
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('nutrifit_admin_density', density);
+    } catch {
+      // almacenamiento bloqueado: el modo sigue activo durante la sesión
+    }
+  }, [density]);
 
   const userName =
     getSessionUser()?.email?.split('@')[0] || 'Equipo';
@@ -287,7 +335,7 @@ function Dashboard({
   const allTabs = navGroups.flatMap((g) => g.items);
 
   return (
-    <div className="min-h-dvh bg-surface pb-28 lg:pb-8">
+    <div className="min-h-dvh bg-surface pb-28 lg:pb-8" data-density={density}>
       {/* Top Header */}
       <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur px-4 py-2.5 sm:px-6 pt-safe">
         <div className="flex items-center justify-between">
@@ -317,9 +365,19 @@ function Dashboard({
             </div>
           </div>
 
-          <div className="hidden items-center gap-2 sm:flex">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setDensity((d) => (d === 'compact' ? 'comfortable' : 'compact'))}
+              title={density === 'compact' ? 'Vista cómoda' : 'Vista compacta (más filas en pantalla)'}
+              aria-label={density === 'compact' ? 'Usar vista cómoda' : 'Usar vista compacta'}
+              className="flex h-9 items-center gap-1.5 rounded-xl border border-line bg-paper px-2.5 text-[11px] font-bold text-muted transition hover:border-sport-green hover:text-ink"
+            >
+              {density === 'compact' ? <LayoutList size={15} /> : <List size={15} />}
+              <span className="hidden sm:inline">{density === 'compact' ? 'Cómoda' : 'Compacta'}</span>
+            </button>
             <Button variant="default" size="sm" onClick={onSell} className="bg-sport-green text-black font-extrabold hover:bg-sport-greenLight">
-              <ShoppingCart size={13} /> Cobrar en POS
+              <ShoppingCart size={13} /> <span className="hidden sm:inline">Cobrar en POS</span><span className="sm:hidden">POS</span>
             </Button>
           </div>
         </div>
@@ -431,8 +489,8 @@ function Dashboard({
         {/* Content Area */}
         <main className="flex-1 min-w-0">
           <AdminErrorGuard key={tab}>
-            {loading && <TabSkeleton />}
-            {!loading && (
+            {loading && firstLoad.current && <TabSkeleton />}
+            {!(loading && firstLoad.current) && (
               <Suspense fallback={<TabSkeleton />}>
                 {tab === 'resumen' && <Resumen stats={stats} goals={goals} inventory={inventory} token={token} onChanged={load} onGoAgendados={() => { setOrdenesInit('AGENDADO'); setTab('ordenes'); window.scrollTo({ top: 0 }); }} onNavigate={(t) => { setTab(t); window.scrollTo({ top: 0 }); }} />}
                 {tab === 'ordenes' && <Ordenes token={token} initialStatus={ordenesInit} onInitConsumed={() => setOrdenesInit('')} />}

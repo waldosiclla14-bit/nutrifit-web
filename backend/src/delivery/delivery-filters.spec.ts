@@ -155,6 +155,19 @@ describe('buildDeliveryWhere', () => {
     expect(where.AND).not.toContainEqual({ status: { in: ESTADOS_VISIBLES } });
   });
 
+  it('la búsqueda libre cubre código, pedido, cliente y estación (sin distinguir mayúsculas)', () => {
+    const where = buildDeliveryWhere({ q: 'abc' }) as any;
+    const orCond = (where.AND as any[]).find((c) => c.OR);
+    expect(orCond.OR).toEqual(
+      expect.arrayContaining([
+        { deliveryCode: { contains: 'abc', mode: 'insensitive' } },
+        { order: { orderNumber: { contains: 'abc', mode: 'insensitive' } } },
+        { customer: { name: { contains: 'abc', mode: 'insensitive' } } },
+        { station: { name: { contains: 'abc', mode: 'insensitive' } } },
+      ]),
+    );
+  });
+
   it('ordena por estación y luego por ventana', () => {
     expect(DELIVERY_ORDER_BY[0]).toEqual({ station: { sortOrder: 'asc' } });
     expect(DELIVERY_ORDER_BY[1]).toEqual({ windowStart: 'asc' });

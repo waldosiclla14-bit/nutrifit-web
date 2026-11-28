@@ -3,6 +3,7 @@
 import { AlertTriangle, BarChart3, Package, Plus, Search } from 'lucide-react';
 import type { Purchase, PurchaseAlert, PurchaseStats } from './types';
 import { statusColor, statusLabel } from './helpers';
+import { formatPrice } from '@/lib/utils';
 
 export function PurchaseList({
   purchases,
@@ -11,6 +12,10 @@ export function PurchaseList({
   filter,
   onFilterChange,
   loading,
+  page,
+  limit,
+  total,
+  onPageChange,
   onOpen,
   onNew,
   onReports,
@@ -21,10 +26,17 @@ export function PurchaseList({
   filter: { status: string; search: string };
   onFilterChange: (f: { status: string; search: string }) => void;
   loading: boolean;
+  page: number;
+  limit: number;
+  total: number;
+  onPageChange: (p: number) => void;
   onOpen: (id: string) => void;
   onNew: () => void;
   onReports: () => void;
 }) {
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const from = total === 0 ? 0 : (page - 1) * limit + 1;
+  const to = Math.min(page * limit, total);
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-2">
@@ -47,7 +59,7 @@ export function PurchaseList({
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-paper rounded-xl p-3 border border-line text-center">
-          <p className="text-lg font-bold text-accent">${stats.totalThisMonth.toLocaleString()}</p>
+          <p className="text-lg font-bold text-accent tabular-nums">{formatPrice(stats.totalThisMonth)}</p>
           <p className="text-[10px] text-muted">Compras mes</p>
         </div>
         <div className="bg-paper rounded-xl p-3 border border-line text-center">
@@ -142,7 +154,7 @@ export function PurchaseList({
               <p className="text-[11px] text-muted">
                 {p.supplier?.name || 'Sin proveedor'} | {p.createdAt?.slice(0, 10)}
               </p>
-              <p className="text-[11px] font-bold text-accent">${p.total.toLocaleString()}</p>
+              <p className="text-[11px] font-bold text-accent tabular-nums">{formatPrice(p.total)}</p>
             </div>
             <div className="flex items-center gap-3 mt-1 text-[10px] text-muted">
               <span>{p._count?.items || p.items?.length || 0} items</span>
@@ -159,6 +171,35 @@ export function PurchaseList({
           </button>
         ))}
       </div>
+
+      {total > limit && (
+        <div className="flex items-center justify-between gap-2 pt-1">
+          <p className="text-[11px] text-muted tabular-nums">
+            {from}–{to} de {total}
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onPageChange(page - 1)}
+              disabled={page <= 1 || loading}
+              className="rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-ink disabled:opacity-40"
+            >
+              ← Anterior
+            </button>
+            <span className="text-xs font-bold tabular-nums text-ink">
+              {page}/{totalPages}
+            </span>
+            <button
+              type="button"
+              onClick={() => onPageChange(page + 1)}
+              disabled={page >= totalPages || loading}
+              className="rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-ink disabled:opacity-40"
+            >
+              Siguiente →
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

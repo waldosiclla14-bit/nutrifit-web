@@ -3,7 +3,8 @@ import path from 'node:path';
 import sitemap from '@/app/sitemap';
 import robots from '@/app/robots';
 import { BLOG_POSTS } from '@/data/blog';
-import { CATEGORIES, PRODUCTS, PRODUCT_ALIASES } from '@/data/seed';
+import { CATEGORIES, GOALS, PRODUCTS, PRODUCT_ALIASES } from '@/data/seed';
+import { BRANDS, INDEXABLE_BRANDS } from '@/lib/brands';
 import { SITE_URL } from '@/lib/site';
 
 /**
@@ -53,6 +54,29 @@ describe('sitemap', () => {
     }
   });
 
+  it('incluye las landings por objetivo', () => {
+    for (const goal of Object.keys(GOALS)) {
+      expect(urls).toContain(`${SITE_URL}/productos/objetivo/${goal}`);
+    }
+  });
+
+  it('incluye la landing de entrega en Metro', () => {
+    expect(urls).toContain(`${SITE_URL}/entrega-metro`);
+  });
+
+  it('incluye la página de opiniones verificables', () => {
+    expect(urls).toContain(`${SITE_URL}/opiniones`);
+  });
+
+  it('incluye solo marcas con página propia (2+ productos)', () => {
+    for (const brand of INDEXABLE_BRANDS) {
+      expect(urls).toContain(`${SITE_URL}/marcas/${brand.slug}`);
+    }
+    for (const brand of BRANDS.filter((b) => b.count < 2)) {
+      expect(urls).not.toContain(`${SITE_URL}/marcas/${brand.slug}`);
+    }
+  });
+
   it('incluye los artículos del blog', () => {
     for (const post of BLOG_POSTS) {
       expect(urls).toContain(`${SITE_URL}/blog/${post.slug}`);
@@ -64,7 +88,7 @@ describe('sitemap', () => {
       const esArticulo = BLOG_POSTS.some((p) => entry.url === `${SITE_URL}/blog/${p.slug}`);
       if (esArticulo) {
         const post = BLOG_POSTS.find((p) => entry.url === `${SITE_URL}/blog/${p.slug}`)!;
-        expect(entry.lastModified).toEqual(new Date(post.date));
+        expect(entry.lastModified).toEqual(new Date(post.updated ?? post.date));
       } else {
         expect(entry.lastModified).toBeUndefined();
       }
@@ -80,30 +104,39 @@ describe('sitemap', () => {
 
 describe('robots', () => {
   const result = robots() as {
-    rules: { userAgent: string; allow: string; disallow: string[] };
+    rules: Array<{ userAgent: string; allow: string; disallow: string[] }>;
     sitemap: string;
   };
+  const general = result.rules.find((rule) => rule.userAgent === '*')!;
 
   it('permite el rastreo general', () => {
-    expect(result.rules.userAgent).toBe('*');
-    expect(result.rules.allow).toBe('/');
+    expect(general.userAgent).toBe('*');
+    expect(general.allow).toBe('/');
   });
 
   it('bloquea solo paneles internos y API', () => {
-    expect(result.rules.disallow).toEqual(['/admin', '/pos', '/api', '/erp']);
+    expect(general.disallow).toEqual(['/admin', '/pos', '/api', '/erp']);
   });
 
   it('no bloquea páginas que necesitan ser rastreadas para leer su noindex', () => {
     for (const ruta of ['/login', '/favoritos', '/reset-password']) {
-      expect(result.rules.disallow).not.toContain(ruta);
+      expect(general.disallow).not.toContain(ruta);
     }
   });
 
   it('no bloquea recursos ni filtros del catálogo', () => {
-    const bloqueadas = result.rules.disallow.join(' ');
+    const bloqueadas = general.disallow.join(' ');
     expect(bloqueadas).not.toContain('_next');
     expect(bloqueadas).not.toContain('/img');
     expect(bloqueadas).not.toContain('productos?');
+  });
+
+  it('permite explícitamente a los buscadores de IA', () => {
+    for (const agente of ['GPTBot', 'OAI-SearchBot', 'PerplexityBot', 'ClaudeBot', 'Google-Extended']) {
+      const rule = result.rules.find((r) => r.userAgent === agente);
+      expect(rule?.allow).toBe('/');
+      expect(rule?.disallow).toEqual(['/admin', '/pos', '/api', '/erp']);
+    }
   });
 
   it('apunta al sitemap canónico', () => {
@@ -134,7 +167,7 @@ describe('catálogo e indexación', () => {
 
   it('cada producto tiene la imagen declarada en disco', () => {
     for (const producto of PRODUCTS) {
-      const ruta = path.join(process.cwd(), 'public', producto.image);
+      const ruta = path.join(process.cwd(), 'public', decodeURIComponent(producto.image));
       expect(fs.existsSync(ruta)).toBe(true);
     }
   });

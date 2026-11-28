@@ -93,10 +93,15 @@ export function Inventario({ token }: { token: string }) {
     } catch {}
   }, [token]);
 
+  // El resumen no depende de los filtros de la tabla: cargarlo aparte evita
+  // 3 requests extra en cada tecla de la búsqueda.
   useEffect(() => {
     load();
+  }, [load]);
+
+  useEffect(() => {
     loadSummary();
-  }, [load, loadSummary]);
+  }, [loadSummary]);
 
   const totalPages = Math.ceil(total / limit);
 

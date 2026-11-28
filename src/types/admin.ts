@@ -89,6 +89,7 @@ export type AdminCustomer = {
   name: string;
   phone: string;
   email: string | null;
+  rut?: string | null;
   address?: string | null;
   city?: string | null;
   notes?: string | null;

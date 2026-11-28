@@ -32,6 +32,7 @@ export function trustFooter() {
 type OrderPayload = {
   name: string;
   phone: string;
+  orderNumber?: string;
   metroLine?: string;
   metroStation?: string;
   couponCode?: string;
@@ -45,7 +46,7 @@ type OrderPayload = {
 export function buildWhatsAppMessage(order: OrderPayload) {
   const lines: string[] = [];
   lines.push('HOLA NUTRIFIT');
-  lines.push('NUEVO PEDIDO');
+  lines.push(order.orderNumber ? `NUEVO PEDIDO · ${order.orderNumber}` : 'NUEVO PEDIDO');
   lines.push('─'.repeat(24));
   lines.push('');
   lines.push(`*Nombre:* ${order.name}`);
@@ -57,7 +58,10 @@ export function buildWhatsAppMessage(order: OrderPayload) {
   lines.push('');
   lines.push('*PRODUCTOS:*');
   order.items.forEach((item, index) => {
-    lines.push(`${index + 1}. ${item.name}`);
+    // El sabor/variante es dato de despacho: sin él bodega despacha el producto
+    // equivocado (ej. Vainilla vs. Chocolate).
+    const label = item.variantName ? `${item.name} (${item.variantName})` : item.name;
+    lines.push(`${index + 1}. ${label}`);
     lines.push(`   Cantidad: ${item.quantity}`);
     lines.push(`   Precio: ${formatPrice(item.price * item.quantity)}`);
   });
@@ -187,6 +191,34 @@ export function buildDeliveryOrderMessage(m: DeliverySaleMessage) {
   lines.push('');
   lines.push('*NUTRIFIT · Suplementación para tu rendimiento.*');
   return lines.join('\n');
+}
+
+/**
+ * Texto para solicitar una opinión real después de entregar un pedido.
+ * Se usa en /opiniones y puede copiarse al WhatsApp post-entrega. No pide una
+ * calificación concreta: solo la experiencia honesta del cliente.
+ */
+export function buildReviewRequestMessage(o: {
+  name?: string;
+  orderNumber?: string;
+} = {}): string {
+  const greeting = o.name?.trim() ? `Hola ${o.name.trim()} 👋` : 'Hola 👋';
+  const order = o.orderNumber?.trim()
+    ? `¿Tu pedido *${o.orderNumber.trim()}* llegó bien? `
+    : '¿Tu pedido llegó bien? ';
+  return [
+    greeting,
+    `${order}Esperamos que sí 💪`,
+    '',
+    'Si quieres ayudarnos, puedes dejar una opinión real:',
+    '',
+    '⭐ En Google Maps (queda público y verificable):',
+    BRAND.mapsUrl,
+    '',
+    '💬 O responde este mensaje contando qué te pareció el producto y la entrega.',
+    '',
+    'No te pedimos que escribas algo positivo: queremos tu experiencia honesta. Gracias 🙏',
+  ].join('\n');
 }
 
 // Aviso de anulación/devolución total.

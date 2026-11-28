@@ -142,7 +142,7 @@ export function buildDeliveryWhere(scope: DeliveryScope = {}): Prisma.DeliveryWh
   if (q) {
     and.push({
       OR: [
-        { deliveryCode: { contains: q } },
+        { deliveryCode: { contains: q, mode: 'insensitive' } },
         { order: { orderNumber: { contains: q, mode: 'insensitive' } } },
         { customer: { name: { contains: q, mode: 'insensitive' } } },
         { station: { name: { contains: q, mode: 'insensitive' } } },

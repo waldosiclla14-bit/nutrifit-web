@@ -18,6 +18,15 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+
+  /* Cabeceras fijas dentro de tablas con scroll propio (admin OMS / logística). */
+  .ds-sticky-head thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--surface-muted);
+    box-shadow: inset 0 -1px 0 var(--border-strong);
+  }
 }
 
 :root {
@@ -408,6 +417,31 @@
     background: var(--surface-muted);
     color: var(--text-primary);
   }
+}
+
+/* Modo denso del admin: más filas en pantalla sin perder jerarquía.
+   Se activa con el botón de la cabecera y se guarda en localStorage. */
+[data-density='compact'] table th {
+  height: 32px;
+  padding: 4px 8px;
+}
+[data-density='compact'] table td {
+  padding: 6px 8px;
+}
+[data-density='compact'] .ds-card {
+  padding: 10px;
+}
+/* Los botones de fila conservan 44px en móvil, pero en escritorio compacto
+   no deben inflar la altura de cada fila. */
+[data-density='compact'] table td button,
+[data-density='compact'] table td a {
+  min-height: 30px;
+}
+[data-density='compact'] .ds-dense-hide {
+  display: none;
+}
+[data-density='compact'] .text-2xl {
+  font-size: 1.25rem;
 }
 
 .skeleton {

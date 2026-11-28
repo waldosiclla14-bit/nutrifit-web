@@ -34,6 +34,11 @@ export function Compras({ token }: { token: string }) {
 
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState({ status: '', search: '' });
+  // El backend ya pagina (máx. 100). Sin esto se cargaba todo el historial de
+  // compras de una vez, que crece sin límite.
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const PAGE_LIMIT = 20;
 
   const [showScanner, setShowScanner] = useState(false);
 
@@ -58,13 +63,17 @@ export function Compras({ token }: { token: string }) {
       const params = new URLSearchParams();
       if (filter.status) params.set('status', filter.status);
       if (filter.search) params.set('search', filter.search);
+      params.set('page', String(page));
+      params.set('limit', String(PAGE_LIMIT));
       const res = await apiFetch<any>(`/admin/purchases?${params}`, { token });
       setPurchases(res?.data || []);
+      setTotal(typeof res?.total === 'number' ? res.total : (res?.data?.length ?? 0));
     } catch {
       setPurchases([]);
+      setTotal(0);
     }
     setLoading(false);
-  }, [token, filter]);
+  }, [token, filter, page]);
 
   const loadStats = useCallback(async () => {
     try {
@@ -533,8 +542,15 @@ export function Compras({ token }: { token: string }) {
           stats={stats}
           alerts={alerts}
           filter={filter}
-          onFilterChange={setFilter}
+          onFilterChange={(f) => {
+            setFilter(f);
+            setPage(1);
+          }}
           loading={loading}
+          page={page}
+          limit={PAGE_LIMIT}
+          total={total}
+          onPageChange={setPage}
           onOpen={loadPurchaseDetail}
           onNew={() => setView('create')}
           onReports={() => setView('reports')}

@@ -51,6 +51,24 @@ const PRODUCT_RAW: ProductRaw[] = [
     ingredientes: ['100% Whey Protein (concentrado de proteína de suero de leche)', 'Saborizante natural', 'Sin azúcares añadidos', 'Libre de gluten'],
     goal: ['ganancia-muscular', 'rendimiento'],
     tags: ['whey', 'proteina', '1kg', 'fullenergic', 'suero', 'vainilla', 'frutilla', 'galleta', 'chocolate', 'manjar'],
+    faqs: [
+      [
+        '¿Cuántas porciones trae el envase de 1 kg?',
+        'Aproximadamente 25 a 28 porciones de 35–40 g. Si usas una porción de 30 g, rinde cerca de 33 porciones. El precio por porción queda entre $570 y $640.',
+      ],
+      [
+        '¿Sirve si soy intolerante a la lactosa?',
+        'Es whey concentrada, por lo que contiene lactosa. Si tienes intolerancia, conviene una proteína aislada o la versión vegana de soya y arveja.',
+      ],
+      [
+        '¿Cuándo se toma la whey protein?',
+        'Puedes tomarla después de entrenar o como colación. Lo importante es que el total de proteína del día cubra tus requerimientos (1,6–2,2 g por kilo si entrenas fuerza).',
+      ],
+      [
+        '¿Cómo sé que este producto es original?',
+        'Cada envase llega con sello de garantía, lote y fecha de vencimiento visibles, y emitimos boleta. Puedes revisar el precinto antes de pagar contra entrega.',
+      ],
+    ],
     bestseller: true,
     variants: [
       { name: 'Vainilla', image: '/img/producto1.webp', stock: 7, rating: 4.9, reviews: 132 },
@@ -80,6 +98,24 @@ const PRODUCT_RAW: ProductRaw[] = [
     ingredientes: ['Proteína aislada de soya (90%)', 'Proteína de arveja (10%)', 'Saborizante natural Cookies & Cream', 'Sin azúcares añadidos', 'Libre de gluten', 'Libre de lactosa'],
     goal: ['ganancia-muscular', 'rendimiento', 'vegano'],
     tags: ['vegana', 'soya', 'arveja', 'cookies', 'galleta', 'proteina', '1kg', 'fullenergic'],
+    faqs: [
+      [
+        '¿De qué está hecha esta proteína vegana?',
+        'De proteína aislada de soya (90%) y proteína de arveja (10%). Esa combinación entrega un perfil completo de aminoácidos, similar al de la whey.',
+      ],
+      [
+        '¿Tiene lactosa o gluten?',
+        'No. Es libre de lactosa y de gluten, y no tiene azúcares añadidos. Es apta para dietas vegetarianas y veganas.',
+      ],
+      [
+        '¿Cuántas porciones rinde el kilo?',
+        'Aproximadamente 30 porciones de 30 g, con cerca de 27 g de proteína por porción. El kilo rinde casi un mes de uso diario.',
+      ],
+      [
+        '¿Sabe igual que la whey?',
+        'El sabor Cookies & Cream es similar, aunque la textura es algo más densa por la proteína de soya. Se mezcla mejor con bebida vegetal que con agua.',
+      ],
+    ],
     bestseller: true,
   },
   {
@@ -102,6 +138,24 @@ const PRODUCT_RAW: ProductRaw[] = [
     ingredientes: ['100% Creatina Monohidrato', 'Sin azúcares añadidos', 'Sin saborizantes ni colorantes', 'Libre de gluten'],
     goal: ['fuerza', 'rendimiento', 'ganancia-muscular'],
     tags: ['creatina', 'monohidrato', '300g', 'fuerza', 'fullenergic', 'rendimiento'],
+    faqs: [
+      [
+        '¿Cuánta creatina se toma al día?',
+        '5 g diarios (1 scoop), todos los días, incluso los de descanso. No es obligatoria una fase de carga: con esa dosis la saturación muscular llega en 2 a 4 semanas.',
+      ],
+      [
+        '¿Cuánto dura el envase de 300 g?',
+        'Aproximadamente 60 porciones de 5 g, es decir, cerca de dos meses de uso diario.',
+      ],
+      [
+        '¿Se puede mezclar con whey protein?',
+        'Sí. No hay interacción negativa. Puedes mezclar la creatina con tu batido de whey; lo importante es mantener la constancia diaria.',
+      ],
+      [
+        '¿La creatina es segura?',
+        'En personas sanas, 5 g diarios de creatina monohidratada se consideran seguros. Si tienes una condición renal o hepática, consulta a un profesional antes de usarla.',
+      ],
+    ],
     bestseller: true,
   },
   {
@@ -124,6 +178,24 @@ const PRODUCT_RAW: ProductRaw[] = [
     ingredientes: ['L-Arginina (400 mg)', 'L-Norvalina (100 mg)', 'L-Ornitina (50 mg)', 'L-Citrulina (50 mg)', 'Excipientes: ácido cítrico, benzoato de sodio C.S.P., cápsula de gelatina'],
     goal: ['rendimiento', 'pre-entreno', 'fuerza'],
     tags: ['oxido nitrico', 'arginina', 'citrulina', 'booster', 'pump', 'rain', 'capsulas'],
+    faqs: [
+      [
+        '¿Cuándo se toma el óxido nítrico?',
+        '2 cápsulas al día, 30 a 45 minutos antes del entrenamiento, con abundante agua. En días de descanso puedes omitirlo.',
+      ],
+      [
+        '¿Contiene cafeína?',
+        'No. Su fórmula es de aminoácidos (arginina, citrulina, ornitina y norvalina), así que no aporta estimulantes ni afecta el sueño.',
+      ],
+      [
+        '¿Se puede combinar con creatina?',
+        'Sí. La creatina aporta fuerza y el óxido nítrico mejora el flujo sanguíneo; se usan juntos con frecuencia en entrenamientos de fuerza.',
+      ],
+      [
+        '¿Por qué se llama "pump"?',
+        'Porque los aminoácidos vasodilatadores aumentan el riego sanguíneo muscular durante el entrenamiento, lo que produce esa sensación de congestión y vascularización.',
+      ],
+    ],
     bestseller: true,
   },
   {
@@ -146,6 +218,24 @@ const PRODUCT_RAW: ProductRaw[] = [
     ingredientes: ['Aceite de pescado', 'Gelatina (de la cápsula)', 'Glicerol', 'Agua'],
     goal: ['salud', 'bienestar'],
     tags: ['omega 3', 'epa', 'dha', 'pescado', 'fnl', 'capsulas', 'salud'],
+    faqs: [
+      [
+        '¿Cuánto EPA y DHA aporta por día?',
+        'Cada porción de 2 cápsulas aporta 800 mg de EPA y 400 mg de DHA, es decir, 1.200 mg de omega 3 en total.',
+      ],
+      [
+        '¿Cuándo se toma el omega 3?',
+        'Con las comidas principales, para mejorar la absorción y reducir el sabor a pescado. La constancia diaria importa más que la hora exacta.',
+      ],
+      [
+        '¿Puedo tomarlo si estoy embarazada?',
+        'Consulta a tu médico o matrona antes de usarlo. El envase advierte que no se recomienda en embarazo, lactancia ni menores de 8 años salvo indicación profesional.',
+      ],
+      [
+        '¿Es apto para personas con alergia al pescado?',
+        'El omega 3 proviene de pescado, así que no se recomienda en caso de alergia. Consulta una alternativa de origen vegetal.',
+      ],
+    ],
     bestseller: true,
   },
   {
@@ -212,6 +302,20 @@ const PRODUCT_RAW: ProductRaw[] = [
     ingredientes: ['L-Citrulina (600 mg)', 'Ácido cítrico y benzoato de sodio C.S.P.', 'Cápsula de gelatina (origen animal, no apto para veganos)'],
     goal: ['rendimiento', 'pre-entreno', 'fuerza'],
     tags: ['citrulina', 'oxido nitrico', 'aminoacido', 'pump', 'rain', 'capsulas'],
+    faqs: [
+      [
+        '¿Para qué sirve la L-citrulina?',
+        'Es un aminoácido que el cuerpo usa para producir óxido nítrico, lo que mejora el flujo sanguíneo y el riego muscular durante el entrenamiento.',
+      ],
+      [
+        '¿Cómo se toma?',
+        'Según la dosis del envase, 30 a 45 minutos antes de entrenar. No requiere fase de carga ni descansos.',
+      ],
+      [
+        '¿Se puede combinar con creatina o pre-entreno?',
+        'Sí. Es habitual combinarla con creatina y con un pre-entreno. Si usas otro producto con estimulantes, revisa no duplicar la cafeína.',
+      ],
+    ],
     bestseller: true,
   },
   {
@@ -234,6 +338,20 @@ const PRODUCT_RAW: ProductRaw[] = [
     ingredientes: ['Ashwagandha', 'Vitamina B6 (piridoxina)', 'Vitamina B12 (cianocobalamina)', 'Jengibre', 'HPMC (de la cápsula)', 'Agua'],
     goal: ['salud', 'bienestar'],
     tags: ['ashwagandha', 'adaptogeno', 'estres', 'vitamina b6', 'vitamina b12', 'fnl', 'capsulas'],
+    faqs: [
+      [
+        '¿Para qué sirve la ashwagandha?',
+        'Es un adaptógeno usado tradicionalmente para acompañar el manejo del estrés y la calidad del descanso. No es un sedante ni reemplaza tratamiento médico.',
+      ],
+      [
+        '¿A qué hora se toma?',
+        'Se suele tomar con la cena o antes de dormir, junto con agua. Si te activa en vez de relajarte, cámbiala a la mañana.',
+      ],
+      [
+        '¿Se puede tomar todos los días?',
+        'Sí, de forma constante y según la dosis del envase. Si estás embarazada, en lactancia o tomas medicamentos, consulta antes a un profesional.',
+      ],
+    ],
     bestseller: true,
   },
   {
@@ -278,6 +396,20 @@ const PRODUCT_RAW: ProductRaw[] = [
     ingredientes: ['Vitamina C', 'Calcio', 'Vitamina E', 'Vitamina B3', 'Hierro', 'Vitamina B5', 'Magnesio', 'Zinc', 'Vitamina B6', 'Colina', 'Potasio', 'Vitamina B2', 'Vitamina B1', 'Manganeso', 'Vitamina A', 'Vitamina B9', 'Yodo', 'Biotina', 'Vitamina D', 'Vitamina B12', 'Gelatina (de la cápsula)'],
     goal: ['salud', 'bienestar'],
     tags: ['multivitaminico', 'mujer', 'vitamina', 'minerales', 'fnl', 'capsulas', 'salud'],
+    faqs: [
+      [
+        '¿Reemplaza una alimentación equilibrada?',
+        'No. Un multivitamínico complementa la dieta, no la reemplaza. Sirve cuando la alimentación no cubre todos los micronutrientes.',
+      ],
+      [
+        '¿Cuándo se toma?',
+        'Con el desayuno o la primera comida del día, para mejorar la absorción de las vitaminas liposolubles. Evita tomarlo con el estómago vacío.',
+      ],
+      [
+        '¿Sirve si estoy embarazada?',
+        'No necesariamente. En embarazo o lactancia se recomienda un suplemento específico indicado por tu médico. Consulta antes de usarlo.',
+      ],
+    ],
     bestseller: true,
   },
   {

@@ -1,4 +1,5 @@
 import {
+  formatPhone,
   formatPrice,
   formatTime12,
   slugify,
@@ -17,6 +18,20 @@ describe('formatPrice', () => {
 
   it('formats zero', () => {
     expect(formatPrice(0)).toMatch(/0/);
+  });
+});
+
+describe('formatPhone', () => {
+  it('normaliza móvil de 9 dígitos y con +56', () => {
+    expect(formatPhone('912345678')).toBe('+56 9 1234 5678');
+    expect(formatPhone('+56 9 1234 5678')).toBe('+56 9 1234 5678');
+    expect(formatPhone('56912345678')).toBe('+56 9 1234 5678');
+  });
+
+  it('deja intactos valores especiales', () => {
+    expect(formatPhone('000000')).toBe('000000');
+    expect(formatPhone('Mostrador')).toBe('Mostrador');
+    expect(formatPhone('')).toBe('');
   });
 });
 

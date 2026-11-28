@@ -13,6 +13,7 @@ import {
   UserPlus,
   XCircle,
   Search,
+  ChevronDown,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { formatTime12 } from '@/lib/utils';
@@ -112,6 +113,10 @@ export function Entregas({ token, initialVista = 'dia', initialStatus = '', onNa
   const [vista, setVista] = useState<Vista>(initialVista);
   const [filterDay, setFilterDay] = useState(hoyChile);
   const [searchTerm, setSearchTerm] = useState('');
+  const [serverSearch, setServerSearch] = useState('');
+  // Render por tramos: la API trae hasta 200 entregas y montar todas las filas
+  // de golpe encarece el render. Se muestran 50 y el resto bajo demanda.
+  const [visibleCount, setVisibleCount] = useState(50);
   const [selectedDelivery, setSelectedDelivery] = useState<Delivery | null>(null);
   const [updating, setUpdating] = useState<string | null>(null);
   const [repartidores, setRepartidores] = useState<Repartidor[]>([]);
@@ -138,6 +143,7 @@ export function Entregas({ token, initialVista = 'dia', initialStatus = '', onNa
       }
       if (vista === 'vencidos') params.set('vencidos', '1');
       if (vista === 'todos') params.set('incluirCerrados', '1');
+      if (serverSearch) params.set('q', serverSearch);
       params.set('limit', '200');
 
       const despachoParams = new URLSearchParams({
@@ -167,9 +173,16 @@ export function Entregas({ token, initialVista = 'dia', initialStatus = '', onNa
     } finally {
       setLoading(false);
     }
-  }, [token, filterStatus, filterLine, vista, filterDay]);
+  }, [token, filterStatus, filterLine, vista, filterDay, serverSearch]);
 
   useEffect(() => { loadData(); }, [loadData]);
+
+  // El backend ya soporta búsqueda libre (`q`): así encuentra entregas que no
+  // están entre las 200 cargadas.
+  useEffect(() => {
+    const id = window.setTimeout(() => setServerSearch(searchTerm.trim()), 350);
+    return () => window.clearTimeout(id);
+  }, [searchTerm]);
 
   const updateStatus = async (id: string, status: string) => {
     setUpdating(id);
@@ -216,9 +229,14 @@ export function Entregas({ token, initialVista = 'dia', initialStatus = '', onNa
       d.order?.orderNumber?.toLowerCase().includes(term) ||
       d.customer?.name?.toLowerCase().includes(term) ||
       d.station?.name?.toLowerCase().includes(term) ||
-      d.deliveryCode?.includes(term)
+      d.deliveryCode?.toLowerCase().includes(term)
     );
   });
+
+  // Volver al primer tramo cuando cambian los filtros.
+  useEffect(() => {
+    setVisibleCount(50);
+  }, [vista, filterStatus, filterLine, filterDay, searchTerm]);
 
   const lineOptions = Array.from(
     new Map(
@@ -277,39 +295,55 @@ export function Entregas({ token, initialVista = 'dia', initialStatus = '', onNa
         </div>
       )}
 
-      {/* KPIs de operación. Los porcentajes vienen del servidor, no se inventan. */}
-      {counters?.kpis && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <KpiCard icon={<Gauge size={16} />} label="Cumplimiento" value={pct(counters.kpis.cumplimiento)} hint="cerradas con entrega" />
-          <KpiCard icon={<Clock size={16} />} label="A tiempo" value={pct(counters.kpis.aTiempo)} hint="dentro de la ventana" />
-          <KpiCard icon={<CalendarDays size={16} />} label="Vencidos" value={String(counters.kpis.vencidos)} hint="días anteriores" />
-          <button
-            type="button"
-            onClick={onNavigateRendiciones}
-            disabled={!onNavigateRendiciones}
-            className="rounded-2xl border border-line bg-paper p-4 text-left transition hover:border-accent disabled:opacity-70"
-          >
-            <div className="flex items-center gap-2 text-amber-600">
-              <CircleAlert size={16} />
-              <span className="text-xs font-bold uppercase tracking-wider">Diferencias</span>
+      {/* Métricas secundarias plegables: el operador ve primero la tabla accionable. */}
+      <details className="group rounded-2xl border border-line bg-paper">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-muted">
+          <span>Métricas de la semana</span>
+          <span className="flex items-center gap-3 normal-case tracking-normal">
+            {counters?.kpis && (
+              <>
+                <span>Cumplimiento <b className="text-ink">{pct(counters.kpis.cumplimiento)}</b></span>
+                <span>Atraso histórico <b className="text-ink">{counters.kpis.vencidos}</b></span>
+                <span>Diferencias <b className="text-ink">{diferencias}</b></span>
+              </>
+            )}
+            <ChevronDown size={14} className="transition group-open:rotate-180" />
+          </span>
+        </summary>
+        <div className="border-t border-line p-3">
+          {counters?.kpis && (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <KpiCard icon={<Gauge size={16} />} label="Cumplimiento" value={pct(counters.kpis.cumplimiento)} hint="cerradas con entrega" />
+              <KpiCard icon={<Clock size={16} />} label="A tiempo" value={pct(counters.kpis.aTiempo)} hint="dentro de la ventana" />
+              <KpiCard icon={<CalendarDays size={16} />} label="Atraso histórico" value={String(counters.kpis.vencidos)} hint="días anteriores" />
+              <button
+                type="button"
+                onClick={onNavigateRendiciones}
+                disabled={!onNavigateRendiciones}
+                className="rounded-2xl border border-line bg-paper p-4 text-left transition hover:border-accent disabled:opacity-70"
+              >
+                <div className="flex items-center gap-2 text-amber-600">
+                  <CircleAlert size={16} />
+                  <span className="text-xs font-bold uppercase tracking-wider">Diferencias</span>
+                </div>
+                <p className="mt-2 text-2xl font-bold tabular-nums">{diferencias}</p>
+                <p className="text-[10px] text-muted">rendiciones por revisar →</p>
+              </button>
             </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums">{diferencias}</p>
-            <p className="text-[10px] text-muted">rendiciones por revisar →</p>
-          </button>
+          )}
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-muted">
+            <span className="font-bold uppercase tracking-widest text-ink">Semana Chile</span>
+            <span>
+              {counters ? `${formatDay(counters.semana.desde)} → ${formatDay(counters.semana.hasta)}` : '—'}
+            </span>
+            <span className="chip">{counters?.semana.total ?? 0} programadas</span>
+            <span className="chip">{counters?.semana.entregados ?? 0} entregadas</span>
+            <span className="ml-auto">
+              El cierre de dinero se revisa en Caja; aquí solo se cuenta la operación de entrega.
+            </span>
+          </div>
         </div>
-      )}
-
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-paper p-3 text-[11px] text-muted">
-        <span className="font-bold uppercase tracking-widest text-ink">Semana Chile</span>
-        <span>
-          {counters ? `${formatDay(counters.semana.desde)} → ${formatDay(counters.semana.hasta)}` : '—'}
-        </span>
-        <span className="chip">{counters?.semana.total ?? 0} programadas</span>
-        <span className="chip">{counters?.semana.entregados ?? 0} entregadas</span>
-        <span className="ml-auto">
-          El cierre de dinero se revisa en Caja; aquí solo se cuenta la operación de entrega.
-        </span>
-      </div>
+      </details>
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-2">
@@ -443,14 +477,21 @@ export function Entregas({ token, initialVista = 'dia', initialStatus = '', onNa
           {[1, 2, 3].map((i) => <div key={i} className="skeleton h-16 rounded-2xl" />)}
         </div>
       ) : filtered.length === 0 ? (
-        <p className="py-10 text-center text-sm text-muted">No hay entregas para los filtros seleccionados.</p>
+        <div className="py-10 text-center text-sm text-muted">
+          <p>No hay entregas para los filtros seleccionados.</p>
+          {vista === 'dia' && (
+            <button onClick={() => goTo('semana')} className="ds-btn-secondary mx-auto mt-3 px-3 py-1.5 text-xs">
+              Ver semana
+            </button>
+          )}
+        </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-line">
-          <table className="w-full text-sm">
+        <div className="max-h-[70vh] overflow-auto rounded-2xl border border-line">
+          <table className="ds-sticky-head w-full text-sm">
             <thead>
               <tr className="border-b border-line bg-soft/50 text-left text-xs font-bold uppercase tracking-wider text-muted">
-                <th className="px-3 py-2">Hora</th>
-                <th className="px-3 py-2">Pedido</th>
+                <th className="min-w-[92px] whitespace-nowrap px-3 py-2">Hora</th>
+                <th className="min-w-[110px] whitespace-nowrap px-3 py-2">Pedido</th>
                 <th className="px-3 py-2 hidden sm:table-cell">Fecha</th>
                 <th className="px-3 py-2">Cliente</th>
                 <th className="px-3 py-2 hidden sm:table-cell">Estación</th>
@@ -461,12 +502,12 @@ export function Entregas({ token, initialVista = 'dia', initialStatus = '', onNa
               </tr>
             </thead>
             <tbody>
-              {filtered.map((d) => (
+              {filtered.slice(0, visibleCount).map((d) => (
                 <tr key={d.id} className="border-b border-line last:border-0 hover:bg-soft/30">
                   <td className="px-3 py-2 font-mono text-xs">
                     {d.windowStart ? formatTime12(d.windowStart) : '—'}{d.windowEnd ? `–${formatTime12(d.windowEnd)}` : ''}
                   </td>
-                  <td className="px-3 py-2 font-bold">{d.order?.orderNumber || '—'}</td>
+                  <td className="whitespace-nowrap px-3 py-2 font-bold">{d.order?.orderNumber || '—'}</td>
                   <td className="px-3 py-2 hidden sm:table-cell text-xs tabular-nums">
                     {formatDay(d.deliveryDay || d.deliveryDate)}
                   </td>
@@ -548,6 +589,16 @@ export function Entregas({ token, initialVista = 'dia', initialStatus = '', onNa
             </tbody>
           </table>
         </div>
+      )}
+
+      {!loading && filtered.length > visibleCount && (
+        <button
+          type="button"
+          onClick={() => setVisibleCount((n) => n + 50)}
+          className="ds-btn-secondary mx-auto mt-2 px-4 py-2 text-xs"
+        >
+          Mostrar 50 más · {filtered.length - visibleCount} restantes
+        </button>
       )}
 
       {/* Detail modal */}

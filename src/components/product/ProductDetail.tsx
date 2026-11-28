@@ -20,6 +20,7 @@ import ProductReviews from '@/components/product/ProductReviews';
 import StockUrgency from '@/components/product/StockUrgency';
 import BundleOffers from '@/components/product/BundleOffers';
 import { packTiers, PACK_FIXED_TOTALS } from '@/lib/packs';
+import { getProductFaqs } from '@/lib/product-faqs';
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
@@ -41,6 +42,7 @@ export default function ProductDetail({
   const discount = getDiscount(product);
   const fav = isFavorite(product.id);
   const isAccessory = product.category === 'accesorios';
+  const faqs = useMemo(() => getProductFaqs(product), [product]);
   const selected = product.variants?.find((v) => v.name === flavor) ?? null;
   const img = selected?.image ?? product.image;
   const stock = selected?.stock ?? product.stock;
@@ -304,13 +306,13 @@ export default function ProductDetail({
         </div>
       </div>
 
-      {product.faqs && product.faqs.length > 0 && (
+      {faqs.length > 0 && (
         <section className="mt-14 rounded-3xl border border-sport-border p-6" aria-labelledby="product-faq-title">
           <h2 id="product-faq-title" className="font-display text-xl uppercase tracking-wide">
             Preguntas frecuentes
           </h2>
           <div className="mt-4 divide-y divide-line">
-            {product.faqs.map(([question, answer]) => (
+            {faqs.map(([question, answer]) => (
               <details key={question} className="group py-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-gray-900 [&::-webkit-details-marker]:hidden">
                   {question}

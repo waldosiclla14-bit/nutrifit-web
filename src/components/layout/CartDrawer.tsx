@@ -201,6 +201,8 @@ export default function CartDrawer() {
   const toOrderItems = (): OrderItem[] =>
     items.map((i) => ({
       productId: i.productId,
+      variantId: i.variantId,
+      variantName: i.variant,
       name: i.name,
       price: i.price,
       quantity: i.quantity,
@@ -249,8 +251,11 @@ export default function CartDrawer() {
     // Copia el pedido al portapapeles de respaldo: si WhatsApp no precarga el
     // texto, el cliente lo pega y el pedido no se pierde.
     setWaFailed(
-      openWhatsApp(getSettings().whatsapp, buildWhatsAppMessage(order), { copy: true }) ===
-        'invalid_phone',
+      openWhatsApp(
+        getSettings().whatsapp,
+        buildWhatsAppMessage({ ...order, orderNumber: order.id }),
+        { copy: true },
+      ) === 'invalid_phone',
     );
     setLastOrder(order);
     setPlaced(true);

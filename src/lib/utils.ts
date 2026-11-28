@@ -10,6 +10,21 @@ export function cx(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(' ');
 }
 
+/** Teléfono chileno para mostrar: unifica 9XXXXXXXX y 569XXXXXXXX. */
+export function formatPhone(phone?: string | null) {
+  if (!phone) return '';
+  const raw = String(phone).trim();
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length === 11 && digits.startsWith('569')) {
+    return `+56 9 ${digits.slice(3, 7)} ${digits.slice(7)}`;
+  }
+  if (digits.length === 9 && digits.startsWith('9')) {
+    return `+56 9 ${digits.slice(1, 5)} ${digits.slice(5)}`;
+  }
+  // Valores especiales ("Mostrador", "000000") se muestran tal cual.
+  return raw;
+}
+
 export function formatPrice(amount: number) {
   try {
     return new Intl.NumberFormat('es-CL', {

@@ -1,9 +1,10 @@
 import { getProductReviews, saveReview } from './reviews';
 
 /**
- * El backend usa `setGlobalPrefix('api')` (backend/src/main.ts). Las reseñas
- * se pedían a `${API_BASE}/reviews/...`, sin el prefijo, así que respondían
- * 404: la ficha de producto nunca mostraba reseñas y enviar una fallaba.
+ * El backend usa `setGlobalPrefix('api')` y el frontend llama vía el proxy
+ * mismo-origen `/erp` (rewrite a `${API_BASE}/api` en next.config.mjs), para
+ * que el navegador no bloquee las peticiones por CORS. Por eso la URL que ve
+ * `fetch` es `/erp/reviews/...` y no la absoluta de Render.
  */
 describe('reviews API', () => {
   const originalFetch = global.fetch;
@@ -17,7 +18,7 @@ describe('reviews API', () => {
     global.fetch = originalFetch;
   });
 
-  it('lee las reseñas bajo /api/reviews', async () => {
+  it('lee las reseñas bajo el proxy /erp/reviews', async () => {
     global.fetch = jest.fn(async (url: any) => {
       calls.push(String(url));
       return { ok: true, json: async () => [] } as any;
@@ -26,10 +27,10 @@ describe('reviews API', () => {
     await getProductReviews('whey-protein');
 
     expect(calls).toHaveLength(1);
-    expect(calls[0]).toMatch(/\/api\/reviews\/product\/whey-protein$/);
+    expect(calls[0]).toMatch(/^\/erp\/reviews\/product\/whey-protein$/);
   });
 
-  it('publica la reseña bajo /api/reviews', async () => {
+  it('publica la reseña bajo el proxy /erp/reviews', async () => {
     global.fetch = jest.fn(async (url: any) => {
       calls.push(String(url));
       return {
@@ -48,7 +49,7 @@ describe('reviews API', () => {
 
     const review = await saveReview('whey-protein', 'Ana', 5, 'Excelente');
 
-    expect(calls[0]).toMatch(/\/api\/reviews$/);
+    expect(calls[0]).toBe('/erp/reviews');
     expect(review.rating).toBe(5);
   });
 

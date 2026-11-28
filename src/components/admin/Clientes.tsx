@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MessageCircle, Pencil, Plus, Trash2 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
-import { formatPrice } from '@/lib/utils';
+import { formatPhone, formatPrice } from '@/lib/utils';
 import { toast, useConfirm } from '@/lib/feedback';
 import { handleAuthError } from '@/lib/admin/helpers';
 import { openWhatsApp, webFooter } from '@/lib/whatsapp';
@@ -19,6 +19,7 @@ export function Clientes({ token }: { token: string }) {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [query, setQuery] = useState('');
+  const [serverQuery, setServerQuery] = useState('');
   const [segFilter, setSegFilter] = useState('');
   const [deleting, setDeleting] = useState<string | null>(null);
   const [generatingCoupon, setGeneratingCoupon] = useState<string | null>(null);
@@ -39,7 +40,9 @@ export function Clientes({ token }: { token: string }) {
       if (append) setLoadingMore(true);
       else setLoading(true);
       try {
-        const res = await apiFetch<any>(`/customers?page=${p}&limit=${PAGE_LIMIT}`, { token });
+        const params = new URLSearchParams({ page: String(p), limit: String(PAGE_LIMIT) });
+        if (serverQuery) params.set('search', serverQuery);
+        const res = await apiFetch<any>(`/customers?${params}`, { token });
         const data: AdminCustomer[] = res?.data || res || [];
         setCustomers((prev) => (append ? [...prev, ...data] : data));
         setTotal(typeof res?.total === 'number' ? res.total : data.length);
@@ -53,26 +56,41 @@ export function Clientes({ token }: { token: string }) {
         setLoadingMore(false);
       }
     },
-    [token, logout],
+    [token, logout, serverQuery],
   );
 
   const reloadAll = useCallback(async () => {
     try {
-      const pages = pageRef.current;
+      const pages = serverQuery ? 1 : pageRef.current;
+      const results = await Promise.all(
+        Array.from({ length: pages }, (_, i) => {
+          const params = new URLSearchParams({
+            page: String(i + 1),
+            limit: String(PAGE_LIMIT),
+          });
+          if (serverQuery) params.set('search', serverQuery);
+          return apiFetch<any>(`/customers?${params}`, { token });
+        }),
+      );
       const all: AdminCustomer[] = [];
       let t = 0;
-      for (let p = 1; p <= pages; p++) {
-        const res = await apiFetch<any>(`/customers?page=${p}&limit=${PAGE_LIMIT}`, { token });
+      for (const res of results) {
         all.push(...(res?.data || res || []));
         if (typeof res?.total === 'number') t = res.total;
       }
       setCustomers(all);
       setTotal(t);
+      if (serverQuery) pageRef.current = 1;
     } catch (err: any) {
       if (handleAuthError(err, logout)) return;
       toast.error(err?.message || 'Error al cargar clientes.');
     }
-  }, [token, logout]);
+  }, [token, logout, serverQuery]);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setServerQuery(query.trim()), 350);
+    return () => window.clearTimeout(id);
+  }, [query]);
 
   useEffect(() => {
     loadPage(1, false);
@@ -80,7 +98,9 @@ export function Clientes({ token }: { token: string }) {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return customers.filter((c) => {
-      const matchesQ = !q || `${c.name} ${c.phone} ${c.email || ''}`.toLowerCase().includes(q);
+      const matchesQ =
+        !q ||
+        `${c.name} ${c.phone} ${c.email || ''} ${c.rut || ''}`.toLowerCase().includes(q);
       const seg = customerSegment(c).label;
       const matchesSeg = !segFilter || seg === segFilter;
       return matchesQ && matchesSeg;
@@ -290,7 +310,7 @@ export function Clientes({ token }: { token: string }) {
               return (
                 <tr key={c.id} className="border-b border-line/60 last:border-0">
                   <td className="px-4 py-3 font-semibold truncate max-w-[200px]">{c.name}</td>
-                  <td className="px-4 py-3 text-xs">{c.phone}</td>
+                  <td className="px-4 py-3 text-xs tabular-nums">{formatPhone(c.phone)}</td>
                   <td className="px-4 py-3">
                     <span className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold ${seg.cls}`}>{seg.label}</span>
                   </td>
@@ -326,7 +346,7 @@ export function Clientes({ token }: { token: string }) {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{c.name}</p>
-                  <p className="text-[11px] text-muted">{c.phone}</p>
+                  <p className="text-[11px] text-muted tabular-nums">{formatPhone(c.phone)}</p>
                 </div>
                 <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${seg.cls}`}>{seg.label}</span>
               </div>
