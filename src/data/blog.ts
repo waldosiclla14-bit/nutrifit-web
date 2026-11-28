@@ -68,6 +68,56 @@ const CREATINE_MONTHLY_RANGE = CREATINE_MONTHLY_COSTS.length
   ? `${formatPrice(Math.min(...CREATINE_MONTHLY_COSTS))} y ${formatPrice(Math.max(...CREATINE_MONTHLY_COSTS))}`
   : 'No declarado';
 
+/**
+ * Algunas fichas chilenas declaran las porciones en texto libre ("30 porciones
+ * aprox."). Solo las usamos cuando el número es único: un rango ("25–28") se
+ * marca como No declarado para no convertir una estimación en una dosis fija.
+ */
+function servingsFromDescription(product: Product): number | null {
+  if (/\d+\s*[–—-]\s*\d+\s*porciones/i.test(product.desc ?? '')) return null;
+  const match = product.desc?.match(/(\d+)\s*porciones/i);
+  const servings = match ? Number(match[1]) : NaN;
+  return Number.isFinite(servings) && servings > 0 ? servings : null;
+}
+
+function proteinGramsFromLabel(product: Product): number | null {
+  const value = product.nutrientes?.find(
+    ([label]) => /^prote[ií]nas?$/i.test(label.trim()),
+  )?.[1];
+  const match = value?.match(/\d+(?:[.,]\d+)?/);
+  if (!match || /\d+\s*[–—-]\s*\d+/.test(match[0])) return null;
+  const grams = Number(match[0].replace(',', '.'));
+  return Number.isFinite(grams) && grams > 0 ? grams : null;
+}
+
+function pricePerDeclaredServing(product: Product): string {
+  const servings = servingsFromDescription(product);
+  return servings ? `≈${formatPrice(Math.round(product.price / servings))}` : 'No declarado';
+}
+
+const VEGAN_PROTEIN_PRODUCTS = [
+  'fullenergic-100-vegan-protein-cookies-cream-1kg',
+  'fnl-vegan-protein-900g-proteina-vegana',
+]
+  .flatMap((slug) => PRODUCTS.filter((p) => p.slug === slug));
+
+const VEGAN_PROTEIN_ROWS: string[][] = VEGAN_PROTEIN_PRODUCTS.map((product) => [
+  product.name,
+  `${proteinGramsFromLabel(product) ?? 'No declarado'} g`,
+  `${servingsFromDescription(product) ?? 'No declarado'}`,
+  formatPrice(product.price),
+  pricePerDeclaredServing(product),
+]);
+
+const OMEGA_PREMIUM = PRODUCTS.find(
+  (p) => p.slug === 'fnl-omega-3-premium-800mg-epa-400mg-dha-60-capsulas',
+)!;
+const OMEGA_VEGGIE = PRODUCTS.find((p) => p.slug === 'fnl-omega-veggie-60-softgel-omega-3-vegetal')!;
+const OMEGA_DAILY_COST = `${formatPrice(Math.round(OMEGA_PREMIUM.price / 30))} / día (≈30 días)`;
+
+const BCAA_PRODUCT = PRODUCTS.find((p) => p.slug === 'fnl-bcaa-amino-180-capsulas')!;
+const WHEY_FOR_TIMING = PRODUCTS.find((p) => p.slug === 'fullenergic-100-whey-protein-1kg')!;
+
 export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'precio-whey-protein-chile-2026',
@@ -962,6 +1012,437 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         q: '¿Por qué hay tanta diferencia de precio entre marcas?',
         a: 'Influye el tipo de ingrediente, el tamaño del envase, las certificaciones y el canal de venta. Un formato grande baja el precio por porción, aunque cueste más al inicio.',
+      },
+    ],
+  },
+  {
+    slug: 'como-tomar-whey-protein-chile',
+    title: '¿Cómo tomar whey protein en Chile? Guía práctica 2026',
+    excerpt:
+      'Cuándo tomar whey, con cuánta agua, agua o leche y cuántas porciones al día. Ejemplos con precios reales en pesos chilenos y entrega en Metro de Santiago.',
+    category: 'Guías',
+    readTime: '6 min',
+    date: '2026-11-27',
+    updated: '2026-11-27',
+    summary:
+      'Para tomar whey protein, disuelve una porción en 200–250 ml de agua o leche y tómala después de entrenar o en el momento del día en que no completes tu proteína. Lo que más importa es el total diario y repartir la proteína en 4–6 comidas de 20–40 g, no la hora exacta. En Chile puedes comparar nuestro catálogo en pesos y recibir en estaciones de Metro de Santiago.',
+    keywords: [
+      'cómo tomar whey protein chile',
+      'cuándo tomar whey protein',
+      'whey con agua o leche',
+      'cuántas porciones de whey al día',
+    ],
+    products: [
+      'fullenergic-100-whey-protein-1kg',
+      'whey-protein-fnl-947g-chocolate-suizo',
+      'ostrovit-100-whey-protein-700g-chocolate-dream',
+      'botella-keep-sport-shaker-700-ml-surtido',
+    ],
+    related: [
+      'cuanta-proteina-tomar-al-dia',
+      'que-proteina-elegir',
+      'whey-o-creatina-cual-elegir',
+      'precio-whey-protein-chile-2026',
+    ],
+    blocks: [
+      {
+        type: 'p',
+        text: 'La forma correcta de tomar whey protein en Chile es simple: una porción del envase en 200–250 ml de líquido, agitada en un shaker, en cualquier momento del día que ayude a completar tu proteína total. No necesitas una ventana de 30 minutos después de entrenar para aprovecharla.',
+      },
+      { type: 'h2', text: 'Paso a paso: cómo preparar tu porción' },
+      {
+        type: 'ul',
+        items: [
+          'Revisa la ficha: la porción declarada varía entre productos. La whey FullEnergic de 1 kg indica 1 porción de aproximadamente 35–40 g en 200–250 ml de agua fría o leche descremada.',
+          'Agrega el polvo al líquido, no el líquido al polvo: se disuelve mejor y deja menos grumos.',
+          'Agita 10–15 segundos en un shaker y tómalo dentro del día; no necesita reposo ni horno.',
+          'Si la ficha entrega un rango de proteína, como 24–27 g por porción, no lo transformes en una dosis fija: usa la porción que el fabricante declara.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'El position stand de la International Society of Sports Nutrition sobre proteína y ejercicio recomienda repartir la ingesta a lo largo del día, idealmente cada 3–4 horas, con comidas de 20–40 g de proteína, y señala que el momento peri-entrenamiento importa sobre todo como una oportunidad para subir el total diario. Fuente: https://link.springer.com/article/10.1186/s12970-017-0177-8.',
+      },
+      { type: 'h2', text: '¿Antes o después de entrenar?' },
+      {
+        type: 'table',
+        head: ['Momento', 'Cuándo conviene', 'Cómo prepararlo'],
+        rows: [
+          ['Después de entrenar', 'Cuando entrenaste en ayunas o tu comida anterior fue liviana', '1 porción en 200–250 ml de agua; suma un carbohidrato si tu objetivo es recuperar'],
+          ['Media mañana o media tarde', 'Cuando no llegas a tu proteína diaria con las comidas', '1 porción en agua o leche como colación'],
+          ['Antes de entrenar', 'Si te sienta bien y no te deja pesado en el estómago', '1 porción con agua, al menos 1–2 horas antes'],
+          ['Antes de dormir', 'Si tu cena tiene poca proteína', '1 porción en leche o agua, según tolerancia'],
+        ],
+      },
+      { type: 'h2', text: '¿Con agua o con leche?' },
+      {
+        type: 'p',
+        text: 'Con agua: la opción más liviana, sin calorías ni lactosa añadida; conviene si estás en definición o si el envase es concentrado y ya contiene lactosa. Con leche: suma calorías, proteína y una textura más cremosa; conviene si buscas ganar peso o prefieres el sabor. En ambos casos cuenta esas calorías dentro de tu día.',
+      },
+      { type: 'h2', text: 'Cuánto cuesta tomar whey en Chile' },
+      {
+        type: 'table',
+        head: ['Producto', 'Precio envase', 'Precio / 100 g proteína'],
+        rows: WHEY_PRICE_ROWS,
+      },
+      {
+        type: 'p',
+        text: `Precios en pesos chilenos calculados desde las fichas vigentes: precio ÷ (porciones × proteína por porción) × 100. Por ejemplo, la whey FullEnergic de 1 kg cuesta ${formatPrice(WHEY_FOR_TIMING.price)}. Cuando la ficha da un rango o no declara porciones, mostramos «No declarado». Aviso de transparencia: NutriFit vende estos productos; la tabla compara solo nuestro catálogo, no es un ranking independiente del mercado chileno.`,
+      },
+      { type: 'h2', text: 'Errores frecuentes' },
+      {
+        type: 'ul',
+        items: [
+          'Tomar whey en vez de comidas completas de forma permanente: el suplemento complementa, no reemplaza una alimentación equilibrada.',
+          'Doblar la porción porque entrenaste más: el exceso de proteína no se convierte automáticamente en más músculo.',
+          'Comprar sin revisar sello, lote y vencimiento: en Chile puedes verificar el registro sanitario en el RNT del ISP (https://www.ispch.cl/rnt/).',
+          'Mezclarla con líquido caliente: puede cambiar la textura y el sabor. Usa agua fría o a temperatura ambiente.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'En NutriFit despachamos whey original con sello intacto y boleta, con entrega en estaciones de Metro de Santiago o a domicilio en la Región Metropolitana. Si tienes dudas sobre cuál porción usar, escríbenos por WhatsApp antes de comprar.',
+      },
+    ],
+    faq: [
+      {
+        q: '¿Cuántas porciones de whey protein debo tomar al día en Chile?',
+        a: 'Depende de tu proteína total diaria. Como referencia, busca 4–6 comidas de 20–40 g de proteína repartidas en el día y usa whey para cubrir el faltante. Una o dos porciones suelen ser suficientes; no existe una regla universal de tres batidos diarios.',
+      },
+      {
+        q: '¿Es mejor tomar whey con agua o con leche?',
+        a: 'Con agua es más liviana y no agrega lactosa ni calorías; con leche es más cremosa y suma proteína y calorías. Elige según tu objetivo (definición o ganancia) y tu tolerancia digestiva.',
+      },
+      {
+        q: '¿Tengo que tomarla justo después de entrenar?',
+        a: 'No. La hora exacta importa menos que el total diario y el reparto de proteína. Después de entrenar es un momento práctico, especialmente si tu comida anterior fue liviana, pero una porción en otra comida también cumple el objetivo.',
+      },
+      {
+        q: '¿Por qué algunas fichas chilenas dicen «No declarado» en la tabla de precios?',
+        a: 'Porque el fabricante entrega un rango de proteína o no declara porciones. Preferimos marcar «No declarado» antes que inventar una dosis o un precio por 100 g de proteína.',
+      },
+      {
+        q: '¿Cómo sé que la whey que compro en Chile es original?',
+        a: 'Revisa sello intacto, lote y fecha de vencimiento legibles, pide boleta y consulta el Registro Nacional de Trámites del ISP en https://www.ispch.cl/rnt/.',
+      },
+    ],
+  },
+  {
+    slug: 'omega-3-cuanto-epa-dha-tomar-chile',
+    title: '¿Cuánto EPA y DHA tomar al día? Guía de omega-3 en Chile',
+    excerpt:
+      'Referencia de 250 mg de EPA + DHA, cuánto declaran los productos disponibles en Chile, precio por día en pesos y cuándo conviene pedir asesoría.',
+    category: 'Nutrición',
+    readTime: '6 min',
+    date: '2026-11-27',
+    updated: '2026-11-27',
+    summary:
+      `La referencia internacional más citada para adultos es 250 mg de omega-3 de cadena larga al día, que en Chile se declara como EPA y DHA en las fichas; conviene contrastarla con lo que entrega cada envase. FNL Omega 3 Premium declara 800 mg de EPA y 400 mg de DHA por porción de 2 cápsulas y cuesta ${formatPrice(OMEGA_PREMIUM.price)} en 60 cápsulas (≈30 días). FNL Omega Veggie cuesta ${formatPrice(OMEGA_VEGGIE.price)} y no declara miligramos por cápsula, así que no estimamos su aporte diario.`,
+    keywords: [
+      'omega 3 cuánto EPA DHA tomar chile',
+      'cuánto omega 3 al día chile',
+      'omega 3 premium EPA DHA precio chile',
+      'omega 3 vegano chile',
+    ],
+    products: [
+      'fnl-omega-3-premium-800mg-epa-400mg-dha-60-capsulas',
+      'fnl-omega-veggie-60-softgel-omega-3-vegetal',
+    ],
+    related: [
+      'stack-suplementos',
+      'como-saber-si-un-suplemento-es-original',
+      'donde-comprar-suplementos-santiago',
+    ],
+    blocks: [
+      {
+        type: 'p',
+        text: 'La pregunta correcta no es «cuántas cápsulas», sino «cuántos miligramos de EPA y DHA». Dos cápsulas de un producto pueden aportar 1.200 mg y las de otro mucho menos: por eso en Chile conviene leer la tabla nutricional antes de comparar precios.',
+      },
+      { type: 'h2', text: 'La referencia de 250 mg al día' },
+      {
+        type: 'p',
+        text: 'El comunicado de la Autoridad Europea de Seguridad Alimentaria señala que una ingesta diaria de 250 mg de ácidos grasos omega-3 de cadena larga en adultos puede reducir el riesgo de enfermedad cardíaca. En las fichas chilenas, esos omega-3 de cadena larga se declaran como EPA y DHA. Es una referencia general, no una indicación médica ni una promesa de resultado. Fuente: https://www.efsa.europa.eu/en/press/news/nda100326.',
+      },
+      {
+        type: 'p',
+        text: 'En Chile no reemplazamos esa referencia por una cifra inventada: si consumes pescado azul varias veces por semana o tienes una condición médica, la dosis debe evaluarla un profesional. Lo que sí puedes hacer es verificar cuánto declara el envase que vas a comprar.',
+      },
+      { type: 'h2', text: 'Lo que declaran los productos en nuestro catálogo chileno' },
+      {
+        type: 'table',
+        head: ['Producto', 'Porción declarada', 'EPA + DHA declarados', 'Precio envase', 'Costo diario estimado'],
+        rows: [
+          [
+            OMEGA_PREMIUM.name,
+            '2 cápsulas al día',
+            '800 mg EPA + 400 mg DHA = 1.200 mg',
+            formatPrice(OMEGA_PREMIUM.price),
+            OMEGA_DAILY_COST,
+          ],
+          [
+            OMEGA_VEGGIE.name,
+            '1–2 softgel al día',
+            'No declarado (solo indica DHA y EPA de microalgas)',
+            formatPrice(OMEGA_VEGGIE.price),
+            'No declarado',
+          ],
+        ],
+      },
+      {
+        type: 'p',
+        text: 'El costo diario del primero se calcula con 60 cápsulas a 2 por día = 30 días. El Omega Veggie declara un rango de 1–2 softgel y no informa miligramos por unidad, así que no convertimos ese rango en una dosis fija ni inventamos un costo exacto. Aviso de transparencia: NutriFit vende estos productos; la tabla compara solo nuestro catálogo chileno.',
+      },
+      { type: 'h2', text: 'Pescado, algas y ALA: no es lo mismo' },
+      {
+        type: 'ul',
+        items: [
+          'El aceite de pescado aporta EPA y DHA directamente. La ficha de FNL Omega 3 Premium declara 800 mg de EPA y 400 mg de DHA por porción de 2 cápsulas.',
+          'Las microalgas son la fuente original de la que los peces obtienen omega-3; el Omega Veggie declara DHA y EPA vegetales, sin sabor a pescado.',
+          'La chía, la linaza y las nueces aportan ALA, que el cuerpo convierte a EPA y DHA con baja eficiencia. No cuentes esos gramos como si fueran EPA y DHA ya formados.',
+          'Toma los softgel con una comida que contenga algo de grasa: mejora la absorción de estos ácidos grasos liposolubles.',
+        ],
+      },
+      { type: 'h2', text: 'Qué revisar antes de comprar omega-3 en Chile' },
+      {
+        type: 'ul',
+        items: [
+          'Miligramos exactos de EPA y DHA por porción, no solo «1.000 mg de aceite».',
+          'Origen: pescado o microalgas, especialmente si eres vegano o tienes alergia al pescado.',
+          'Número de cápsulas y porciones por envase, para calcular el costo real por día en pesos.',
+          'Sello, lote y vencimiento, y boleta. El registro sanitario se revisa en el RNT del ISP: https://www.ispch.cl/rnt/.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Si estás embarazada, lactando, tomas anticoagulantes o tienes una condición médica, consulta a tu médico o matrona antes de suplementarte. Esta guía es información general y no reemplaza la asesoría profesional. En NutriFit entregamos en estaciones de Metro de Santiago y puedes revisar la ficha completa de cada producto antes de decidir.',
+      },
+    ],
+    faq: [
+      {
+        q: '¿Cuánto EPA y DHA debo tomar al día en Chile?',
+        a: 'Como referencia general en adultos, 250 mg de omega-3 de cadena larga al día, declarados como EPA + DHA en las fichas (https://www.efsa.europa.eu/en/press/news/nda100326). Tu necesidad real depende de tu alimentación y de tu situación de salud; consulta a un profesional si tienes dudas.',
+      },
+      {
+        q: '¿Cuántos miligramos aporta FNL Omega 3 Premium?',
+        a: 'La ficha declara 800 mg de EPA y 400 mg de DHA por porción de 2 cápsulas: 1.200 mg en total. El envase de 60 cápsulas rinde ≈30 días a esa porción.',
+      },
+      {
+        q: '¿Cuánto EPA y DHA tiene el Omega Veggie?',
+        a: 'No declarado. La ficha indica que contiene DHA y EPA de microalgas y una dosis de 1–2 softgel al día, pero no informa miligramos por cápsula. Preferimos no estimar ese valor.',
+      },
+      {
+        q: '¿Es mejor omega-3 de pescado o vegano?',
+        a: 'Depende de tu dieta y tolerancia. El de pescado declara EPA y DHA directos; el de microalgas también, sin origen animal. La chía y la linaza aportan ALA, que se convierte con baja eficiencia.',
+      },
+      {
+        q: '¿Puedo tomar omega-3 si estoy embarazada o tomo medicamentos?',
+        a: 'Consulta primero a tu médico o matrona. La ficha de FNL Omega 3 Premium advierte que no se recomienda en embarazo, lactancia ni menores de 8 años salvo indicación profesional.',
+      },
+    ],
+  },
+  {
+    slug: 'proteina-vegana-vs-whey-chile',
+    title: '¿Proteína vegana o whey en Chile? Guía para elegir en 2026',
+    excerpt:
+      'Diferencias reales entre whey y proteína vegana, precios por porción en pesos chilenos y qué declara cada envase del catálogo local.',
+    category: 'Comparativas',
+    readTime: '7 min',
+    date: '2026-11-27',
+    updated: '2026-11-27',
+    summary:
+      'En Chile, whey y proteína vegana pueden cumplir el mismo objetivo si completas tu proteína diaria y entrenas. La whey es de origen lácteo; las opciones veganas de nuestro catálogo declaran soya con arveja o guisante y son sin lactosa. Un ensayo randomizado comparó proteína de arveja con whey durante 12 semanas y encontró resultados similares en grosor muscular; la elección práctica depende de tolerancia, dieta y precio por porción.',
+    keywords: [
+      'proteina vegana vs whey chile',
+      'whey o proteina vegetal chile',
+      'proteina vegana precio chile',
+      'proteina sin lactosa chile',
+    ],
+    products: [
+      'fullenergic-100-vegan-protein-cookies-cream-1kg',
+      'fnl-vegan-protein-900g-proteina-vegana',
+      'fullenergic-100-whey-protein-1kg',
+      'whey-protein-fnl-947g-chocolate-suizo',
+    ],
+    related: [
+      'cuanta-proteina-tomar-al-dia',
+      'que-proteina-elegir',
+      'precio-whey-protein-chile-2026',
+      'bcaa-vs-whey-chile',
+    ],
+    blocks: [
+      {
+        type: 'p',
+        text: 'La disputa whey versus vegana suele resolverse en la etiqueta, no en el marketing. Ambas pueden aportar proteína suficiente si tu dieta total cubre tus requerimientos y acompañas entrenamiento de fuerza. La diferencia está en el origen, la tolerancia digestiva, el perfil de aminoácidos y el precio por porción en pesos chilenos.',
+      },
+      { type: 'h2', text: 'Diferencias que sí se pueden verificar' },
+      {
+        type: 'table',
+        head: ['Aspecto', 'Whey', 'Proteína vegana'],
+        rows: [
+          ['Origen', 'Suero de leche (lácteo)', 'Soya + arveja o guisante, según ficha'],
+          ['Lactosa', 'Presente en concentrada; revisa la ficha', 'Declarada libre de lactosa en las opciones del catálogo'],
+          ['Digestión', 'Suele ser rápida', 'Depende de la mezcla; la de soya y arveja se describe como textura más densa'],
+          ['Perfil de aminoácidos', 'Completo, con BCAA y glutamina declarados', 'Completo según ficha; las proporciones exactas no siempre se declaran'],
+          ['Precio', 'Compara precio por 100 g de proteína', 'Compara precio por porción declarada'],
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Un estudio randomizado doble ciego publicado en el Journal of the International Society of Sports Nutrition comparó proteína de arveja con whey durante 12 semanas de entrenamiento de fuerza y reportó incrementos similares de grosor muscular. No significa que todo polvo vegano sea equivalente: significa que el origen vegetal, por sí solo, no impide progresar. Fuente: https://link.springer.com/article/10.1186/s12970-014-0064-5.',
+      },
+      { type: 'h2', text: 'Precios reales en Chile: proteínas veganas del catálogo' },
+      {
+        type: 'table',
+        head: ['Producto', 'Proteína por porción', 'Porciones declaradas', 'Precio envase', 'Precio / porción'],
+        rows: VEGAN_PROTEIN_ROWS,
+      },
+      {
+        type: 'p',
+        text: 'Los valores salen de las fichas chilenas vigentes: porciones declaradas en texto libre y gramos de proteína por porción en la tabla nutricional. Si la ficha no declara porciones o entrega un rango, mostramos «No declarado». Aviso de transparencia: NutriFit vende estos productos; comparamos solo nuestro catálogo, no el mercado chileno completo.',
+      },
+      { type: 'h2', text: 'Cómo comparar contra una whey' },
+      {
+        type: 'p',
+        text: 'Para whey usa el precio por 100 g de proteína calculado en nuestra guía de precios 2026: esa métrica corrige por la cantidad real de proteína y no solo por el peso del envase. Para las veganas de arriba mostramos precio por porción porque sus fichas declaran porciones, pero no siempre entregan el dato en el mismo formato. No mezclamos ambas cifras en una sola tabla para no comparar manzanas con peras.',
+      },
+      { type: 'h2', text: 'Cuál elegir según tu caso' },
+      {
+        type: 'ul',
+        items: [
+          'Eres vegano o evitas lácteos: elige una vegana declarada sin lactosa, como FullEnergic (soya + arveja) o FNL (guisante).',
+          'Tienes intolerancia a la lactosa: una proteína vegana evita el problema sin depender de que la whey sea aislada.',
+          'Buscas el menor precio por porción: compara las cifras en pesos de la tabla antes de decidir; la diferencia entre marcas puede ser grande.',
+          'Prefieres sabor y disolución: las whey concentradas suelen mezclarse más fácil; la vegana de soya puede ser algo más densa.',
+          'No entrenas ni necesitas más proteína: ninguna de las dos es obligatoria; primero revisa tu alimentación habitual.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'El position stand de la ISSN sobre proteína y ejercicio resume la idea clave: el total diario y el reparto de la proteína importan más que la fuente específica cuando el perfil de aminoácidos es adecuado. Fuente: https://link.springer.com/article/10.1186/s12970-017-0177-8.',
+      },
+      {
+        type: 'p',
+        text: 'En NutriFit vendemos ambas opciones con sello intacto, boleta y entrega en Metro de Santiago o a domicilio. Revisa el registro sanitario en el RNT del ISP si quieres confirmar el producto antes de comprar: https://www.ispch.cl/rnt/.',
+      },
+    ],
+    faq: [
+      {
+        q: '¿La proteína vegana da menos músculo que la whey en Chile?',
+        a: 'No por su origen. Un ensayo de 12 semanas con proteína de arveja y whey encontró resultados similares en grosor muscular. Lo decisivo es completar tu proteína diaria, entrenar y elegir un producto con perfil de aminoácidos declarado.',
+      },
+      {
+        q: '¿Cuál es más barata en Chile, whey o vegana?',
+        a: `Depende del producto. En nuestro catálogo, la vegana FullEnergic cuesta ${pricePerDeclaredServing(VEGAN_PROTEIN_PRODUCTS[0])} por porción declarada y la FNL ${pricePerDeclaredServing(VEGAN_PROTEIN_PRODUCTS[1])}. Para whey compara el precio por 100 g de proteína en nuestra guía de precios 2026.`,
+      },
+      {
+        q: '¿La proteína vegana contiene BCAA?',
+        a: 'Las fichas declaran perfiles completos de aminoácidos, pero no siempre entregan gramos específicos de leucina, isoleucina y valina. Si necesitas cifras exactas, revisa la etiqueta del envase que vas a comprar.',
+      },
+      {
+        q: '¿Puedo tomar whey si soy intolerante a la lactosa?',
+        a: 'La whey concentrada contiene lactosa. Si tienes intolerancia, evalúa una whey aislada o una proteína vegana declarada sin lactosa como las de esta guía.',
+      },
+      {
+        q: '¿Por qué aparece «No declarado» en alguna fila?',
+        a: 'Porque la ficha no entrega el dato en formato verificable o entrega un rango. No convertimos estimaciones en cifras fijas: es la misma regla que usamos en todas las guías de NutriFit.',
+      },
+    ],
+  },
+  {
+    slug: 'bcaa-vs-whey-chile',
+    title: '¿Necesitas BCAA si ya tomas whey? Comparativa para Chile',
+    excerpt:
+      'Qué aportan los BCAA y la whey, qué declara la ficha chilena de cada producto y cuándo tiene sentido comprar uno u otro.',
+    category: 'Comparativas',
+    readTime: '6 min',
+    date: '2026-11-27',
+    updated: '2026-11-27',
+    summary:
+      'En Chile, si ya tomas whey protein y completas tu proteína diaria, no necesitas BCAA: la whey incluye leucina, isoleucina y valina dentro de un perfil completo. Una revisión del Journal of the International Society of Sports Nutrition concluye que afirmar que los BCAA solos estimulan la síntesis proteica no está justificado. FNL BCAA + Amino declara 11 aminoácidos y 6 cápsulas al día, pero no declara gramos de proteína por porción: no reemplaza una porción de whey.',
+    keywords: [
+      'bcaa vs whey chile',
+      '¿necesito bcaa si tomo whey?',
+      'bcaa proteina completa diferencia',
+      'bcaa precio chile',
+    ],
+    products: [
+      'fnl-bcaa-amino-180-capsulas',
+      'fullenergic-100-whey-protein-1kg',
+      'whey-protein-fnl-947g-chocolate-suizo',
+    ],
+    related: ['whey-o-creatina-cual-elegir', 'como-tomar-whey-protein-chile', 'stack-suplementos', 'que-proteina-elegir'],
+    blocks: [
+      {
+        type: 'p',
+        text: 'La respuesta corta en Chile es no, en la mayoría de los casos. Los BCAA son tres aminoácidos esenciales: leucina, isoleucina y valina. La whey protein es una proteína completa que ya los contiene junto con los otros aminoácidos esenciales. Si tu dieta cubre tu proteína diaria, agregar BCAA no aporta una pieza que faltaba.',
+      },
+      { type: 'h2', text: 'Qué dice la evidencia' },
+      {
+        type: 'p',
+        text: 'La revisión «Branched-chain amino acids and muscle protein synthesis in humans: myth or reality?» concluye que la afirmación de que consumir BCAA estimula la síntesis de proteína muscular o genera una respuesta anabólica en personas no está justificada: para construir proteína se necesitan los 20 aminoácidos, no solo tres. Fuente: https://link.springer.com/article/10.1186/s12970-017-0184-9.',
+      },
+      {
+        type: 'p',
+        text: 'El position stand de la ISSN sobre proteína y ejercicio prioriza el total diario y la distribución de comidas con 20–40 g de proteína. Fuente: https://link.springer.com/article/10.1186/s12970-017-0177-8.',
+      },
+      { type: 'h2', text: 'Comparativa con productos disponibles en Chile' },
+      {
+        type: 'table',
+        head: ['Producto', 'Qué declara la ficha', 'Uso según ficha', 'Precio envase'],
+        rows: [
+          [
+            BCAA_PRODUCT.name,
+            'BCAA + 11 aminoácidos (leucina, isoleucina, valina, glutamina y otros). Gramos de proteína por porción: No declarado',
+            '6 cápsulas al día, idealmente después de entrenar o entre comidas',
+            formatPrice(BCAA_PRODUCT.price),
+          ],
+          [
+            WHEY_FOR_TIMING.name,
+            'Whey concentrada con perfil completo de aminoácidos; proteína por porción declarada como rango 24–27 g',
+            '1 porción en 200–250 ml de agua o leche después de entrenar o como colación',
+            formatPrice(WHEY_FOR_TIMING.price),
+          ],
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Ojo con la diferencia importante: un BCAA aislado aporta solo tres aminoácidos, pero el producto de esta tabla declara 11. Aun así, no declara cuántos gramos de proteína completa entrega por porción, así que no equivale a una porción de whey. Precios en pesos chilenos. Aviso de transparencia: NutriFit vende estos productos; comparamos solo nuestro catálogo.',
+      },
+      { type: 'h2', text: 'Entonces, ¿cuándo tiene sentido comprar BCAA?' },
+      {
+        type: 'ul',
+        items: [
+          'Si prefieres un formato en cápsulas y te resulta cómodo tomarlo después de entrenar, entendiendo que complementa y no reemplaza tu proteína diaria.',
+          'Si tu alimentación ya cubre proteína, la prioridad debería ser una proteína completa como whey o vegana antes que BCAA aislados.',
+          'Si tienes una indicación profesional específica, sigue esa indicación por sobre una guía general.',
+          'Si el envase no declara gramos de aminoácidos por porción, pide el detalle antes de comprar: en Chile tienes derecho a revisar la etiqueta.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Verifica siempre sello, lote y vencimiento, y consulta el registro sanitario en el RNT del ISP: https://www.ispch.cl/rnt/. En NutriFit despachamos con boleta y entrega en estaciones de Metro de Santiago o a domicilio en la Región Metropolitana.',
+      },
+    ],
+    faq: [
+      {
+        q: '¿Necesito BCAA si ya tomo whey protein?',
+        a: 'En general no. La whey es una proteína completa que ya incluye leucina, isoleucina y valina. Si llegas a tu proteína diaria, los BCAA agregados no aportan un aminoácido faltante. Revisión de referencia: https://link.springer.com/article/10.1186/s12970-017-0184-9.',
+      },
+      {
+        q: '¿Cuántos gramos de BCAA declara FNL BCAA + Amino?',
+        a: 'No declarado. La ficha lista los aminoácidos presentes y una posología de 6 cápsulas al día, pero no informa gramos por porción. No estimamos ese valor.',
+      },
+      {
+        q: '¿Los BCAA ayudan a ganar músculo?',
+        a: 'Sin los otros aminoácidos esenciales y sin suficiente proteína total, la evidencia no respalda afirmar que estimulen la síntesis muscular. Fuente: https://link.springer.com/article/10.1186/s12970-017-0184-9.',
+      },
+      {
+        q: '¿Puedo tomar BCAA en ayunas?',
+        a: 'Puedes hacerlo si tu ficha lo permite y te sienta bien, pero no reemplaza una comida ni una porción de proteína completa. Si entrenas en ayunas, una porción de whey o vegana después del entrenamiento es una forma más directa de sumar proteína total.',
+      },
+      {
+        q: '¿Dónde compro BCAA o whey originales en Chile?',
+        a: 'Revisa sello, lote, vencimiento y boleta, y valida el registro en el RNT del ISP: https://www.ispch.cl/rnt/. En NutriFit puedes comparar fichas y recibir en Metro de Santiago.',
       },
     ],
   },

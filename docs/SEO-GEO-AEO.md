@@ -426,6 +426,37 @@ boleta. La guía de proteína cita el position stand de la ISSN
 (`https://link.springer.com/article/10.1186/s12970-017-0177-8`) para el rango
 de 1,6–2,2 g/kg, tanto en el cuerpo como en la FAQ.
 
+### 5.19 Cuatro guías nuevas 100% Chile (uso, omega-3 y comparativas)
+
+Se publicaron cuatro artículos answer-first pensados para búsquedas reales en
+Chile, con precios en CLP del catálogo local, ejemplos de entrega en Metro de
+Santiago y verificación del RNT del ISP:
+
+- `/blog/como-tomar-whey-protein-chile` — respuesta directa sobre porción,
+  200–250 ml de líquido, agua vs. leche, momento del día y errores frecuentes.
+  La tabla reutiliza `WHEY_PRICE_ROWS` (precio por 100 g de proteína calculado
+  desde las fichas) y cita el position stand de la ISSN para el reparto de
+  20–40 g cada 3–4 h.
+- `/blog/omega-3-cuanto-epa-dha-tomar-chile` — compara EPA + DHA declarados en
+  FNL Omega 3 Premium (800 + 400 mg por 2 cápsulas, ≈30 días por envase) con
+  FNL Omega Veggie (sin miligramos declarados). El costo diario se calcula con
+  `precio ÷ 30`; lo que no está en la ficha queda como «No declarado». La
+  referencia de 250 mg se cita textualmente como «omega-3 de cadena larga» del
+  comunicado de EFSA, sin atribuir a la fuente una frase que no dice.
+- `/blog/proteina-vegana-vs-whey-chile` — diferencia origen, lactosa y perfil de
+  aminoácidos; tabla de precio por porción declarada calculada desde las dos
+  proteínas veganas del catálogo. Cita el ensayo randomizado de arveja vs. whey
+  de la ISSN sin afirmar superioridad de una fuente por sí sola.
+- `/blog/bcaa-vs-whey-chile` — explica que la whey ya incluye leucina,
+  isoleucina y valina, y que FNL BCAA + Amino declara 11 aminoácidos pero no
+  gramos de proteína por porción. Cita la revisión «myth or reality?» de la ISSN.
+
+Las cuatro guías incluyen FAQ visible, enlaces cruzados con artículos y
+productos que existen, aviso de conflicto de interés cuando comparan catálogo
+propio y `updated` para `dateModified`. Los tests validan que los precios se
+deriven de `PRODUCTS`, que no se inventen cifras ausentes y que las fuentes
+verificables estén presentes.
+
 ---
 
 ## 6. Verificación realizada
@@ -434,8 +465,8 @@ de 1,6–2,2 g/kg, tanto en el cuerpo como en la FAQ.
 |---|---|
 | `npx tsc --noEmit` | ✅ sin errores |
 | `npm run lint` | ✅ sin errores (solo warning de config ESLint legacy) |
-| `npm run build` | ✅ compila; genera `/llms.txt`, `/llms-full.txt`, `/entrega-metro`, `/opiniones`, 4 páginas de marca, 8 landings por objetivo y 11 artículos |
-| `npx jest` (suite completa) | ✅ 231/231 tests, 27 suites (incluye 8 de precio por proteína, 5 de costo real de creatina, 4 de contenido de la guía y las citas del RNT del ISP y la ISSN) |
+| `npm run build` | ✅ compila; genera `/llms.txt`, `/llms-full.txt`, `/entrega-metro`, `/opiniones`, 4 páginas de marca, 8 landings por objetivo y 15 artículos |
+| `npx jest` (suite completa) | ✅ 243/243 tests, 27 suites (incluye 12 nuevas invariantes de las guías chilenas, 8 de precio por proteína, 5 de costo real de creatina y las citas del RNT del ISP y la ISSN) |
 | ESLint en archivos tocados | ✅ sin errores (solo warning de config legacy `.eslintrc`) |
 | `npx tsc --noEmit` en `backend/` | ✅ sin errores |
 | `/llms.txt` generado | ✅ incluye negocio, categorías, marcas, objetivos, guías, entrega, opiniones y bestsellers |
@@ -457,7 +488,7 @@ de 1,6–2,2 g/kg, tanto en el cuerpo como en la FAQ.
 
 | Herramienta | Qué medir | Frecuencia |
 |---|---|---|
-| Google Search Console | Impresiones/clics de las 8 guías y 8 objetivos; consultas nuevas | Semanal |
+| Google Search Console | Impresiones/clics de las 15 guías y 8 objetivos; consultas nuevas | Semanal |
 | Bing Webmaster Tools | Indexación y consultas (alimenta ChatGPT) | Semanal |
 | GA4 | Tráfico orgánico → producto → WhatsApp | Semanal |
 | Posición manual | "precio whey protein chile", "suplementos para fuerza", "entrega metro" | Mensual |
@@ -466,7 +497,7 @@ de 1,6–2,2 g/kg, tanto en el cuerpo como en la FAQ.
 ### KPIs a 90 días
 
 - 8/8 landings por objetivo indexadas.
-- 8/8 guías indexadas y con al menos 1 consulta long-tail cada una.
+- 15/15 guías indexadas y con al menos 1 consulta long-tail cada una.
 - +30% de impresiones orgánicas vs. línea base.
 - Al menos 1 guía apareciendo en AI Overviews o citada por un asistente.
 - Tráfico orgánico → clic a ficha de producto (medir en GA4).
@@ -480,36 +511,40 @@ de 1,6–2,2 g/kg, tanto en el cuerpo como en la FAQ.
 1. **FAQ del catálogo**: ya cubre los 36/36 productos desde `modoUso`,
    `nutrientes` e `ingredientes`, con HTML en la ficha. Ya no es un pendiente.
 2. **Página de reseñas**: `/opiniones` ya usa reseñas reales de Prisma con
-   `Review`/`AggregateRating`. Falta **desplegar el backend** para que
-   `GET /api/reviews` deje de dar 404; hasta entonces se muestra un empty state
-   honesto, sin reseñas inventadas.
+   `Review`/`AggregateRating`. El backend quedó desplegado y
+   `GET /api/reviews` responde 200; hoy devuelve `reviews: []`, así que la
+   página muestra un empty state honesto, sin reseñas inventadas.
 3. **Comparativas de marca**: ya publicadas `/blog/fnl-vs-fullenergic`,
    `/blog/rain-vs-fnl` y `/blog/mejores-marcas-suplementos-chile`, enlazadas
    desde las páginas de marca.
-4. **Guías locales por zona**: solo si se puede aportar contenido único
+4. **Guías de uso y comparativas locales**: ya publicadas las cuatro del punto
+   5.19 (`cómo tomar whey`, `omega-3`, `proteína vegana vs whey` y `BCAA vs
+   whey`), todas con precios CLP del catálogo y entrega en Metro. Falta pedir su
+   indexación en Search Console y Bing.
+5. **Guías locales por zona**: solo si se puede aportar contenido único
    (puntos de entrega, tiempos reales, recomendaciones). No crear una página por
    estación con el mismo texto. `/entrega-metro` ya existe y hay que pedir su
    indexación.
 
 ### Entidad y autoridad
 
-5. **Google Business Profile** activo y consistente con el NAP (nombre, teléfono,
+6. **Google Business Profile** activo y consistente con el NAP (nombre, teléfono,
    ciudad). Es la señal local más fuerte y alimenta Maps y el pack local.
-6. **Bing Places** (para ChatGPT/Bing).
-7. **Reseñas**: pedir reseña con enlace directo tras cada entrega. Las reseñas
+7. **Bing Places** (para ChatGPT/Bing).
+8. **Reseñas**: pedir reseña con enlace directo tras cada entrega. Las reseñas
    reales mejoran conversión y confianza de IA.
-8. **Backlinks locales**: gimnasios, nutricionistas, directorios fitness chilenos,
+9. **Backlinks locales**: gimnasios, nutricionistas, directorios fitness chilenos,
    prensa local. Un puñado de enlaces relevantes vale más que muchos genéricos.
 
 ### Técnico
 
-9. **Imágenes**: varias fichas usan `.jpg`/`.jpeg` y nombres con espacios.
+10. **Imágenes**: varias fichas usan `.jpg`/`.jpeg` y nombres con espacios.
    Convertir a `.webp` y nombres ASCII mejora peso y consistencia.
-10. **Datos estructurados**: `Review` real ya está en `/opiniones`; evaluar
+11. **Datos estructurados**: `Review` real ya está en `/opiniones`; evaluar
     `QAPage` solo si se habilitan preguntas reales de usuarios (no para FAQ de
     marketing). Se decidió **no publicar `FAQPage`** para no depender de rich
     results que Google ya no muestra.
-11. **Core Web Vitals**: medir INP en móvil; las guías nuevas usan imágenes
+12. **Core Web Vitals**: medir INP en móvil; las guías nuevas usan imágenes
     lazy y no deberían afectar.
 
 ---
@@ -533,7 +568,7 @@ de 1,6–2,2 g/kg, tanto en el cuerpo como en la FAQ.
 
 ```
 src/types/index.ts                                  (BlogBlock tabla, BlogPost faq/products/summary)
-src/data/blog.ts                                    (8 guías answer-first)
+src/data/blog.ts                                    (15 guías answer-first)
 src/app/(public)/blog/page.tsx                      (CollectionPage + preguntas)
 src/app/(public)/blog/[slug]/page.tsx               (summary, tablas, FAQ, productos, E-E-A-T)
 src/app/(public)/productos/objetivo/[goal]/page.tsx (8 landings nuevas)
@@ -549,7 +584,7 @@ src/lib/brand-comparisons.ts                        (nuevo: enlaces de marcas a 
 src/lib/brand-guides.test.ts                        (invariantes de las guías comparativas)
 src/app/(public)/productos/categoria/[cat]/page.tsx (hub: respuesta, tabla, guía y FAQ)
 src/app/(public)/marcas/[brand]/page.tsx            (sección Comparativas con enlaces internos)
-src/data/blog.ts                                   (+3 guías comparativas, tabla de precio por proteína, tabla de costo de creatina y fuente RNT)
+src/data/blog.ts                                   (+3 guías comparativas, +4 guías chilenas, tabla de precio por proteína, tabla de costo de creatina y fuente RNT/EFSA/ISSN)
 src/lib/protein-price.ts                            (nuevo: precio por 100 g de proteína desde fichas)
 src/lib/protein-price.test.ts                       (nuevo: invariantes del cálculo)
 src/lib/creatine-price.ts                           (nuevo: costo por gramo y por mes desde fichas)
