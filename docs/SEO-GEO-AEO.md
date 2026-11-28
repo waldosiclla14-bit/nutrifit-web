@@ -516,6 +516,40 @@ Metro de Santiago, FAQ visible, `updated`, aviso de conflicto de interés
 y enlaces internos a guías ya publicadas. Los tests verifican los cálculos y que
 lo no declarado nunca se convierta en una cifra.
 
+### 5.22 Cuatro guías de consulta frecuente con límites de evidencia explícitos
+
+Nueva tanda answer-first para búsquedas chilenas con demanda detectada en SERP
+(shilajit, fenogreco, aceite de orégano y creatina en mujeres). El patrón se
+mantiene, pero cada guía aporta un ángulo propio en vez de repetir plantilla:
+
+- `/blog/shilajit-500mg-como-tomar-chile`: dosis declarada de 500 mg por 2
+  cápsulas, 45 días y costo por día. Contrasta un piloto abierto de 25 hombres
+  sin placebo (`https://pubmed.ncbi.nlm.nih.gov/41613504/`) con una revisión de
+  2026 que pide estandarización, control de metales pesados y ensayos grandes
+  (`https://pubmed.ncbi.nlm.nih.gov/43093386/`); ambas fuentes declaran vínculos
+  industriales. No se promete energía ni testosterona.
+- `/blog/fenogreco-para-que-sirve-chile`: ficha de 100 cápsulas sin dosis ni
+  gramos declarados, por lo que dosis y costo diario son «No declarado». Cita el
+  metaanálisis de 26 ECA (`https://pubmed.ncbi.nlm.nih.gov/41509111/`) y Cochrane
+  sobre galactagogos (`https://pubmed.ncbi.nlm.nih.gov/32421208/`): no se
+  promete más leche ni equilibrio hormonal.
+- `/blog/aceite-de-oregano-capsulas-chile`: 2 softgels/día, 30 días y composición
+  sin carvacrol/timol declarados. La revisión de `Origanum vulgare`
+  (`https://pubmed.ncbi.nlm.nih.gov/40006079/`) se presenta como investigación
+  de compuestos, no como prueba clínica del softgel; se advierte que la cápsula
+  contiene gelatina y que las afirmaciones de la ficha son del fabricante.
+- `/blog/creatina-para-mujeres-cuanto-tomar-chile`: 5 g/día, 60 porciones y
+  precio por día derivados de la ficha. El metaanálisis femenino
+  (`https://pubmed.ncbi.nlm.nih.gov/42761190/`) reporta un efecto global
+  pequeño (g=0,23) con certeza baja o muy baja y la revisión de salud femenina
+  (`https://pubmed.ncbi.nlm.nih.gov/40371844/`) advierte sobre datos limitados en
+  perimenopausia y embarazo. No se promete ánimo ni resultado garantizado.
+
+Las cuatro usan precios CLP de `PRODUCTS`, RNT del ISP, entrega en Metro de
+Santiago, FAQ visible, `updated`, conflicto de interés y enlaces internos. Los
+tests exigen fuentes verificables en párrafos visibles y prohíben convertir un
+dato ausente en una cifra.
+
 ---
 
 ## 6. Verificación realizada
@@ -524,8 +558,8 @@ lo no declarado nunca se convierta en una cifra.
 |---|---|
 | `npx tsc --noEmit` | ✅ sin errores |
 | `npm run lint` | ✅ sin errores (solo warning de config ESLint legacy) |
-| `npm run build` | ✅ compila; genera `/llms.txt`, `/llms-full.txt`, `/entrega-metro`, `/opiniones`, 4 páginas de marca, 8 landings por objetivo y 23 artículos |
-| `npx jest` (suite completa) | ✅ 267/267 tests, 27 suites (incluye 12 invariantes de las guías chilenas, 12 de berberina/colágeno/carnitina/citrulina, 12 de ashwagandha/melena de león/ZMA/vitamina C, 8 de precio por proteína, 5 de costo real de creatina y las citas del RNT del ISP y la ISSN) |
+| `npm run build` | ✅ compila; genera `/llms.txt`, `/llms-full.txt`, `/entrega-metro`, `/opiniones`, 4 páginas de marca, 8 landings por objetivo y 27 artículos |
+| `npx jest` (suite completa) | ✅ 279/279 tests, 27 suites (incluye 12 invariantes de las guías chilenas, 12 de berberina/colágeno/carnitina/citrulina, 12 de ashwagandha/melena de león/ZMA/vitamina C, 12 de shilajit/fenogreco/orégano/creatina femenina, 8 de precio por proteína, 5 de costo real de creatina y las citas del RNT del ISP y la ISSN) |
 | ESLint en archivos tocados | ✅ sin errores (solo warning de config legacy `.eslintrc`) |
 | `npx tsc --noEmit` en `backend/` | ✅ sin errores |
 | `/llms.txt` generado | ✅ incluye negocio, categorías, marcas, objetivos, guías, entrega, opiniones y bestsellers |
@@ -547,7 +581,7 @@ lo no declarado nunca se convierta en una cifra.
 
 | Herramienta | Qué medir | Frecuencia |
 |---|---|---|
-| Google Search Console | Impresiones/clics de las 23 guías y 8 objetivos; consultas nuevas | Semanal |
+| Google Search Console | Impresiones/clics de las 27 guías y 8 objetivos; consultas nuevas | Semanal |
 | Bing Webmaster Tools | Indexación y consultas (alimenta ChatGPT) | Semanal |
 | GA4 | Tráfico orgánico → producto → WhatsApp | Semanal |
 | Posición manual | "precio whey protein chile", "suplementos para fuerza", "entrega metro" | Mensual |
@@ -556,7 +590,7 @@ lo no declarado nunca se convierta en una cifra.
 ### KPIs a 90 días
 
 - 8/8 landings por objetivo indexadas.
-- 23/23 guías indexadas y con al menos 1 consulta long-tail cada una.
+- 27/27 guías indexadas y con al menos 1 consulta long-tail cada una.
 - +30% de impresiones orgánicas vs. línea base.
 - Al menos 1 guía apareciendo en AI Overviews o citada por un asistente.
 - Tráfico orgánico → clic a ficha de producto (medir en GA4).
@@ -581,7 +615,9 @@ lo no declarado nunca se convierta en una cifra.
    whey`) y las cuatro del punto 5.20 (`berberina`, `colágeno`, `L-carnitina` y
    `citrulina vs arginina`) y las cuatro del punto 5.21 (`ashwagandha`, `melena
    de león`, `ZMA` y `vitamina C`), todas con precios CLP del catálogo y entrega
-   en Metro. Falta pedir su indexación en Search Console y Bing.
+   en Metro, al igual que las cuatro del punto 5.22 (`shilajit`, `fenogreco`,
+    `aceite de orégano` y `creatina para mujeres`). Falta pedir su indexación en
+    Search Console y Bing.
 5. **Guías locales por zona**: solo si se puede aportar contenido único
    (puntos de entrega, tiempos reales, recomendaciones). No crear una página por
    estación con el mismo texto. `/entrega-metro` ya existe y hay que pedir su

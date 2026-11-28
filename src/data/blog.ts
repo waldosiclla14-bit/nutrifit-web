@@ -148,6 +148,9 @@ const MELENA = productByName('FNL Melena de León 90 Cápsulas');
 const ZMA = productByName('FNL ZMA Bestial – 90 Cápsulas');
 const VITAMINA_C = productByName('FNL Vitamina C 1000mg Neutra / No Ácida 90 Cápsulas (3 meses)');
 const VITAMINS_WOMAN = productByName('FNL Vitamins Woman 60 Cápsulas');
+const FENOGRECO = productByName('Fenogreco Natural Medix');
+const OREGANO = productByName('FNL Aceite de Orégano 60 Cápsulas Softgel');
+const CREATINA = productByName('FullEnergic Creatina 300g');
 
 export const BLOG_POSTS: BlogPost[] = [
   {
@@ -2260,6 +2263,410 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         q: '¿Dónde comprar vitamina C original en Santiago?',
         a: 'Revisa lote, vencimiento y boleta, y valida el registro en el RNT del ISP: https://www.ispch.cl/rnt/. En NutriFit puedes recibir en Metro de Santiago.',
+      },
+    ],
+  },
+  {
+    slug: 'shilajit-500mg-como-tomar-chile',
+    title: 'Shilajit 500 mg en Chile: cómo tomarlo y qué evidencia hay',
+    excerpt:
+      'Dosis declarada, precio por día y por qué un piloto sin grupo control no prueba que aumente la energía.',
+    category: 'Guías',
+    readTime: '6 min',
+    date: '2026-11-27',
+    updated: '2026-11-27',
+    summary:
+      'En Chile, Rain Shilajit declara 500 mg de extracto por 2 cápsulas, ácido fúlvico estandarizado al 50% y 90 cápsulas para 1,5 meses (45 días) por ' +
+      formatPrice(SHILAJIT.price) +
+      ' (≈' +
+      formatPrice(Math.round(SHILAJIT.price / 45)) +
+      '/día); la ficha indica 2 cápsulas al día con agua, preferentemente durante una comida. Un piloto abierto de 25 hombres tomó 500 mg/día de una resina distinta durante 28 días y reportó mejoras dentro del grupo, sin placebo. No prometemos energía, testosterona ni recuperación garantizada.',
+    keywords: [
+      'shilajit chile',
+      'shilajit 500 mg como tomar',
+      'shilajit precio chile',
+      'shilajit evidencia acido fulvico',
+    ],
+    products: [SHILAJIT.slug, ASHWAGANDHA.slug],
+    related: ['ashwagandha-800mg-como-tomar-chile', 'donde-comprar-suplementos-santiago', 'melena-de-leon-para-que-sirve-chile'],
+    blocks: [
+      {
+        type: 'p',
+        text: 'La respuesta corta en Chile es seguir la ficha: 2 cápsulas al día con agua, preferentemente durante una comida. Cada 2 cápsulas declaran 500 mg de extracto de Shilajit y el envase de 90 cápsulas declara 1,5 meses (45 días). El precio es ' +
+          formatPrice(SHILAJIT.price) +
+          ', es decir ' +
+          dailyCost(SHILAJIT, 45) +
+          '. La ficha también declara cápsula vegetal y estandarización al 50% de ácido fúlvico.',
+      },
+      { type: 'h2', text: 'Qué mostró el piloto de 28 días (y qué no)' },
+      {
+        type: 'p',
+        text: 'Un estudio piloto abierto, sin grupo placebo, siguió a 25 hombres sanos de 21 a 55 años que tomaron 500 mg/día de una resina de Shilajit (250 mg dos veces al día) durante 28 días. Reportó mejoras dentro del grupo en 1RM de prensa de piernas (+12,94%), resistencia muscular (+12,30%), escala de fatiga (−32,40%) y percepción del esfuerzo (−23,63%), sin eventos adversos graves en esa muestra pequeña. No hubo comparación con placebo, la resina estudiada no es idéntica a estas cápsulas y los propios autores piden ensayos randomizados mayores. Fuentes: https://pubmed.ncbi.nlm.nih.gov/41613504/ y https://doi.org/10.7759/cureus.102372.',
+      },
+      { type: 'h2', text: 'Estandarización y calidad: el punto que suele faltar' },
+      {
+        type: 'p',
+        text: 'Una revisión sistemática publicada en 2026 resume usos tradicionales y datos preclínicos, pero concluye que la integración clínica requiere resolver la estandarización, reforzar el control de calidad para reducir riesgos de metales pesados y realizar ensayos humanos grandes. Esa revisión declara financiamiento de Purblack y conflictos de interés de autores vinculados a esa empresa; el piloto citado arriba tiene autores con afiliación industrial. Fuentes: https://pubmed.ncbi.nlm.nih.gov/43093386/ y https://doi.org/10.3390/ph19111802. Por eso no transformamos un resultado de laboratorio o un piloto sin control en una promesa de energía o testosterona.',
+      },
+      { type: 'h2', text: 'Ficha y precio reales en Chile' },
+      {
+        type: 'table',
+        head: ['Producto', 'Declaración de la ficha', 'Dosis según ficha', 'Precio envase', 'Costo diario'],
+        rows: [
+          [
+            SHILAJIT.name,
+            '500 mg de extracto por 2 cápsulas; ácido fúlvico estandarizado al 50%; cápsula vegetal',
+            '2 cápsulas al día con agua, preferentemente durante una comida',
+            formatPrice(SHILAJIT.price),
+            dailyCost(SHILAJIT, 45),
+          ],
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Precio en pesos chilenos calculado desde la ficha: 90 cápsulas ÷ 2 diarias = 45 días declarados. Aviso de transparencia: NutriFit vende estos productos; mostramos solo nuestro catálogo, no un ranking independiente.',
+      },
+      { type: 'h2', text: 'Cómo comprar con criterio' },
+      {
+        type: 'ul',
+        items: [
+          'Pide etiqueta legible con miligramos por cápsula, estandarización y lote: una cifra sin contexto no permite comparar formatos distintos.',
+          'No equipares la resina del piloto con este producto: la forma, el fabricante y el protocolo fueron diferentes.',
+          'Si estás embarazada, en lactancia, tomas medicamentos o tienes una condición renal o hepática, consulta al profesional antes de suplementarte.',
+          'Compra con boleta, revisa vencimiento y valida el registro sanitario en el RNT del ISP: https://www.ispch.cl/rnt/.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'En NutriFit puedes revisar la ficha y recibir tu pedido en estaciones de Metro de Santiago o a domicilio en la Región Metropolitana. Esta guía es información, no indicación médica.',
+      },
+    ],
+    faq: [
+      {
+        q: '¿Cómo se toma el shilajit 500 mg?',
+        a: 'Según la ficha de Rain: 2 cápsulas al día con agua, preferentemente durante una comida. La ficha declara 500 mg de extracto por cada 2 cápsulas.',
+      },
+      {
+        q: '¿Cuánto cuesta y cuánto dura en Chile?',
+        a: 'El envase de 90 cápsulas cuesta ' + formatPrice(SHILAJIT.price) + ' en nuestro catálogo. A 2 cápsulas diarias declara 45 días (1,5 meses), es decir ' + dailyCost(SHILAJIT, 45) + '.',
+      },
+      {
+        q: '¿El shilajit aumenta la energía o la testosterona?',
+        a: 'No lo prometemos. El estudio citado fue un piloto abierto de 25 hombres sin placebo y sus autores piden ensayos randomizados. Fuente: https://pubmed.ncbi.nlm.nih.gov/41613504/.',
+      },
+      {
+        q: '¿Los 500 mg son por cápsula o por día?',
+        a: 'La ficha declara 500 mg de extracto por 2 cápsulas, que es justamente la dosis diaria indicada. No lo interpretes como 500 mg por cápsula.',
+      },
+      {
+        q: '¿Por qué importa el ácido fúlvico?',
+        a: 'La ficha declara estandarización al 50%. La revisión de 2026 advierte que la estandarización y el control de calidad son desafíos pendientes antes de hablar de resultados clínicos. Fuente: https://pubmed.ncbi.nlm.nih.gov/43093386/.',
+      },
+      {
+        q: '¿Dónde comprar shilajit original en Santiago?',
+        a: 'Pide boleta, revisa lote y vencimiento, y verifica el registro en el RNT del ISP: https://www.ispch.cl/rnt/. NutriFit ofrece entrega en Metro de Santiago.',
+      },
+    ],
+  },
+  {
+    slug: 'fenogreco-para-que-sirve-chile',
+    title: 'Fenogreco en Chile: para qué sirve, dosis y límites de la evidencia',
+    excerpt:
+      'Lo que miden los ensayos, lo que no declara la ficha y por qué no prometemos más leche ni equilibrio hormonal.',
+    category: 'Guías',
+    readTime: '6 min',
+    date: '2026-11-27',
+    updated: '2026-11-27',
+    summary:
+      'En Chile, Fenogreco Natural Medix cuesta ' +
+      formatPrice(FENOGRECO.price) +
+      ' por 100 cápsulas, pero la ficha no declara cuántas cápsulas tomar al día ni miligramos de semilla: dosis y costo diario, No declarado. Un metaanálisis de 26 ensayos randomizados encontró cambios en glucemia y HbA1c con polvo de semilla, con heterogeneidad alta y HOMA-IR no significativo; en lactancia, Cochrane califica la evidencia de galactagogos naturales como muy incierta. No prometemos más leche ni regular hormonas.',
+    keywords: [
+      'fenogreco chile',
+      'fenogreco para que sirve',
+      'fenogreco dosis capsulas',
+      'fenogreco lactancia evidencia',
+    ],
+    products: [FENOGRECO.slug, VITAMINS_WOMAN.slug],
+    related: ['donde-comprar-suplementos-santiago', 'ashwagandha-800mg-como-tomar-chile', 'vitamina-c-1000-mg-no-acida-chile'],
+    blocks: [
+      {
+        type: 'p',
+        text: 'La respuesta corta: la ficha chilena indica tomar la dosis señalada en el envase, con un vaso de agua y junto a las comidas. No dice cuántas cápsulas son esa dosis ni cuántos gramos de semilla aporta, así que la respuesta honesta es «No declarado». El envase declara 100 cápsulas y cuesta ' +
+          formatPrice(FENOGRECO.price) +
+          '; sin dosis diaria declarada, el costo diario es ' +
+          dailyCost(FENOGRECO, Number.NaN) +
+          '.',
+      },
+      { type: 'h2', text: 'Qué estudió la evidencia y qué no' },
+      {
+        type: 'p',
+        text: 'Un metaanálisis de 26 ensayos randomizados encontró reducciones de glucemia en ayunas (WMD −16,75 mg/dL; IC 95% −23,36 a −10,15), glucemia a 2 horas (WMD −22,28 mg/dL; IC −34,42 a −10,15; I²=95,1%), HbA1c (WMD −0,63; IC −0,76 a −0,51) e insulina (SMD −0,42; p=0,026). HOMA-IR no fue significativo (p=0,061) y los autores piden estudios de mayor calidad. Esos resultados corresponden a polvo de semilla en ensayos clínicos: la ficha local no declara gramos, por lo que no podemos equiparar su dosis con la estudiada. Fuentes: https://pubmed.ncbi.nlm.nih.gov/41509111/ y https://doi.org/10.22038/ajp.2025.26043.',
+      },
+      {
+        type: 'p',
+        text: 'En lactancia, la revisión Cochrane de 41 ensayos y 3.005 madres encontró evidencia de certeza baja a muy baja para galactagogos naturales. El volumen de leche no pudo meta-analizarse por heterogeneidad (I²=99%) y los autores concluyen que se desconoce el efecto real. Fuentes: https://pubmed.ncbi.nlm.nih.gov/32421208/ y https://doi.org/10.1002/14651858.CD011505.pub2. No prometemos aumentar la leche materna ni «regular hormonas»: la ficha usa esas palabras como respaldo tradicional, no como resultado clínico verificado en este catálogo.',
+      },
+      { type: 'h2', text: 'Ficha y precio reales en Chile' },
+      {
+        type: 'table',
+        head: ['Producto', 'Declaración de la ficha', 'Dosis según ficha', 'Precio envase', 'Costo diario'],
+        rows: [
+          [
+            FENOGRECO.name,
+            '100 cápsulas; gramos de semilla y cantidad diaria: No declarado',
+            'Dosis indicada en el envase, con agua y comidas (cantidad: No declarado)',
+            formatPrice(FENOGRECO.price),
+            dailyCost(FENOGRECO, Number.NaN),
+          ],
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Precio en pesos chilenos tomado de la ficha local. No calculamos días ni costo diario porque la ficha no declara la dosis: inventarla sería presentar una estimación como dato. Aviso de transparencia: NutriFit vende estos productos; mostramos solo nuestro catálogo, no un ranking independiente.',
+      },
+      { type: 'h2', text: 'Cómo decidir sin dejarse llevar por la etiqueta' },
+      {
+        type: 'ul',
+        items: [
+          'Si te interesa el tema glucémico, pide siempre el rótulo con gramos por cápsula y no suspendas ni reemplaces un tratamiento médico.',
+          'Si estás en lactancia, conversa con tu matrona o médico antes de usarlo: la evidencia disponible no permite prometer más leche.',
+          'Desconfía de afirmaciones de «equilibrio hormonal» sin una dosis declarada: una etiqueta sin miligramos no es comparable con un ensayo clínico.',
+          'Compra con boleta, revisa lote y vencimiento, y valida el registro sanitario en el RNT del ISP: https://www.ispch.cl/rnt/.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'NutriFit despacha con boleta y ofrece entrega en estaciones de Metro de Santiago o a domicilio en la Región Metropolitana. Esta guía es información, no indicación médica.',
+      },
+    ],
+    faq: [
+      {
+        q: '¿Para qué sirve el fenogreco?',
+        a: 'La ficha lo presenta como apoyo tradicional femenino, digestivo y de energía. La evidencia citada estudió sobre todo parámetros glucémicos con polvo de semilla; no hay base en este catálogo para prometer equilibrio hormonal. Fuente: https://pubmed.ncbi.nlm.nih.gov/41509111/.',
+      },
+      {
+        q: '¿Cuántas cápsulas se toman al día?',
+        a: 'No declarado. La ficha dice seguir la dosis del envase con agua y comidas, pero no especifica una cantidad; no la inventamos.',
+      },
+      {
+        q: '¿Cuánto cuesta al día en Chile?',
+        a: 'No declarado. Sabemos que el envase de 100 cápsulas cuesta ' + formatPrice(FENOGRECO.price) + ', pero sin dosis diaria no podemos calcular un costo por día.',
+      },
+      {
+        q: '¿Aumenta la producción de leche materna?',
+        a: 'No lo prometemos. Cochrane encontró evidencia de certeza muy baja y alta heterogeneidad en galactagogos naturales. Consulta a tu matrona. Fuente: https://pubmed.ncbi.nlm.nih.gov/32421208/.',
+      },
+      {
+        q: '¿Reemplaza medicamentos para la diabetes?',
+        a: 'No. Los ensayos revisados estudian suplementación, no sustitución de tratamiento. Mantén tu indicación médica y tus controles.',
+      },
+      {
+        q: '¿Dónde comprar fenogreco original en Santiago?',
+        a: 'Revisa boleta, lote y vencimiento, y valida el registro en el RNT del ISP: https://www.ispch.cl/rnt/. En NutriFit puedes recibir en Metro de Santiago.',
+      },
+    ],
+  },
+  {
+    slug: 'aceite-de-oregano-capsulas-chile',
+    title: 'Aceite de orégano en cápsulas en Chile: qué dice la evidencia',
+    excerpt:
+      '2 softgels al día, precio por día y por qué la actividad antibacteriana de laboratorio no equivale a tratar una infección.',
+    category: 'Guías',
+    readTime: '6 min',
+    date: '2026-11-27',
+    updated: '2026-11-27',
+    summary:
+      'En Chile, FNL Aceite de Orégano declara 2 softgels al día y 60 cápsulas (1 mes) por ' +
+      formatPrice(OREGANO.price) +
+      ' (≈' +
+      formatPrice(Math.round(OREGANO.price / 30)) +
+      '/día), sin miligramos de aceite ni porcentaje de carvacrol o timol: No declarado. Una revisión farmacéutica de 2025 describe actividades antimicrobianas y antioxidantes como potencial para nuevos agentes, no como prueba de que este suplemento prevenga infecciones o refuerce defensas. La cápsula contiene gelatina: no es vegana.',
+    keywords: [
+      'aceite de oregano chile',
+      'aceite de oregano capsulas precio',
+      'origanum vulgare evidencia',
+      'aceite de oregano carvacrol',
+    ],
+    products: [OREGANO.slug, VITAMINA_C.slug],
+    related: ['donde-comprar-suplementos-santiago', 'vitamina-c-1000-mg-no-acida-chile', 'como-saber-si-un-suplemento-es-original'],
+    blocks: [
+      {
+        type: 'p',
+        text: 'La respuesta corta: la ficha chilena indica ingerir 2 softgels al día con abundante agua o según indicación profesional. Declara 60 cápsulas para 1 mes (30 días) y cuesta ' +
+          formatPrice(OREGANO.price) +
+          ', o ' +
+          dailyCost(OREGANO, 30) +
+          '. El único ingrediente activo declarado es «aceite de orégano»: no hay miligramos por cápsula ni porcentaje de carvacrol o timol, así que esa composición es «No declarado».',
+      },
+      { type: 'h2', text: 'Laboratorio no es consulta médica' },
+      {
+        type: 'p',
+        text: 'Una revisión de 2025 sobre Origanum vulgare y su aceite esencial describe compuestos como timol y carvacrol y resume actividades antioxidantes, antiinflamatorias y antimicrobianas reportadas en investigación. Los autores las presentan como potenciales estructuras para nuevos agentes antimicrobianos y antibiofilm: eso no es un ensayo clínico de softgels ingeridos. Fuentes: https://pubmed.ncbi.nlm.nih.gov/40006079/ y https://doi.org/10.3390/ph18020267.',
+      },
+      {
+        type: 'p',
+        text: 'La ficha de este producto afirma propiedades antibacterianas, antiinflamatorias, apoyo respiratorio, digestivo e inmunitario y alivio de dolores musculares. Son afirmaciones del fabricante. En este catálogo no hay evidencia clínica que permita decir que tomar 2 softgels previene infecciones, trata problemas respiratorios o «fortalece defensas». Ante síntomas, busca evaluación profesional.',
+      },
+      { type: 'h2', text: 'Ficha y precio reales en Chile' },
+      {
+        type: 'table',
+        head: ['Producto', 'Declaración de la ficha', 'Dosis según ficha', 'Precio envase', 'Costo diario'],
+        rows: [
+          [
+            OREGANO.name,
+            'Aceite de orégano; mg por cápsula y % de carvacrol/timol: No declarado',
+            '2 softgels al día con abundante agua o según indicación profesional',
+            formatPrice(OREGANO.price),
+            dailyCost(OREGANO, 30),
+          ],
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Precio en pesos chilenos calculado desde la ficha: 60 cápsulas ÷ 2 diarias = 30 días declarados. Aviso de transparencia: NutriFit vende estos productos; mostramos solo nuestro catálogo, no un ranking independiente.',
+      },
+      { type: 'h2', text: 'Qué revisar antes de comprar' },
+      {
+        type: 'ul',
+        items: [
+          'Pide concentración y perfil de compuestos: sin miligramos ni porcentaje de carvacrol, dos frascos «de orégano» pueden no ser equivalentes.',
+          'La cápsula declara gelatina: este producto no es apto para veganos.',
+          'No lo uses en lugar de antibióticos, tratamientos respiratorios ni atención médica cuando haya síntomas.',
+          'Si estás embarazada, en lactancia, tomas medicamentos o tienes alergias, consulta antes; verifica lote, vencimiento, boleta y el RNT del ISP: https://www.ispch.cl/rnt/.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'NutriFit despacha con boleta y ofrece entrega en estaciones de Metro de Santiago o a domicilio en la Región Metropolitana. Esta guía es información, no indicación médica.',
+      },
+    ],
+    faq: [
+      {
+        q: '¿Para qué sirve el aceite de orégano en cápsulas?',
+        a: 'La ficha lo presenta como apoyo inmunitario, digestivo y respiratorio. La revisión citada describe actividades en investigación, no un beneficio clínico comprobado para este producto. No prometemos inmunidad. Fuente: https://pubmed.ncbi.nlm.nih.gov/40006079/.',
+      },
+      {
+        q: '¿Cuánto se toma y cuánto cuesta al día en Chile?',
+        a: 'La ficha indica 2 softgels al día con abundante agua. El envase de 60 cápsulas declara 1 mes (30 días) y cuesta ' + formatPrice(OREGANO.price) + ', es decir ' + dailyCost(OREGANO, 30) + '.',
+      },
+      {
+        q: '¿Cuánto carvacrol o timol contiene?',
+        a: 'No declarado. La ficha solo nombra «aceite de orégano» como ingrediente activo; no informa miligramos ni porcentaje de esos compuestos.',
+      },
+      {
+        q: '¿Es un antibiótico natural?',
+        a: 'No lo prometemos. La actividad antimicrobiana descrita en revisiones de laboratorio no autoriza a tratar infecciones con un suplemento oral.',
+      },
+      {
+        q: '¿Es vegano?',
+        a: 'No. La ficha declara gelatina entre los ingredientes de la cápsula.',
+      },
+      {
+        q: '¿Dónde comprar aceite de orégano original en Santiago?',
+        a: 'Pide boleta, revisa lote y vencimiento, y valida el registro en el RNT del ISP: https://www.ispch.cl/rnt/. En NutriFit puedes recibir en Metro de Santiago.',
+      },
+    ],
+  },
+  {
+    slug: 'creatina-para-mujeres-cuanto-tomar-chile',
+    title: 'Creatina para mujeres en Chile: cuánto tomar y qué dice la evidencia',
+    excerpt:
+      '5 g diarios según la ficha, costo real por día y efectos pequeños con certeza baja en mujeres entrenadas.',
+    category: 'Guías',
+    readTime: '6 min',
+    date: '2026-11-27',
+    updated: '2026-11-27',
+    summary:
+      'En Chile, FullEnergic Creatina declara 5 g (1 scoop) al día, 300 g para 60 porciones por ' +
+      formatPrice(CREATINA.price) +
+      ' (≈' +
+      formatPrice(Math.round(CREATINA.price / 60)) +
+      '/día), sin fase de carga obligatoria según la ficha. Un metaanálisis específico en mujeres encontró un efecto global pequeño (g=0,23; IC 95% 0,09–0,37) con certeza baja o muy baja: no prometemos cambios garantizados en fuerza, ánimo ni peso. La revisión sobre salud femenina advierte que faltan datos en perimenopausia y embarazo.',
+    keywords: [
+      'creatina para mujeres chile',
+      'cuanta creatina tomar mujer',
+      'creatina mujeres evidencia',
+      'creatina precio chile 300g',
+    ],
+    products: [CREATINA.slug, WHEY_WOMAN.slug],
+    related: ['creatina-guia-completa', 'whey-o-creatina-cual-elegir', 'stack-suplementos'],
+    blocks: [
+      {
+        type: 'p',
+        text: 'La respuesta corta: 1 scoop de 5 g al día, mezclado con 200–300 ml de agua o jugo, antes o después del entrenamiento. La ficha declara 300 g y unas 60 porciones de 5 g, por lo que el envase cuesta ' +
+          formatPrice(CREATINA.price) +
+          ' y dura cerca de 60 días: ' +
+          dailyCost(CREATINA, 60) +
+          '. La constancia diaria pesa más que el momento exacto de la toma.',
+      },
+      { type: 'h2', text: 'Qué encontraron los estudios específicos en mujeres' },
+      {
+        type: 'p',
+        text: 'Una revisión sistemática y metaanálisis de 2026 reunió 34 estudios con 692 participantes mujeres o elegibles; 21 estudios con 424 participantes aportaron efectos comparables. El modelo global fue pequeño (Hedges g=0,23; IC robusto 95% 0,09–0,37), el de rendimiento g=0,30 (0,06–0,54) y el de composición corporal g=0,24 (0,06–0,43), pero este último mezcló desenlaces sin dirección uniforme. El modelo fisiológico fue incierto (g=0,10; IC −0,17 a 0,38). Los autores calificaron la certeza como baja o muy baja por heterogeneidad y limitaciones metodológicas. Fuentes: https://pubmed.ncbi.nlm.nih.gov/42761190/ y https://doi.org/10.3389/fnut.2026.1921827.',
+      },
+      { type: 'h2', text: 'Ciclo, embarazo y menopausia: prudencia' },
+      {
+        type: 'p',
+        text: 'Una revisión de 2025 sobre salud femenina describe beneficios en fuerza, rendimiento y composición corporal especialmente acompañados de entrenamiento de resistencia; explora posibles efectos en ánimo y cognición y reconoce que los datos en embarazo y posmenopausia son emergentes y que faltan estudios en perimenopausia. Dos autores declaran ser asesores científicos de empresas del sector. No prometemos mejoras de ánimo, embarazo seguro ni resultados garantizados. Fuentes: https://pubmed.ncbi.nlm.nih.gov/40371844/ y https://doi.org/10.1080/15502783.2025.2502094.',
+      },
+      { type: 'h2', text: 'Ficha y precio reales en Chile' },
+      {
+        type: 'table',
+        head: ['Producto', 'Declaración de la ficha', 'Dosis según ficha', 'Precio envase', 'Costo diario'],
+        rows: [
+          [
+            CREATINA.name,
+            '100% creatina monohidrato; 5 g por porción; 60 porciones declaradas',
+            '1 porción (5 g = 1 scoop) al día con 200–300 ml de agua o jugo; antes o después de entrenar',
+            formatPrice(CREATINA.price),
+            dailyCost(CREATINA, 60),
+          ],
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Precio en pesos chilenos calculado desde la ficha: 300 g ÷ 5 g = 60 porciones declaradas. Aviso de transparencia: NutriFit vende estos productos; mostramos solo nuestro catálogo, no un ranking independiente.',
+      },
+      { type: 'h2', text: 'Cómo usarla con expectativas realistas' },
+      {
+        type: 'ul',
+        items: [
+          'Mantén 5 g diarios, también los días de descanso: la ficha no exige fase de carga y la constancia es el punto declarado.',
+          'Combínala con entrenamiento de resistencia y proteína suficiente: la creatina no reemplaza el trabajo ni una alimentación completa.',
+          'Si estás embarazada, en lactancia, tienes una condición renal o hepática o tomas medicamentos, consulta al profesional antes de suplementarte.',
+          'Compra con boleta, revisa lote y vencimiento, y valida el registro sanitario en el RNT del ISP: https://www.ispch.cl/rnt/.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'En NutriFit despachamos con boleta y ofrecemos entrega en estaciones de Metro de Santiago o a domicilio en la Región Metropolitana. Esta guía es información, no indicación médica.',
+      },
+    ],
+    faq: [
+      {
+        q: '¿Cuánta creatina deben tomar las mujeres?',
+        a: 'La ficha de FullEnergic indica 1 scoop de 5 g al día. Los estudios en mujeres usaron protocolos variados; no hay base para afirmar una dosis universal distinta. Fuente: https://pubmed.ncbi.nlm.nih.gov/42761190/.',
+      },
+      {
+        q: '¿Cuánto cuesta y cuánto dura en Chile?',
+        a: 'El envase de 300 g declara 60 porciones de 5 g y cuesta ' + formatPrice(CREATINA.price) + ', es decir ' + dailyCost(CREATINA, 60) + '.',
+      },
+      {
+        q: '¿Necesito fase de carga?',
+        a: 'La ficha no la exige: indica 5 g diarios. La revisión en mujeres destaca que los protocolos varían y que la certeza de los efectos es baja.',
+      },
+      {
+        q: '¿La creatina mejora el ánimo o ayuda en el embarazo?',
+        a: 'No lo prometemos. La revisión de salud femenina describe evidencia emergente y limitada en esos ámbitos. Consulta a tu profesional. Fuente: https://pubmed.ncbi.nlm.nih.gov/40371844/.',
+      },
+      {
+        q: '¿Es solo para hombres?',
+        a: 'No. Existen estudios específicos en mujeres, aunque sus efectos son pequeños y la certeza es baja: no vendemos la creatina como producto exclusivamente masculino.',
+      },
+      {
+        q: '¿Dónde comprar creatina original en Santiago?',
+        a: 'Pide boleta, revisa lote y vencimiento, y verifica el registro en el RNT del ISP: https://www.ispch.cl/rnt/. NutriFit ofrece entrega en Metro de Santiago.',
       },
     ],
   },

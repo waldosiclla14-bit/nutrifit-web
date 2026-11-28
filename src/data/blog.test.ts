@@ -476,6 +476,129 @@ describe('guías locales de adaptógenos, cognición y micronutrientes', () => {
   });
 });
 
+describe('guías locales de shilajit, fenogreco, orégano y creatina femenina', () => {
+  const slugs = [
+    'shilajit-500mg-como-tomar-chile',
+    'fenogreco-para-que-sirve-chile',
+    'aceite-de-oregano-capsulas-chile',
+    'creatina-para-mujeres-cuanto-tomar-chile',
+  ];
+
+  it.each(slugs)('%s responde primero, cita fuentes verificables y declara conflicto de interés', (slug) => {
+    const post = getPost(slug)!;
+
+    expect(post).toBeDefined();
+    expect(post.summary).toContain('Chile');
+    expect(post.updated).toBe('2026-11-27');
+    expect(post.faq!.length).toBeGreaterThanOrEqual(4);
+    expect(
+      post.blocks.some(
+        (block) =>
+          block.type === 'p' &&
+          /https:\/\/(pmc\.ncbi\.nlm\.nih\.gov|pubmed\.ncbi\.nlm\.nih\.gov|doi\.org)\//.test(
+            block.text,
+          ),
+      ),
+    ).toBe(true);
+    expect(
+      post.blocks.some(
+        (block) => block.type === 'p' && block.text.includes('NutriFit vende estos productos'),
+      ),
+    ).toBe(true);
+
+    for (const productSlug of post.products ?? []) {
+      expect(PRODUCTS.some((p) => p.slug === productSlug)).toBe(true);
+    }
+    for (const relatedSlug of post.related ?? []) {
+      expect(BLOG_POSTS.some((p) => p.slug === relatedSlug)).toBe(true);
+    }
+  });
+
+  it.each(slugs)('%s usa precios CLP, Metro de Santiago y RNT del ISP', (slug) => {
+    const post = getPost(slug)!;
+    const text = [post.summary ?? '', ...post.blocks.map((block) => JSON.stringify(block))].join(' ');
+
+    expect(text).toMatch(/\$/);
+    expect(text).toContain('Metro de Santiago');
+    expect(text).toContain('https://www.ispch.cl/rnt/');
+  });
+
+  it('la guía de shilajit distingue el piloto sin placebo de una promesa de energía', () => {
+    const post = getPost('shilajit-500mg-como-tomar-chile')!;
+    const product = PRODUCTS.find((p) => p.name === 'Rain Shilajit 500mg – 90 Cápsulas Vegetales')!;
+    const table = post.blocks.find(
+      (block): block is Extract<BlogBlock, { type: 'table' }> => block.type === 'table',
+    )!;
+
+    expect(table.rows[0][0]).toBe(product.name);
+    expect(table.rows[0][1]).toContain('500 mg de extracto por 2 cápsulas');
+    expect(table.rows[0][3]).toBe(formatPrice(product.price));
+    expect(table.rows[0][4]).toBe(`≈${formatPrice(Math.round(product.price / 45))} / día`);
+    expect(
+      post.blocks.some(
+        (block) => block.type === 'p' && block.text.includes('https://pubmed.ncbi.nlm.nih.gov/41613504/'),
+      ),
+    ).toBe(true);
+    expect(post.faq!.some((item) => item.a.includes('No lo prometemos'))).toBe(true);
+  });
+
+  it('la guía de fenogreco no inventa dosis ni costo diario y no promete más leche', () => {
+    const post = getPost('fenogreco-para-que-sirve-chile')!;
+    const product = PRODUCTS.find((p) => p.name === 'Fenogreco Natural Medix')!;
+    const table = post.blocks.find(
+      (block): block is Extract<BlogBlock, { type: 'table' }> => block.type === 'table',
+    )!;
+
+    expect(table.rows[0][1]).toContain('No declarado');
+    expect(table.rows[0][2]).toContain('No declarado');
+    expect(table.rows[0][3]).toBe(formatPrice(product.price));
+    expect(table.rows[0][4]).toBe('No declarado');
+    expect(
+      post.blocks.some(
+        (block) => block.type === 'p' && block.text.includes('https://pubmed.ncbi.nlm.nih.gov/32421208/'),
+      ),
+    ).toBe(true);
+    expect(post.faq!.some((item) => item.q.includes('leche') && item.a.includes('No lo prometemos'))).toBe(true);
+  });
+
+  it('la guía de orégano no declara carvacrol y advierte que la cápsula tiene gelatina', () => {
+    const post = getPost('aceite-de-oregano-capsulas-chile')!;
+    const product = PRODUCTS.find((p) => p.name === 'FNL Aceite de Orégano 60 Cápsulas Softgel')!;
+    const table = post.blocks.find(
+      (block): block is Extract<BlogBlock, { type: 'table' }> => block.type === 'table',
+    )!;
+
+    expect(table.rows[0][1]).toContain('% de carvacrol/timol: No declarado');
+    expect(table.rows[0][3]).toBe(formatPrice(product.price));
+    expect(table.rows[0][4]).toBe(`≈${formatPrice(Math.round(product.price / 30))} / día`);
+    expect(
+      post.blocks.some(
+        (block) => block.type === 'p' && block.text.includes('https://pubmed.ncbi.nlm.nih.gov/40006079/'),
+      ),
+    ).toBe(true);
+    expect(post.faq!.some((item) => item.q === '¿Es vegano?' && item.a.includes('gelatina'))).toBe(true);
+  });
+
+  it('la guía de creatina femenina reporta efecto pequeño y certeza baja sin prometer ánimo', () => {
+    const post = getPost('creatina-para-mujeres-cuanto-tomar-chile')!;
+    const product = PRODUCTS.find((p) => p.name === 'FullEnergic Creatina 300g')!;
+    const table = post.blocks.find(
+      (block): block is Extract<BlogBlock, { type: 'table' }> => block.type === 'table',
+    )!;
+
+    expect(table.rows[0][0]).toBe(product.name);
+    expect(table.rows[0][1]).toContain('60 porciones declaradas');
+    expect(table.rows[0][3]).toBe(formatPrice(product.price));
+    expect(table.rows[0][4]).toBe(`≈${formatPrice(Math.round(product.price / 60))} / día`);
+    expect(
+      post.blocks.some(
+        (block) => block.type === 'p' && block.text.includes('https://pubmed.ncbi.nlm.nih.gov/42761190/'),
+      ),
+    ).toBe(true);
+    expect(post.faq!.some((item) => item.a.includes('No lo prometemos'))).toBe(true);
+  });
+});
+
 describe('fuentes verificables de las guías', () => {
   it('referencia el Registro Nacional de Trámites del ISP', () => {
     const post = getPost('como-saber-si-un-suplemento-es-original')!;
