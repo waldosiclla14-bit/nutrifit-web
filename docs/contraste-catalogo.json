@@ -1,0 +1,888 @@
+{
+  "generado": "2026-11-30T00:04:19.453Z",
+  "api": "https://nutrifit-api-635n.onrender.com",
+  "web": {
+    "productos": 36,
+    "conSku": 36
+  },
+  "erp": {
+    "productosActivos": 56
+  },
+  "identidad": {
+    "skuEnComun": 0,
+    "skuSoloWeb": 36,
+    "coincidencia": "0/36"
+  },
+  "resumen": {
+    "criticas": 1,
+    "altas": 0,
+    "media": 0,
+    "productosErpFueraDeWeb": 56,
+    "fichasWebSinParEnErp": 36
+  },
+  "porCodigo": {
+    "SIN_CLAVE_COMUN": 1
+  },
+  "hallazgos": [
+    {
+      "severity": "critica",
+      "code": "SIN_CLAVE_COMUN",
+      "product": "36 de 36 fichas web",
+      "web": "0 SKU coinciden",
+      "erp": null,
+      "note": "Ningún SKU de la web existe en el ERP: son dos esquemas de SKU distintos. Sin clave común no se puede sincronizar precio ni stock, y un pedido web no puede referenciar un producto real."
+    }
+  ],
+  "sugerenciasDeMapeo": [
+    {
+      "web": {
+        "name": "FullEnergic 100% Whey Protein 1kg",
+        "sku": "NF-PROT-FE-WHEY-1KG",
+        "slug": "fullenergic-100-whey-protein-1kg"
+      },
+      "candidatos": [
+        {
+          "sku": "FE-WHEY-001",
+          "name": "Proteina Whey 1kg",
+          "score": 0.63
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "FullEnergic 100% Vegan Protein Cookies & Cream 1kg",
+        "sku": "NF-PROT-FE-VEGAN-1KG",
+        "slug": "fullenergic-100-vegan-protein-cookies-cream-1kg"
+      },
+      "candidatos": []
+    },
+    {
+      "web": {
+        "name": "FullEnergic Creatina 300g",
+        "sku": "NF-CREA-FE-CREAT-300G",
+        "slug": "fullenergic-creatina-300g"
+      },
+      "candidatos": [
+        {
+          "sku": "NF-10005",
+          "name": "Creatina 300g ECO NATURALES",
+          "score": 0.63
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "Rain Óxido Nítrico Ultra Booster 1200 mg – 60 Cápsulas",
+        "sku": "NF-REND-RAIN-OXID-1200MG-60C",
+        "slug": "rain-oxido-nitrico-ultra-booster-1200-mg-60-capsulas"
+      },
+      "candidatos": [
+        {
+          "sku": "SKU-OXIDO-NITRICO-60-CAPSULAS",
+          "name": "Oxido nitrico 60 cápsulas",
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "FNL Omega 3 Premium 800mg EPA / 400mg DHA – 60 Cápsulas",
+        "sku": "NF-BIEN-FNL-OM3-800MG-60C",
+        "slug": "fnl-omega-3-premium-800mg-epa-400mg-dha-60-capsulas"
+      },
+      "candidatos": [
+        {
+          "sku": "SKU-OMEGA-3-FNL-FRASCO-60-CAPSULAS",
+          "name": "Omega 3 Fnl Frasco 60 Capsulas",
+          "score": 0.95
+        },
+        {
+          "sku": "SKU-OMEGA-VEGGIE-60-SOFTGEL",
+          "name": "Omega Veggie 60 Softgel",
+          "score": 0.63
+        },
+        {
+          "sku": "SKU-OMEGA-3-PREMIUN",
+          "name": "Omega 3 PREMIUN",
+          "score": 0.48
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "Rain Berberina 1000mg – 60 Cápsulas Vegetales",
+        "sku": "NF-BIEN-RAIN-BERB-1000MG-60C",
+        "slug": "rain-berberina-1000mg-60-capsulas-vegetales"
+      },
+      "candidatos": [
+        {
+          "sku": "NF-10055",
+          "name": "Berberina",
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "Rain Shilajit 500mg – 90 Cápsulas Vegetales",
+        "sku": "NF-BIEN-RAIN-SHIL-500MG-90C",
+        "slug": "rain-shilajit-500mg-90-capsulas-vegetales"
+      },
+      "candidatos": [
+        {
+          "sku": "SKU-SHILAJIT-90-CAPSULAS",
+          "name": "shilajit 90 capsulas",
+          "score": 0.95
+        },
+        {
+          "sku": "SKU-SHILAJIT-RESINA",
+          "name": "shilajit resina",
+          "score": 0.48
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "Rain L-Citrulina Ultra Booster 1800mg – 90 Cápsulas",
+        "sku": "NF-REND-RAIN-CITR-1800MG-90C",
+        "slug": "rain-l-citrulina-ultra-booster-1800mg-90-capsulas"
+      },
+      "candidatos": [
+        {
+          "sku": "NF-10058",
+          "name": "Citrulina",
+          "score": 0.95
+        },
+        {
+          "sku": "SKU-SHILAJIT-90-CAPSULAS",
+          "name": "shilajit 90 capsulas",
+          "score": 0.48
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "FNL Ashwagandha 800mg + Vit B6 + Vit B12 – 90 Cápsulas",
+        "sku": "NF-BIEN-FNL-ASHW-800MG-90C",
+        "slug": "fnl-ashwagandha-800mg-vit-b6-vit-b12-90-capsulas"
+      },
+      "candidatos": [
+        {
+          "sku": "SKU-ASHWAGANDHA-800MG-VIT-B6-VIT-B12-90-CAPSULAS",
+          "name": "Ashwagandha 800mg + Vit B6 + Vit B12 – 90 Cápsulas",
+          "score": 0.95
+        },
+        {
+          "sku": "SKU-SHILAJIT-90-CAPSULAS",
+          "name": "shilajit 90 capsulas",
+          "score": 0.48
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "FNL Melena de León 90 Cápsulas",
+        "sku": "NF-BIEN-FNL-MELENA-90C",
+        "slug": "fnl-melena-de-leon-90-capsulas"
+      },
+      "candidatos": [
+        {
+          "sku": "SKU-SHILAJIT-90-CAPSULAS",
+          "name": "shilajit 90 capsulas",
+          "score": 0.48
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "FNL Vitamins Woman 60 Cápsulas",
+        "sku": "NF-VIT-FNL-VITW-60C",
+        "slug": "fnl-vitamins-woman-60-capsulas"
+      },
+      "candidatos": [
+        {
+          "sku": "SKU-OMEGA-3-FNL-FRASCO-60-CAPSULAS",
+          "name": "Omega 3 Fnl Frasco 60 Capsulas",
+          "score": 0.63
+        },
+        {
+          "sku": "SKU-GLUTATHIONE-ELEMENTAL-CON-SELENIO-60-CAPSULAS-2-MESES-FNL",
+          "name": "Glutathione Elemental con Selenio 60 Cápsulas (2 meses) - FNL",
+          "score": 0.48
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "FNL Aceite de Orégano 60 Cápsulas Softgel",
+        "sku": "NF-BIEN-FNL-OREG-60C",
+        "slug": "fnl-aceite-de-oregano-60-capsulas-softgel"
+      },
+      "candidatos": [
+        {
+          "sku": "NF-10042",
+          "name": "Aceite de orégano",
+          "score": 0.95
+        },
+        {
+          "sku": "SKU-OMEGA-3-FNL-FRASCO-60-CAPSULAS",
+          "name": "Omega 3 Fnl Frasco 60 Capsulas",
+          "score": 0.63
+        },
+        {
+          "sku": "NF-10044",
+          "name": "Aceite de orégano 30ml",
+          "score": 0.63
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "FNL Quemador de Grasa Lipo 9 Bestial – 120 Cápsulas",
+        "sku": "NF-PESO-FNL-LIPO9-120C",
+        "slug": "fnl-quemador-de-grasa-lipo-9-bestial-120-capsulas"
+      },
+      "candidatos": [
+        {
+          "sku": "SKU-LIPO-9-BESTIAL-120-CAPSULAS",
+          "name": "Lipo 9 Bestial 120 Cápsulas",
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "FNL ZMA Bestial – 90 Cápsulas",
+        "sku": "NF-MIN-FNL-ZMA-90C",
+        "slug": "fnl-zma-bestial-90-capsulas"
+      },
+      "candidatos": [
+        {
+          "sku": "SKU-SHILAJIT-90-CAPSULAS",
+          "name": "shilajit 90 capsulas",
+          "score": 0.48
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "FNL L-Arginina 650 mg – 200 Cápsulas",
+        "sku": "NF-REND-FNL-ARGI-650MG-200C",
+        "slug": "fnl-l-arginina-650-mg-200-capsulas"
+      },
+      "candidatos": [
+        {
+          "sku": "ARGININA",
+          "name": "L - ARGININA",
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "FNL Vitamina C 1000mg Neutra / No Ácida 90 Cápsulas (3 meses)",
+        "sku": "NF-VIT-FNL-VITC-1000MG-90C",
+        "slug": "fnl-vitamina-c-1000mg-neutra-no-acida-90-capsulas-3-meses"
+      },
+      "candidatos": [
+        {
+          "sku": "BCOMPLEX",
+          "name": "Vitamina B-Complex, 90 caps",
+          "score": 0.63
+        },
+        {
+          "sku": "SKU-SHILAJIT-90-CAPSULAS",
+          "name": "shilajit 90 capsulas",
+          "score": 0.48
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "FNL Colágeno Hidrolizado 150 Cápsulas (2,5 meses)",
+        "sku": "NF-BIEN-FNL-COLAG-150C",
+        "slug": "fnl-colageno-hidrolizado-150-capsulas-2-5-meses"
+      },
+      "candidatos": [
+        {
+          "sku": "NF-10051",
+          "name": "Colágeno",
+          "score": 0.95
+        },
+        {
+          "sku": "NF-10021",
+          "name": "Colágeno marino",
+          "score": 0.48
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "FNL Creatina Monohidratada 1kg – 200 porciones (6,6 meses)",
+        "sku": "NF-CREA-FNL-CREAT-1KG",
+        "slug": "fnl-creatina-monohidratada-1kg-200-porciones-6-6-meses"
+      },
+      "candidatos": []
+    },
+    {
+      "web": {
+        "name": "FNL Omega Veggie 60 Softgel – Omega-3 Vegetal",
+        "sku": "NF-BIEN-FNL-OM3VG-60C",
+        "slug": "fnl-omega-veggie-60-softgel-omega-3-vegetal"
+      },
+      "candidatos": [
+        {
+          "sku": "SKU-OMEGA-VEGGIE-60-SOFTGEL",
+          "name": "Omega Veggie 60 Softgel",
+          "score": 0.95
+        },
+        {
+          "sku": "SKU-OMEGA-3-FNL-FRASCO-60-CAPSULAS",
+          "name": "Omega 3 Fnl Frasco 60 Capsulas",
+          "score": 0.95
+        },
+        {
+          "sku": "SKU-OMEGA-3-PREMIUN",
+          "name": "Omega 3 PREMIUN",
+          "score": 0.48
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "FNL Resveratrol 250mg + NMN 250mg Premium 30 Cápsulas (1 mes)",
+        "sku": "NF-BIEN-FNL-RESV-NMN-30C",
+        "slug": "fnl-resveratrol-250mg-nmn-250mg-premium-30-capsulas-1-mes"
+      },
+      "candidatos": [
+        {
+          "sku": "SKU-RESVERATROL-250MG-NMN-250MG-PREMIUM-30-CAPSULAS",
+          "name": "Resveratrol 250mg + NMN 250mg Premium 30 Cápsulas",
+          "score": 0.95
+        },
+        {
+          "sku": "SKU-ERECTMAX-30-TABLETAS",
+          "name": "erectmax 30 TABLETAS",
+          "score": 0.48
+        },
+        {
+          "sku": "SKU-NAD-RESVERATROL",
+          "name": "NAD + RESVERATROL",
+          "score": 0.48
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "FNL Keto Blue Slim 90 Cápsulas (1,5 meses)",
+        "sku": "NF-PESO-FNL-KETO-90C",
+        "slug": "fnl-keto-blue-slim-90-capsulas-1-5-meses"
+      },
+      "candidatos": [
+        {
+          "sku": "SKU-SHILAJIT-90-CAPSULAS",
+          "name": "shilajit 90 capsulas",
+          "score": 0.48
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "FNL Cola de Pavo (Turkey Tail) 784mg – 60 Cápsulas (1 mes)",
+        "sku": "NF-BIEN-FNL-PAVO-784MG-60C",
+        "slug": "fnl-cola-de-pavo-turkey-tail-784mg-60-capsulas-1-mes"
+      },
+      "candidatos": [
+        {
+          "sku": "SKU-OMEGA-3-FNL-FRASCO-60-CAPSULAS",
+          "name": "Omega 3 Fnl Frasco 60 Capsulas",
+          "score": 0.63
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "FNL L-Carnitina 90 Cápsulas 1500mg Sin Sabor",
+        "sku": "NF-PESO-FNL-CARN-1500MG-90C",
+        "slug": "fnl-l-carnitina-90-capsulas-1500mg-sin-sabor"
+      },
+      "candidatos": [
+        {
+          "sku": "NF-10065",
+          "name": "Carnitina",
+          "score": 0.95
+        },
+        {
+          "sku": "SKU-SHILAJIT-90-CAPSULAS",
+          "name": "shilajit 90 capsulas",
+          "score": 0.48
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "FNL Vitamins Men 60 Cápsulas",
+        "sku": "NF-VIT-FNL-VITM-60C",
+        "slug": "fnl-vitamins-men-60-capsulas"
+      },
+      "candidatos": [
+        {
+          "sku": "SKU-OMEGA-3-FNL-FRASCO-60-CAPSULAS",
+          "name": "Omega 3 Fnl Frasco 60 Capsulas",
+          "score": 0.63
+        },
+        {
+          "sku": "SKU-GLUTATHIONE-ELEMENTAL-CON-SELENIO-60-CAPSULAS-2-MESES-FNL",
+          "name": "Glutathione Elemental con Selenio 60 Cápsulas (2 meses) - FNL",
+          "score": 0.48
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "FNL BCAA + Amino 180 Cápsulas",
+        "sku": "NF-REND-FNL-BCAA-180C",
+        "slug": "fnl-bcaa-amino-180-capsulas"
+      },
+      "candidatos": [
+        {
+          "sku": "SKU-TESTOFULL-180-CAPSULAS",
+          "name": "Testofull 180 cápsulas",
+          "score": 0.48
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "Rain TestoFull Ultra 180 Cápsulas",
+        "sku": "NF-REND-RAIN-TESTO-180C",
+        "slug": "rain-testofull-ultra-180-capsulas"
+      },
+      "candidatos": [
+        {
+          "sku": "SKU-TESTOFULL-180-CAPSULAS",
+          "name": "Testofull 180 cápsulas",
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "Eco Naturales Creatina Monohidratada 300g",
+        "sku": "NF-CREA-ECO-CREAT-300G",
+        "slug": "eco-naturales-creatina-monohidratada-300g"
+      },
+      "candidatos": [
+        {
+          "sku": "NF-10005",
+          "name": "Creatina 300g ECO NATURALES",
+          "score": 0.95
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "FNL Sport Nutrition Whey Protein Woman",
+        "sku": "NF-PROT-FNL-SNW-WOMAN",
+        "slug": "fnl-sport-nutrition-whey-protein-woman"
+      },
+      "candidatos": []
+    },
+    {
+      "web": {
+        "name": "FNL Vegan Protein 900g Proteína Vegana",
+        "sku": "NF-PROT-FNL-VEGAN-900G",
+        "slug": "fnl-vegan-protein-900g-proteina-vegana"
+      },
+      "candidatos": [
+        {
+          "sku": "SKU-PROTEINA-VEGANA-1KG",
+          "name": "Proteina Vegana 1kg",
+          "score": 0.63
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "Ultimate Nutrition ProStar Whey Protein 5 Lb Sabor Banana",
+        "sku": "NF-PROT-ULTI-PROSTAR-5LB",
+        "slug": "ultimate-nutrition-prostar-whey-protein-5-lb-sabor-banana"
+      },
+      "candidatos": []
+    },
+    {
+      "web": {
+        "name": "Botella Keep Sport Shaker 700 ml (Surtido)",
+        "sku": "NF-ACC-KEEP-SHAKER-700ML",
+        "slug": "botella-keep-sport-shaker-700-ml-surtido"
+      },
+      "candidatos": [
+        {
+          "sku": "SKU-SHAKER-700ML",
+          "name": "shaker  700ml",
+          "score": 0.48
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "OstroVit 100% Whey Protein 700g Chocolate Dream",
+        "sku": "NF-PROT-OSTRO-WHEY-700G",
+        "slug": "ostrovit-100-whey-protein-700g-chocolate-dream"
+      },
+      "candidatos": []
+    },
+    {
+      "web": {
+        "name": "Whey Protein FNL 947g Chocolate Suizo",
+        "sku": "NF-PROT-FNL-WHEY-947G",
+        "slug": "whey-protein-fnl-947g-chocolate-suizo"
+      },
+      "candidatos": []
+    },
+    {
+      "web": {
+        "name": "Drenaje linfático",
+        "sku": "NF-BIEN-MAYA-DREN-30ML",
+        "slug": "drenaje-linfatico"
+      },
+      "candidatos": [
+        {
+          "sku": "SKU-DRENAJE-LINFATICO",
+          "name": "Drenaje linfático",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "Aguaje hinojo maca triple",
+        "sku": "NF-BIEN-NMDX-AGUAJE-100C",
+        "slug": "aguaje-hinojo-maca-triple"
+      },
+      "candidatos": [
+        {
+          "sku": "NF-10015",
+          "name": "Aguaje hinojo maca triple",
+          "score": 1
+        },
+        {
+          "sku": "NF-10034",
+          "name": "Aguaje",
+          "score": 0.95
+        },
+        {
+          "sku": "NF-10061",
+          "name": "Aguaje hinojo + fenogreco",
+          "score": 0.63
+        }
+      ]
+    },
+    {
+      "web": {
+        "name": "Fenogreco Natural Medix",
+        "sku": "NF-BIEN-NMDX-FENO-100C",
+        "slug": "fenogreco-natural-medix"
+      },
+      "candidatos": [
+        {
+          "sku": "SKU-FENOGRECO-2",
+          "name": "Fenogreco NATURAL MEDIX",
+          "score": 1
+        },
+        {
+          "sku": "SKU-FENOGRECO",
+          "name": "fenogreco",
+          "score": 0.95
+        },
+        {
+          "sku": "NF-10009",
+          "name": "Aguaje con fenogreco",
+          "score": 0.48
+        }
+      ]
+    }
+  ],
+  "erpSinWeb": [
+    {
+      "sku": "NF-SAW-SAW-PALLMETO-60",
+      "name": "Saw pallmeto 60",
+      "slug": "saw-pallmeto-60"
+    },
+    {
+      "sku": "RAIN",
+      "name": "Ashwaganda",
+      "slug": "ashwaganda"
+    },
+    {
+      "sku": "BCOMPLEX",
+      "name": "Vitamina B-Complex, 90 caps",
+      "slug": "vitamina-b-complex-90-caps"
+    },
+    {
+      "sku": "COMPLEJO",
+      "name": "Complejo B",
+      "slug": "complejo-b"
+    },
+    {
+      "sku": "ARGININA",
+      "name": "L - ARGININA",
+      "slug": "l-arginina"
+    },
+    {
+      "sku": "1",
+      "name": "Te divina",
+      "slug": "te-divina-2"
+    },
+    {
+      "sku": "SKU-MAGNESIO-8-EN-1",
+      "name": "Magnesio 8 en 1",
+      "slug": "magnesio-8-en-1"
+    },
+    {
+      "sku": "SKU-MACA-NEGRA-2",
+      "name": "Maca negra",
+      "slug": "maca-negra"
+    },
+    {
+      "sku": "SKU-DRENAJE-LINFATICO",
+      "name": "Drenaje linfático",
+      "slug": "drenaje-linfatico"
+    },
+    {
+      "sku": "SKU-GINSENG-ROJO-KOREANO",
+      "name": "Ginseng Rojo Koreano",
+      "slug": "ginseng-rojo-koreano"
+    },
+    {
+      "sku": "SKU-SHILAJIT-RI-CO-60-CAPSULAS",
+      "name": "Shilajit Ri&Co 60 Cápsulas",
+      "slug": "shilajit-ri-co-60-capsulas"
+    },
+    {
+      "sku": "SKU-GLUTATHIONE-ELEMENTAL-CON-SELENIO-60-CAPSULAS-2-MESES-FNL",
+      "name": "Glutathione Elemental con Selenio 60 Cápsulas (2 meses) - FNL",
+      "slug": "glutathione-elemental-con-selenio-60-capsulas-2-meses-fnl"
+    },
+    {
+      "sku": "SKU-MULTIVITAMINICO-MAX-VITAMIN-90-CAPS",
+      "name": "Multivitamínico Max Vitamin, 90 cáps.",
+      "slug": "multivitaminico-max-vitamin-90-caps"
+    },
+    {
+      "sku": "SKU-RESVERATROL-250MG-NMN-250MG-PREMIUM-30-CAPSULAS",
+      "name": "Resveratrol 250mg + NMN 250mg Premium 30 Cápsulas",
+      "slug": "resveratrol-250mg-nmn-250mg-premium-30-capsulas"
+    },
+    {
+      "sku": "SKU-ASHWAGANDHA-800MG-VIT-B6-VIT-B12-90-CAPSULAS",
+      "name": "Ashwagandha 800mg + Vit B6 + Vit B12 – 90 Cápsulas",
+      "slug": "ashwagandha-800mg-vit-b6-vit-b12-90-capsulas"
+    },
+    {
+      "sku": "SKU-ASHWAGANDHA-ROOT-60-CAPSULAS",
+      "name": "ASHWAGANDHA ROOT 60 CAPSULAS",
+      "slug": "ashwagandha-root-60-capsulas"
+    },
+    {
+      "sku": "SKU-ERECTMAX-30-TABLETAS",
+      "name": "erectmax 30 TABLETAS",
+      "slug": "erectmax-30-tabletas"
+    },
+    {
+      "sku": "SKU-SHILAJIT-RESINA",
+      "name": "shilajit resina",
+      "slug": "shilajit-resina"
+    },
+    {
+      "sku": "SKU-HEPTA-MAGNESIO-X60-CAPSULAS",
+      "name": "Hepta Magnesio x60 cápsulas",
+      "slug": "hepta-magnesio-x60-capsulas"
+    },
+    {
+      "sku": "SKU-PEPA-DE-CALABAZA",
+      "name": "pepa de calabaza",
+      "slug": "pepa-de-calabaza"
+    },
+    {
+      "sku": "SKU-LIPO-9-BESTIAL-120-CAPSULAS",
+      "name": "Lipo 9 Bestial 120 Cápsulas",
+      "slug": "lipo-9-bestial-120-capsulas"
+    },
+    {
+      "sku": "SKU-OMEGA-VEGGIE-60-SOFTGEL",
+      "name": "Omega Veggie 60 Softgel",
+      "slug": "omega-veggie-60-softgel"
+    },
+    {
+      "sku": "SKU-OMEGA-3-FNL-FRASCO-60-CAPSULAS",
+      "name": "Omega 3 Fnl Frasco 60 Capsulas",
+      "slug": "omega-3-fnl-frasco-60-capsulas"
+    },
+    {
+      "sku": "SKU-TE-DIVINA",
+      "name": "Te divina",
+      "slug": "te-divina"
+    },
+    {
+      "sku": "SKU-L-TEANINA",
+      "name": "L-Teanina",
+      "slug": "l-teanina"
+    },
+    {
+      "sku": "SKU-NAD-RESVERATROL",
+      "name": "NAD + RESVERATROL",
+      "slug": "nad-resveratrol"
+    },
+    {
+      "sku": "SKU-OMEGA-3-PREMIUN",
+      "name": "Omega 3 PREMIUN",
+      "slug": "omega-3-premiun"
+    },
+    {
+      "sku": "SKU-FENOGRECO-2",
+      "name": "Fenogreco NATURAL MEDIX",
+      "slug": "fenogreco-natural-medix"
+    },
+    {
+      "sku": "SKU-SHILAJIT-90-CAPSULAS",
+      "name": "shilajit 90 capsulas",
+      "slug": "shilajit-90-capsulas"
+    },
+    {
+      "sku": "SKU-FENOGRECO",
+      "name": "fenogreco",
+      "slug": "fenogreco"
+    },
+    {
+      "sku": "SKU-OXIDO-NITRICO-60-CAPSULAS",
+      "name": "Oxido nitrico 60 cápsulas",
+      "slug": "oxido-nitrico-60-capsulas"
+    },
+    {
+      "sku": "SKU-SHAKER-700ML",
+      "name": "shaker  700ml",
+      "slug": "shaker-700ml"
+    },
+    {
+      "sku": "SKU-TESTOFULL-180-CAPSULAS",
+      "name": "Testofull 180 cápsulas",
+      "slug": "testofull-180-capsulas"
+    },
+    {
+      "sku": "SKU-MACA-NEGRA",
+      "name": "Maca negra 500g",
+      "slug": "maca-negra-500g"
+    },
+    {
+      "sku": "SKU-PROTEINA-VEGANA-1KG",
+      "name": "Proteina Vegana 1kg",
+      "slug": "proteina-vegana-1kg"
+    },
+    {
+      "sku": "NF-10005",
+      "name": "Creatina 300g ECO NATURALES",
+      "slug": "creatina-300g-eco-naturales"
+    },
+    {
+      "sku": "NF-10021",
+      "name": "Colágeno marino",
+      "slug": "colageno-marino"
+    },
+    {
+      "sku": "NF-10051",
+      "name": "Colágeno",
+      "slug": "colageno"
+    },
+    {
+      "sku": "NF-10047",
+      "name": "Clorofila 500ml",
+      "slug": "clorofila-500ml"
+    },
+    {
+      "sku": "NF-10058",
+      "name": "Citrulina",
+      "slug": "citrulina"
+    },
+    {
+      "sku": "NF-10037",
+      "name": "Chupa panza",
+      "slug": "chupa-panza"
+    },
+    {
+      "sku": "NF-10065",
+      "name": "Carnitina",
+      "slug": "carnitina"
+    },
+    {
+      "sku": "NF-10028",
+      "name": "Bio prost forte XL",
+      "slug": "bio-prost-forte-xl"
+    },
+    {
+      "sku": "NF-10006",
+      "name": "BIO PROST AMERICANO 30 tabletas",
+      "slug": "bio-prost-americano-30-tabletas"
+    },
+    {
+      "sku": "NF-10055",
+      "name": "Berberina",
+      "slug": "berberina"
+    },
+    {
+      "sku": "NF-10057",
+      "name": "Astaxantina",
+      "slug": "astaxantina"
+    },
+    {
+      "sku": "NF-10030",
+      "name": "Aloe Vera con clorofila 500ml",
+      "slug": "aloe-vera-con-clorofila-500ml"
+    },
+    {
+      "sku": "NF-10034",
+      "name": "Aguaje",
+      "slug": "aguaje"
+    },
+    {
+      "sku": "NF-10015",
+      "name": "Aguaje hinojo maca triple",
+      "slug": "aguaje-hinojo-maca-triple"
+    },
+    {
+      "sku": "NF-10061",
+      "name": "Aguaje hinojo + fenogreco",
+      "slug": "aguaje-hinojo-fenogreco"
+    },
+    {
+      "sku": "NF-10009",
+      "name": "Aguaje con fenogreco",
+      "slug": "aguaje-con-fenogreco"
+    },
+    {
+      "sku": "NF-10056",
+      "name": "Aguaje + fenogreco",
+      "slug": "aguaje-fenogreco"
+    },
+    {
+      "sku": "NF-10042",
+      "name": "Aceite de orégano",
+      "slug": "aceite-de-oregano"
+    },
+    {
+      "sku": "NF-10044",
+      "name": "Aceite de orégano 30ml",
+      "slug": "aceite-de-oregano-30ml"
+    },
+    {
+      "sku": "FE-CREAT-001",
+      "name": "Full Creatine",
+      "slug": "full-creatine"
+    },
+    {
+      "sku": "FE-WHEY-001",
+      "name": "Proteina Whey 1kg",
+      "slug": "proteina-whey-1kg"
+    }
+  ]
+}

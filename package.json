@@ -10,7 +10,10 @@
     "lint": "cross-env ESLINT_USE_FLAT_CONFIG=false eslint .",
     "test": "jest",
     "test:watch": "jest --watch",
-    "scan:claims": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/scan-claims.ts"
+    "scan:claims": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/scan-claims.ts",
+    "contrast:catalog": "cross-env jest --env=node --runInBand --testMatch \"**/scripts/*.contrast.ts\"",
+    "check:catalog-freeze": "node scripts/check-catalog-freeze.mjs",
+    "inventory:blog-slugs": "node scripts/inventory-blog-slugs.mjs"
   },
   "dependencies": {
     "barcode-detector": "^3.2.2",
