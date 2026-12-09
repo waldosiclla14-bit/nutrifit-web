@@ -30,8 +30,10 @@ describe('sitemap', () => {
   it('no expone rutas privadas ni transaccionales', () => {
     const prohibidas = ['/admin', '/pos', '/login', '/favoritos', '/reset-password', '/api'];
     for (const url of urls) {
+      const pathname = new URL(url).pathname;
       for (const ruta of prohibidas) {
-        expect(url).not.toContain(ruta);
+        // Comparar por segmento: "/pos" no debe marcar "/postres-saludables".
+        expect(pathname === ruta || pathname.startsWith(`${ruta}/`)).toBe(false);
       }
     }
   });
