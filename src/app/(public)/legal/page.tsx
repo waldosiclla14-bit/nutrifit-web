@@ -68,6 +68,49 @@ export default function LegalPage() {
           </ul>
         </section>
 
+        <section id="programa-referidos" className="rounded-3xl border border-sport-border bg-sport-surface p-6 sm:p-8">
+          <h2 className="font-display text-2xl uppercase tracking-wide">Saldo NutriFit y referidos</h2>
+          <p className="mt-4 text-base text-gray-600">
+            Estas condiciones rigen el programa de saldo y referidos de NutriFit. También están
+            disponibles en <a href="/programa" className="font-bold text-sport-greenText underline">Saldo y referidos</a>.
+          </p>
+          <ul className="mt-3 list-disc space-y-2.5 pl-5 text-base leading-relaxed text-gray-600">
+            <li>
+              Gana $1.000 de saldo NutriFit por cada compra pagada y entregada. El bono se acredita
+              solo cuando el local confirma pago y entrega; no se acumula por abrir WhatsApp ni por
+              pedidos pendientes, impagos, cancelados o reembolsados. Cada pedido genera a lo más un bono.
+            </li>
+            <li>
+              Invita a un amigo. Cuando complete su primera compra pagada y entregada, ambos reciben
+              $1.000 de saldo NutriFit. La atribución se congela al crear la cuenta o el pedido y no
+              se puede cambiar. No se permiten autorreferidos ni cuentas duplicadas.
+            </li>
+            <li>
+              El saldo es un crédito solo para compras futuras en esta tienda. No es dinero en
+              efectivo: no se puede retirar, transferir por banco, enviar a otra cuenta ni canjear por
+              dinero. Puedes aplicar el monto que elijas hasta el saldo disponible; el total nunca es
+              negativo y el saldo no cubre el envío. Todos los montos son enteros en CLP.
+            </li>
+            <li>
+              El saldo se descuenta al crear el pedido y se devuelve con un movimiento si el pedido
+              falla, se cancela o se reembolsa. Si se cancela o reembolsa una compra que generó bono,
+              la recompensa se revierte con un movimiento compensatorio; el historial nunca se elimina.
+            </li>
+            <li>
+              La participación es gratuita y no requiere monto mínimo de compra salvo que se informe
+              expresamente en estas condiciones antes de la compra. No garantizamos ausencia de
+              fraude: revisamos las operaciones y podemos revertir beneficios obtenidos de forma
+              indebida.
+            </li>
+            <li>
+              Quien refiere ve solo el estado de sus invitaciones (Registrado, Compra pendiente,
+              Recompensa acreditada), sin datos personales del referido. Para operar tu cuenta
+              guardamos nombre, correo, contraseña cifrada, historial de saldo y el estado de tus
+              invitaciones. No guardamos tarjetas ni credenciales de pago.
+            </li>
+          </ul>
+        </section>
+
         <section id="privacidad" className="rounded-3xl border border-sport-border bg-sport-surface p-6 sm:p-8">
           <h2 className="font-display text-2xl uppercase tracking-wide">Política de Privacidad</h2>
           <p className="mt-4 text-base text-gray-600">En NutriFit respetamos tu privacidad:</p>
@@ -84,8 +127,13 @@ export default function LegalPage() {
               almacenamos datos de tarjetas.
             </li>
             <li>
+              Si creas una cuenta, guardamos además tu correo y contraseña cifrada, el historial de
+              tu saldo y el estado de tus invitaciones. La sesión se mantiene en una cookie HttpOnly;
+              nunca guardamos contraseñas, tokens ni datos sensibles en registros de auditoría.
+            </li>
+            <li>
               Puedes solicitar la eliminación de tus datos en cualquier momento escribiéndonos por
-              WhatsApp.
+              WhatsApp, respetando la Ley 19.628.
             </li>
           </ul>
         </section>

@@ -5,6 +5,15 @@ import { CouponsService } from '../coupons/coupons.service';
 import { RemindersService } from '../reminders/reminders.service';
 import { addDaysISO, rangeBound, startOfChileDay, todayChileISO } from '../common/date-range';
 import { resolveDeliverySchedule } from '../delivery/delivery-filters';
+import { randomUUID } from 'crypto';
+import {
+  BalanceActorType,
+  BalanceMovementType,
+  CustomerAccountStatus,
+} from '@prisma/client';
+import { BalanceService } from '../customer-accounts/balance.service';
+import { ReferralService } from '../customer-accounts/referral.service';
+import { RewardsService } from '../rewards/rewards.service';
 
 @Injectable()
 export class OrdersService implements OnModuleInit {
@@ -13,6 +22,9 @@ export class OrdersService implements OnModuleInit {
     private prisma: PrismaService,
     private couponsService: CouponsService,
     private remindersService: RemindersService,
+    private balanceService: BalanceService,
+    private referralService: ReferralService,
+    private rewardsService: RewardsService,
   ) {}
 
   async onModuleInit() {
@@ -80,6 +92,17 @@ export class OrdersService implements OnModuleInit {
             }),
           );
           await this.prisma.$transaction(writes);
+          // Devolver el saldo usado en un pedido abandonado (nunca borrar historial).
+          if (order.balanceApplied > 0 && order.customerAccountId) {
+            await this.balanceService.release({
+              accountId: order.customerAccountId,
+              amount: order.balanceApplied,
+              reason: `Saldo liberado por pedido abandonado #${order.orderNumber}`,
+              orderId: order.id,
+              idempotencyKey: `balance-release:${order.id}`,
+              actorId: null,
+            }).catch((e) => this.logger.warn(`Failed to release balance ${order.orderNumber}: ${e}`));
+          }
         } catch (e) {
           this.logger.warn(`Failed to expire order ${order.orderNumber}: ${e}`);
         }
@@ -275,6 +298,49 @@ export class OrdersService implements OnModuleInit {
     const shippingCost = Math.max(0, Math.round(Number(data.shippingCost) || 0));
     const couponCode = String(data.couponCode || '').trim().toUpperCase() || null;
 
+    // La identidad del cliente NUNCA se toma del body: el controlador la
+    // resuelve desde la cookie HttpOnly. Para pedidos internos se permite un
+    // id explícito solo si la cuenta está activa y verificada.
+    const customerAccountId: string | null = data.customerAccountId
+      ? String(data.customerAccountId)
+      : null;
+    let account:
+      | { id: string; balance: number; status: CustomerAccountStatus; emailVerifiedAt: Date | null }
+      | null = null;
+    if (customerAccountId) {
+      account = await this.prisma.customerAccount.findUnique({
+        where: { id: customerAccountId },
+        select: {
+          id: true,
+          balance: true,
+          status: true,
+          emailVerifiedAt: true,
+        },
+      });
+      if (
+        !account ||
+        account.status !== CustomerAccountStatus.ACTIVE ||
+        !account.emailVerifiedAt
+      ) {
+        throw new BadRequestException('La cuenta de cliente no está activa');
+      }
+    }
+
+    // El saldo se aplica en servidor: nunca se confía en el monto del browser.
+    const requestedBalance = this.integer(data.balanceApplied ?? 0, 'saldo aplicado');
+    let balanceApplied = 0;
+    if (requestedBalance > 0 && account) {
+      balanceApplied = Math.min(requestedBalance, account.balance);
+    }
+
+    const referralCode = String(data.referralCode || '').trim().toUpperCase() || null;
+    const referrerAccountId = referralCode
+      ? await this.referralService.resolveActiveReferrerId(referralCode)
+      : null;
+    if (referrerAccountId && referrerAccountId === customerAccountId) {
+      throw new BadRequestException('No puedes usar tu propio código de referido');
+    }
+
     // Agendado: si scheduledAt es un día futuro, el pedido nace AGENDADO
     // (no cuenta en ventas/caja hasta confirmarse). Mismo día o pasado → PENDING.
     // Comparación por día calendario (strings YYYY-MM-DD), NO por instante:
@@ -334,7 +400,13 @@ export class OrdersService implements OnModuleInit {
       0,
     );
 
-    let appliedDiscount = Math.max(0, Math.round(Number(data.discount) || 0));
+    // El checkout web envía en `discount` el descuento de cupón + el saldo
+    // aplicado (su validación de totales exige ese formato). El saldo se descuenta
+    // por separado más abajo, así que aquí se resta para no aplicarlo dos veces.
+    let appliedDiscount = Math.max(
+      0,
+      Math.round(Number(data.discount) || 0) - balanceApplied,
+    );
 
     if (couponCode) {
       const preview = await this.couponsService.validateCoupon({
@@ -348,7 +420,15 @@ export class OrdersService implements OnModuleInit {
       );
     }
 
-    const total = Math.max(0, subtotal - appliedDiscount + shippingCost);
+    // El saldo solo puede cubrir el subtotal ya descontado (nunca el envío ni
+    // generar un total negativo). Se vuelve a limitar con el subtotal real del
+    // servidor, que puede diferir del que calculó el browser.
+    balanceApplied = Math.min(
+      balanceApplied,
+      Math.max(0, subtotal - appliedDiscount),
+    );
+
+    const total = Math.max(0, subtotal - appliedDiscount - balanceApplied + shippingCost);
     const profit = total - totalCost;
     const profitMargin = total > 0 ? (profit / total) * 100 : 0;
 
@@ -367,8 +447,28 @@ export class OrdersService implements OnModuleInit {
       couponClaimed = true;
     }
 
+    const orderId = randomUUID();
+    const balanceKey = idempotencyKey || orderId;
+
     const buildWrites = (orderNumber: string): PrismaPromise<any>[] => {
       const writes: PrismaPromise<any>[] = [];
+
+      // El débito de saldo va EN LA MISMA transacción que la orden: si falla
+      // stock, cupón o número, el movimiento se revierte y no queda saldo perdido.
+      if (balanceApplied > 0 && account) {
+        writes.push(
+          this.balanceService.buildDebitWrite({
+            accountId: account.id,
+            amount: balanceApplied,
+            type: BalanceMovementType.ORDER_SPEND,
+            reason: `Saldo aplicado al pedido ${orderNumber}`,
+            orderId,
+            idempotencyKey: `balance-spend:${balanceKey}`,
+            actorType: BalanceActorType.CUSTOMER,
+            actorId: account.id,
+          }),
+        );
+      }
 
       // Reserve stock atomically inside the transaction.
       // Uses SELECT FOR UPDATE via raw SQL to lock rows and prevent
@@ -388,6 +488,7 @@ export class OrdersService implements OnModuleInit {
       writes.push(
         this.prisma.order.create({
           data: {
+            id: orderId,
             orderNumber,
             idempotencyKey,
             customerId: data.customerId,
@@ -412,6 +513,10 @@ export class OrdersService implements OnModuleInit {
             status: initialStatus,
             scheduledAt,
             paymentStatus: PaymentStatus.PENDING,
+            customerAccountId: customerAccountId || null,
+            balanceApplied,
+            referralCode,
+            referrerAccountId,
             needsInvoice: data.needsInvoice || false,
             createdById: data.createdById,
             cashRegisterId: data.cashRegisterId || null,
@@ -447,6 +552,21 @@ export class OrdersService implements OnModuleInit {
         const results = await this.prisma.$transaction(buildWrites(orderNumber));
         const order = results[results.length - 1];
 
+        // El débito atómico puede afectar 0 filas si otro pedido gastó el saldo
+        // entre la lectura y la escritura. En ese caso NO debe quedar una orden
+        // con balanceApplied > 0 ni una devolución de un saldo nunca debitado.
+        if (balanceApplied > 0 && account && results[0] !== 1) {
+          if (couponClaimed && couponCode) {
+            await this.prisma.coupon
+              .updateMany({ where: { code: couponCode }, data: { usedAt: null, usedOrderId: null } })
+              .catch(() => undefined);
+          }
+          await this.prisma.order
+            .updateMany({ where: { id: order.id }, data: { status: OrderStatus.CANCELLED } })
+            .catch(() => undefined);
+          throw new BadRequestException('Saldo NutriFit insuficiente para este pedido');
+        }
+
         // Verify that stock was actually reserved for all variants.
         // The WHERE clause in the UPDATE prevents negative stock but
         // silently succeeds with 0 rows if stock is insufficient.
@@ -469,6 +589,19 @@ export class OrdersService implements OnModuleInit {
                 .updateMany({ where: { code: couponCode }, data: { usedAt: null, usedOrderId: null } })
                 .catch(() => undefined);
             }
+            if (balanceApplied > 0 && account) {
+              await this.balanceService.release({
+                accountId: account.id,
+                amount: balanceApplied,
+                reason: `Saldo liberado por falta de stock en pedido ${orderNumber}`,
+                orderId: order.id,
+                idempotencyKey: `balance-release:${order.id}`,
+                actorId: null,
+              }).catch(() => undefined);
+            }
+            await this.prisma.order
+              .updateMany({ where: { id: order.id }, data: { status: OrderStatus.CANCELLED } })
+              .catch(() => undefined);
             throw new BadRequestException(`Stock insuficiente para ${item.variantName || v.variantName}`);
           }
         }
@@ -477,6 +610,22 @@ export class OrdersService implements OnModuleInit {
           await this.prisma.coupon
             .updateMany({ where: { code: couponCode }, data: { usedOrderId: order.id } })
             .catch(() => undefined);
+        }
+
+        // Congelar la atribución del referido al CREAR el pedido (nunca se
+        // puede cambiar después). Para invitados queda guardada en la orden y
+        // se vincula cuando se registran con el mismo correo.
+        if (customerAccountId && (referralCode || referrerAccountId)) {
+          await this.referralService
+            .freezeForOrder({
+              referredAccountId: customerAccountId,
+              orderId: order.id,
+              code: referralCode,
+              referrerAccountId,
+            })
+            .catch((e) =>
+              this.logger.warn(`No se pudo congelar referido en orden ${order.orderNumber}: ${e?.message}`),
+            );
         }
 
         // Auto-create reminder in Agenda for every new order
@@ -787,6 +936,45 @@ markPaid = true;
       },
     });
 
+    // Bonos SOLO con pago confirmado + entrega confirmada. La reversa no
+    // borra el historial: genera movimientos compensatorios.
+    const current = await this.prisma.order
+      .findUnique({
+        where: { id },
+        select: {
+          status: true,
+          paymentStatus: true,
+          balanceApplied: true,
+          customerAccountId: true,
+          orderNumber: true,
+        },
+      })
+      .catch(() => null);
+    if (current) {
+      if (current.status === OrderStatus.DELIVERED && current.paymentStatus === PaymentStatus.CONFIRMED) {
+        await this.rewardsService
+          .settleOrder(id, userId)
+          .catch((e) => this.logger.warn(`No se pudieron acreditar recompensas en ${id}: ${e?.message}`));
+      }
+      if (status === OrderStatus.CANCELLED || status === OrderStatus.RETURNED) {
+        await this.rewardsService
+          .reverseOrderRewards(id, userId, current.orderNumber)
+          .catch((e) => this.logger.warn(`No se pudieron reversar recompensas en ${id}: ${e?.message}`));
+        if (current.balanceApplied > 0 && current.customerAccountId) {
+          await this.balanceService
+            .release({
+              accountId: current.customerAccountId,
+              amount: current.balanceApplied,
+              reason: `Saldo devuelto por pedido ${status === OrderStatus.CANCELLED ? 'cancelado' : 'devuelto'} #${current.orderNumber}`,
+              orderId: id,
+              idempotencyKey: `balance-release:${id}`,
+              actorId: userId ?? null,
+            })
+            .catch((e) => this.logger.warn(`No se pudo devolver saldo en ${id}: ${e?.message}`));
+        }
+      }
+    }
+
     return updated;
   }
 
@@ -830,7 +1018,12 @@ markPaid = true;
           paymentNotes: data.paymentNotes,
           paymentProofUrl: data.paymentProofUrl,
           paidAt: new Date(),
-          status: OrderStatus.PAID,
+          // Pago contra entrega: si ya estaba entregado, NO se regresa a PAID
+          // (era el flujo normal y hacía perder el bono).
+          status:
+            existing.status === OrderStatus.DELIVERED
+              ? OrderStatus.DELIVERED
+              : OrderStatus.PAID,
           updatedAt: new Date(),
         },
       }),
@@ -894,6 +1087,13 @@ markPaid = true;
       }
       throw err;
     });
+
+    // Entregado + pagado en la misma operación: liquidar bonos aquí también.
+    if (existing.status === OrderStatus.DELIVERED) {
+      await this.rewardsService
+        .settleOrder(id, userId)
+        .catch((e) => this.logger.warn(`No se pudieron acreditar recompensas en ${id}: ${e?.message}`));
+    }
 
     // Log inventory movements after successful transaction
     const confirmVariantIds = existing.items.filter(i => i.variantId).map(i => i.variantId);
@@ -1035,6 +1235,23 @@ markPaid = true;
       const v = returnVariantMap.get(item.variantId);
       const newStock = v?.physicalStock ?? 0;
       this.logInventoryMovement(item.variantId, MovementType.RETURN, item.quantity, newStock - item.quantity, newStock, id, userId, `Devolución ${existing.orderNumber}`);
+    }
+
+    // Reversar bonos y devolver el saldo aplicado con movimientos nuevos.
+    await this.rewardsService
+      .reverseOrderRewards(id, userId, existing.orderNumber)
+      .catch((e) => this.logger.warn(`No se pudieron reversar recompensas en ${id}: ${e?.message}`));
+    if (existing.balanceApplied > 0 && existing.customerAccountId) {
+      await this.balanceService
+        .release({
+          accountId: existing.customerAccountId,
+          amount: existing.balanceApplied,
+          reason: `Saldo devuelto por pedido reembolsado #${existing.orderNumber}`,
+          orderId: id,
+          idempotencyKey: `balance-release:${id}`,
+          actorId: userId ?? null,
+        })
+        .catch((e) => this.logger.warn(`No se pudo devolver saldo en ${id}: ${e?.message}`));
     }
 
     const order = await this.findOne(id);

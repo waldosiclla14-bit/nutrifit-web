@@ -115,7 +115,7 @@ const FAQ = [
   },
   {
     q: '¿Puedo pagar contra entrega?',
-    a: 'Sí. Aceptamos efectivo en el punto de entrega y transferencia bancaria. Así puedes revisar el sello y el lote antes de pagar.',
+    a: 'Sí. Aceptamos efectivo en el punto de entrega y transferencia bancaria. Así puedes revisar el sello y el lote antes de pagar. Si tienes cuenta NutriFit, también puedes aplicar saldo disponible en el checkout.',
   },
   {
     q: '¿Qué pasa si el producto llega dañado?',

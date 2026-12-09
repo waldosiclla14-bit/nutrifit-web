@@ -282,13 +282,11 @@ export async function submitStoreOrder(order: Order): Promise<void> {
     method: 'POST',
     body: { name: order.name, phone: order.phone },
   });
-  const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   await apiFetch('/orders/public', {
     method: 'POST',
     body: {
-      idempotencyKey,
+      // Clave estable por pedido: un reintento no crea una orden duplicada.
+      idempotencyKey: order.id,
       customerId: customer.id,
       customerName: order.name,
       customerPhone: order.phone,
@@ -308,7 +306,12 @@ export async function submitStoreOrder(order: Order): Promise<void> {
               .join(', ')
           : undefined,
       subtotal: order.subtotal,
-      discount: order.discount ?? 0,
+      // El backend valida total === subtotal - discount + shipping, por lo que
+      // el saldo aplicado se incluye en el descuento enviado. El servidor lo
+      // separa del cupón, lo limita al saldo real y lo descuenta una sola vez.
+      discount: (order.discount ?? 0) + (order.balanceApplied ?? 0),
+      balanceApplied: order.balanceApplied ?? 0,
+      referralCode: order.referralCode ?? undefined,
       couponCode: order.couponCode ?? undefined,
       shippingCost: order.shipping,
       total: order.total,

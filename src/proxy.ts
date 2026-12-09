@@ -3,6 +3,15 @@ import { LEGACY_HOSTS, SITE_HOST } from '@/lib/site';
 
 const SESSION_COOKIE = 'nf_session';
 const PROTECTED = ['/admin', '/pos', '/reparto'];
+// Páginas de cuenta: la sesión real se valida en el backend (cookie HttpOnly).
+// Aquí solo reforzamos noindex para que no compitan en buscadores.
+const PRIVATE_ACCOUNT = [
+  '/registro',
+  '/iniciar-sesion',
+  '/recuperar-acceso',
+  '/verificar-correo',
+  '/mi-cuenta',
+];
 
 /**
  * Construye la URL canónica para un host que no es el oficial.
@@ -61,8 +70,11 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  const isPrivateAccount = PRIVATE_ACCOUNT.some(
+    (p) => pathname === p || pathname.startsWith(`${p}/`),
+  );
   const res = NextResponse.next();
-  if (isProtected || isLogin) {
+  if (isProtected || isLogin || isPrivateAccount) {
     res.headers.set('X-Robots-Tag', 'noindex, nofollow');
   }
   // Los previews de Vercel no deben indexarse: solo producción se indexa.

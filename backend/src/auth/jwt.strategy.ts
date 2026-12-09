@@ -30,7 +30,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: { sub: string; email: string; role: string }) {
+  async validate(payload: { sub: string; email: string; role: string; aud?: string; type?: string }) {
+    // Un token de cliente nunca debe poder activar permisos de staff.
+    if (payload?.aud === 'nutrifit-customer' || payload?.type === 'CUSTOMER') {
+      throw new UnauthorizedException();
+    }
     const user = await this.prisma.user.findUnique({ where: { id: payload.sub } });
     if (!user || !user.isActive) throw new UnauthorizedException();
     return user;

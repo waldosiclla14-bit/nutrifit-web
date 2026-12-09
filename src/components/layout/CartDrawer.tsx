@@ -16,6 +16,8 @@ import {
   X,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { useCustomerAuth } from '@/context/CustomerAuthContext';
+import { fetchCustomerBalance, validateReferralCode } from '@/lib/customer-auth';
 import { useSettings } from '@/lib/store-hooks';
 import { PRODUCTS } from '@/data/seed';
 import { METRO_LINES } from '@/data/metro';
@@ -50,6 +52,7 @@ export default function CartDrawer() {
     clearCoupon,
   } = useCart();
   const settings = useSettings();
+  const { session } = useCustomerAuth();
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -62,8 +65,14 @@ export default function CartDrawer() {
   const [placed, setPlaced] = useState(false);
   const [offerAdded, setOfferAdded] = useState<number | null>(null);
   const [lastOrder, setLastOrder] = useState<Order | null>(null);
-  const [syncStatus, setSyncStatus] = useState<'ok' | 'offline'>('ok');
+  const [syncStatus, setSyncStatus] = useState<'ok' | 'syncing' | 'offline'>('ok');
   const [waFailed, setWaFailed] = useState(false);
+  const [availableBalance, setAvailableBalance] = useState(0);
+  const [balanceInput, setBalanceInput] = useState('');
+  const [referralInput, setReferralInput] = useState('');
+  const [referralName, setReferralName] = useState('');
+  const [referralError, setReferralError] = useState('');
+  const [checkingReferral, setCheckingReferral] = useState(false);
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
@@ -135,6 +144,15 @@ export default function CartDrawer() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Cuenta NutriFit: precarga datos y saldo real del servidor al abrir el carrito.
+  useEffect(() => {
+    if (!session?.user?.emailVerified) return;
+    setName((v) => v || session.user.name);
+    void fetchCustomerBalance()
+      .then((res) => setAvailableBalance(res.balance))
+      .catch(() => setAvailableBalance(session.balance ?? 0));
+  }, [session?.user?.id, session?.user?.emailVerified, session?.user?.name, session?.balance, isOpen]);
+
   // Consume un cupón pendiente (p. ej. del modal de primera compra) al abrir
   // el carrito. Si ya hay teléfono, se aplica automáticamente.
   const pendingHandled = useRef(false);
@@ -171,6 +189,36 @@ export default function CartDrawer() {
   const rewardRemaining = Math.max(0, (settings.rewardThreshold ?? 0) - subtotal);
 
   const selectedLine = METRO_LINES.find((l) => l.line === metroLine);
+
+  const isCustomer = !!session?.user?.emailVerified;
+  const maxBalance = Math.max(
+    0,
+    Math.min(availableBalance, Math.max(0, subtotal - activeDiscount)),
+  );
+  const requestedBalance = Number.parseInt(balanceInput, 10);
+  const balanceToUse = isCustomer && Number.isSafeInteger(requestedBalance)
+    ? Math.max(0, Math.min(requestedBalance, maxBalance))
+    : 0;
+  const checkoutTotal = Math.max(0, total - balanceToUse);
+  const referralCodeToSend = isCustomer
+    ? (session?.user?.referredByCode ?? undefined)
+    : (referralName ? referralInput.trim().toUpperCase() : undefined);
+
+  const checkReferral = async () => {
+    setReferralError('');
+    setReferralName('');
+    const code = referralInput.trim().toUpperCase();
+    if (!code) return;
+    setCheckingReferral(true);
+    try {
+      const res = await validateReferralCode(code);
+      setReferralName(res.referrerName);
+    } catch (err: any) {
+      setReferralError(err?.message || 'Ese código de referido no es válido.');
+    } finally {
+      setCheckingReferral(false);
+    }
+  };
 
   useEffect(() => {
     if (!couponCode || !couponPhone) return;
@@ -209,7 +257,7 @@ export default function CartDrawer() {
       image: i.image,
     }));
 
-  const checkout = (e: FormEvent) => {
+  const checkout = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !phone.trim()) {
       setError('Completa tu nombre y teléfono.');
@@ -223,6 +271,10 @@ export default function CartDrawer() {
       setError('Elige tu línea y estación de metro.');
       return;
     }
+    if (!isCustomer && referralInput.trim() && !referralName) {
+      setReferralError('Valida el código de referido antes de continuar.');
+      return;
+    }
 
     const order: Order = {
       id: uid('NF'),
@@ -231,14 +283,35 @@ export default function CartDrawer() {
       metroLine,
       metroStation: metroStation.trim(),
       couponCode: couponCode || undefined,
+      balanceApplied: balanceToUse || undefined,
+      referralCode: referralCodeToSend,
       items: toOrderItems(),
       subtotal,
       discount: activeDiscount || undefined,
       shipping,
-      total,
+      total: checkoutTotal,
       status: 'nuevo',
       createdAt: Date.now(),
     };
+
+    setError('');
+    setSyncStatus('syncing');
+
+    // Sincronizamos antes de abrir WhatsApp para que el saldo se descuente y el
+    // referido quede atribuido. Si falla la red, el pedido va por WhatsApp igual.
+    try {
+      await submitStoreOrder(order);
+      setSyncStatus('ok');
+    } catch (err: any) {
+      console.error('[store sync]', err?.prismaCode ? { prismaCode: err.prismaCode, meta: err.meta, message: err.message } : err);
+      setSyncStatus('offline');
+      // Sin servidor no podemos descontar ni garantizar el saldo: enviar el
+      // pedido por WhatsApp con el saldo aplicado sería un precio engañoso.
+      if (balanceToUse > 0) {
+        setError('No pudimos aplicar tu saldo NutriFit. Intenta nuevamente antes de enviar el pedido.');
+        return;
+      }
+    }
 
     saveOrder(order);
     saveCustomerProfile({
@@ -259,14 +332,7 @@ export default function CartDrawer() {
     );
     setLastOrder(order);
     setPlaced(true);
-    setError('');
-
-    submitStoreOrder(order)
-      .then(() => setSyncStatus('ok'))
-      .catch((err) => {
-        console.error('[store sync]', err?.prismaCode ? { prismaCode: err.prismaCode, meta: err.meta, message: err.message } : err);
-        setSyncStatus('offline');
-      });
+    if (balanceToUse > 0) setBalanceInput('');
   };
 
   const handleApplyCoupon = async () => {
@@ -400,7 +466,9 @@ export default function CartDrawer() {
             >
               {syncStatus === 'ok'
                 ? '✓ Pedido registrado en el sistema del local'
-                : 'No pudimos sincronizar con el local; tu pedido va por WhatsApp igualmente.'}
+                : syncStatus === 'syncing'
+                  ? 'Registrando tu pedido en el sistema del local…'
+                  : 'No pudimos sincronizar con el local; tu pedido va por WhatsApp igualmente.'}
             </p>
 
             {offerProducts.length > 0 && (
@@ -753,7 +821,7 @@ export default function CartDrawer() {
                       {couponLoading ? 'Validando…' : 'Aplicar'}
                     </button>
                   </div>
-                  {couponError && <p className="mt-2 text-[11px] font-semibold text-red-500">{couponError}</p>}
+                  {couponError && <p role="alert" className="mt-2 text-[11px] font-semibold text-red-500">{couponError}</p>}
                   {couponCode && (
                     <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-sport-green/15 px-3 py-2">
                       <div>
@@ -776,6 +844,83 @@ export default function CartDrawer() {
                     </div>
                   )}
                 </div>
+
+                {isCustomer ? (
+                  <div className="rounded-2xl border border-sport-green/40 bg-sport-green/10 p-3">
+                    <label htmlFor="balance-use" className="text-[11px] font-bold uppercase tracking-wide text-sport-greenText">
+                      Usar saldo NutriFit
+                    </label>
+                    <p id="balance-help" className="mt-1 text-[11px] text-sport-textMuted">
+                      Disponible: {formatPrice(availableBalance)} · Máximo aplicable en esta compra: {formatPrice(maxBalance)}.
+                      El saldo no cubre el envío.
+                    </p>
+                    <input
+                      id="balance-use"
+                      aria-describedby="balance-help"
+                      type="number"
+                      min={0}
+                      max={maxBalance}
+                      step={1}
+                      inputMode="numeric"
+                      value={balanceInput}
+                      onChange={(e) => setBalanceInput(e.target.value)}
+                      placeholder="0"
+                      className="input mt-2"
+                    />
+                    {balanceToUse > 0 && (
+                      <p role="status" className="mt-2 text-[11px] font-bold text-sport-greenText">
+                        Aplicando {formatPrice(balanceToUse)} de saldo a este pedido.
+                      </p>
+                    )}
+                    {session?.user?.referredByCode && (
+                      <p className="mt-2 text-[11px] text-sport-textMuted">
+                        Referido registrado: {session.user.referredByCode} (no se puede cambiar).
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <div className="rounded-2xl border border-sport-border bg-sport-surface/50 p-3">
+                    <label htmlFor="referral-input" className="text-[11px] font-bold uppercase tracking-wide text-sport-text">
+                      ¿Tienes un código de referido?
+                    </label>
+                    <div className="mt-2 flex gap-2">
+                      <input
+                        id="referral-input"
+                        value={referralInput}
+                        onChange={(e) => {
+                          setReferralInput(e.target.value.toUpperCase());
+                          setReferralName('');
+                          setReferralError('');
+                        }}
+                        placeholder="NF-XXXXXXXXXXXXXXXX"
+                        aria-describedby="referral-help"
+                        className="input uppercase"
+                      />
+                      <button
+                        type="button"
+                        onClick={checkReferral}
+                        disabled={checkingReferral || !referralInput.trim()}
+                        className="btn-outline shrink-0 !px-4 !py-3 text-xs"
+                      >
+                        {checkingReferral ? 'Validando…' : 'Validar'}
+                      </button>
+                    </div>
+                    {referralName && (
+                      <p role="status" className="mt-2 text-[11px] font-bold text-sport-greenText">
+                        Código válido: te refiere {referralName}.
+                      </p>
+                    )}
+                    {referralError && <p role="alert" className="mt-2 text-[11px] font-semibold text-red-500">{referralError}</p>}
+                    <p id="referral-help" className="mt-2 text-[11px] leading-relaxed text-sport-textMuted">
+                      El referido se congela al crear tu cuenta o este pedido.{' '}
+                      <Link href="/programa" className="font-bold text-sport-greenText underline">
+                        Condiciones del programa
+                      </Link>
+                      .
+                    </p>
+                  </div>
+                )}
+
                 <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-1 text-[11px] font-semibold text-sport-textMuted">
                   <span className="flex items-center gap-1">
                     <ShieldCheck size={13} className="text-sport-orangeText" /> {siteConfig.warranty.short}
@@ -793,16 +938,27 @@ export default function CartDrawer() {
 
             <div className="shrink-0 border-t border-sport-border bg-sport-card px-5 py-4">
               {error && <p className="mb-2 text-xs font-semibold text-red-500">{error}</p>}
+              {balanceToUse > 0 && (
+                <div className="mb-2 flex items-center justify-between text-sm">
+                  <span className="text-sport-greenText">Saldo NutriFit aplicado</span>
+                  <span className="font-semibold text-sport-greenText">-{formatPrice(balanceToUse)}</span>
+                </div>
+              )}
               <div className="mb-3 flex items-center justify-between">
-                <span className="text-sm font-semibold text-sport-textMuted">Total</span>
-                <span className="font-display text-xl">{formatPrice(total)}</span>
+                <span className="text-sm font-semibold text-sport-textMuted">Total a pagar</span>
+                <span className="font-display text-xl">{formatPrice(checkoutTotal)}</span>
               </div>
-              <button type="submit" form="checkout-form" className="btn-accent w-full">
-                Finalizar compra por WhatsApp
+              <button type="submit" form="checkout-form" disabled={syncStatus === 'syncing'} className="btn-accent w-full">
+                {syncStatus === 'syncing' ? 'Registrando pedido…' : 'Finalizar compra por WhatsApp'}
               </button>
               <p className="mt-2 text-center text-[11px] leading-relaxed text-sport-textMuted">
                 Abrirás WhatsApp con tu pedido listo para confirmar. Coordinamos la entrega en tu
-                estación de metro.
+                estación de metro. Abrir WhatsApp o crear el pedido no es un pago: el pago se
+                confirma contra entrega. Ganas $1.000 de saldo por compra pagada y entregada;{' '}
+                <Link href="/programa" className="font-bold text-sport-greenText underline">
+                  ver condiciones
+                </Link>
+                .
               </p>
               <p className="mt-1 text-center text-[11px] font-semibold text-sport-textMuted">
                 Aceptamos efectivo y transferencia (pago contra entrega).
