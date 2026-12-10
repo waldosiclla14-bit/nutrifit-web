@@ -5,6 +5,9 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CouponsService } from '../coupons/coupons.service';
 import { RemindersService } from '../reminders/reminders.service';
 import { todayChileISO } from '../common/date-range';
+import { BalanceService } from '../customer-accounts/balance.service';
+import { ReferralService } from '../customer-accounts/referral.service';
+import { RewardsService } from '../rewards/rewards.service';
 
 /**
  * Suma días a una fecha YYYY-MM-DD sin pasar por la zona horaria del runner:
@@ -17,11 +20,13 @@ function addDaysISO(iso: string, days: number): string {
 
 describe('OrdersService', () => {
   let service: OrdersService;
+  let balanceService: any;
   let prisma: {
     $queryRaw: jest.Mock;
     $executeRaw: jest.Mock;
     $transaction: jest.Mock;
-    order: { findUnique: jest.Mock; create: jest.Mock; update: jest.Mock; findMany: jest.Mock; count: jest.Mock; aggregate: jest.Mock; groupBy: jest.Mock; delete: jest.Mock; deleteMany: jest.Mock };
+    order: { findUnique: jest.Mock; create: jest.Mock; update: jest.Mock; updateMany: jest.Mock; findMany: jest.Mock; count: jest.Mock; aggregate: jest.Mock; groupBy: jest.Mock; delete: jest.Mock; deleteMany: jest.Mock };
+    customerAccount: { findUnique: jest.Mock };
     productVariant: { findMany: jest.Mock; findUnique: jest.Mock };
     customer: { update: jest.Mock; findFirst: jest.Mock };
     cashMovement: { create: jest.Mock };
@@ -50,7 +55,9 @@ describe('OrdersService', () => {
         groupBy: jest.fn(),
         delete: jest.fn(),
         deleteMany: jest.fn(),
+        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
+      customerAccount: { findUnique: jest.fn() },
       productVariant: {
         findMany: jest.fn(),
         findUnique: jest.fn(),
@@ -73,10 +80,29 @@ describe('OrdersService', () => {
         { provide: PrismaService, useValue: prisma },
         { provide: CouponsService, useValue: { validateCoupon: jest.fn(), consumeCoupon: jest.fn() } },
         { provide: RemindersService, useValue: { create: jest.fn() } },
+        {
+          provide: BalanceService,
+          useValue: {
+            buildDebitWrite: jest.fn(),
+            release: jest.fn().mockResolvedValue(undefined),
+          },
+        },
+        {
+          provide: ReferralService,
+          useValue: { resolveActiveReferrerId: jest.fn(), freezeForOrder: jest.fn() },
+        },
+        {
+          provide: RewardsService,
+          useValue: {
+            settleOrder: jest.fn().mockResolvedValue({ accrued: false }),
+            reverseOrderRewards: jest.fn().mockResolvedValue({ reversed: 0 }),
+          },
+        },
       ],
     }).compile();
 
     service = module.get<OrdersService>(OrdersService);
+    balanceService = module.get(BalanceService);
   });
 
   describe('findAll date filters', () => {
@@ -241,6 +267,82 @@ describe('OrdersService', () => {
           total: -500,
         }),
       ).rejects.toThrow(BadRequestException);
+    });
+  });
+
+  describe('saldo NutriFit', () => {
+    const item = {
+      productId: 'p1',
+      productName: 'Whey',
+      variantName: '',
+      sku: 'W-1',
+      unitPrice: 10000,
+      quantity: 1,
+      total: 10000,
+    };
+
+    const baseOrder = {
+      items: [item],
+      customerId: 'c1',
+      customerName: 'Test User',
+      customerPhone: '1234567890',
+      deliveryType: 'METRO',
+      paymentMethod: 'EFECTIVO',
+      customerAccountId: 'acc-1',
+      subtotal: 10000,
+    };
+
+    beforeEach(() => {
+      prisma.$queryRaw.mockResolvedValue([{ next: 1 }]);
+      prisma.order.findUnique.mockResolvedValue(null);
+      prisma.customerAccount.findUnique.mockResolvedValue({
+        id: 'acc-1',
+        balance: 5000,
+        status: 'ACTIVE',
+        emailVerifiedAt: new Date('2026-11-01T00:00:00Z'),
+      });
+      prisma.$transaction.mockResolvedValue([
+        1,
+        { id: 'order-1', orderNumber: 'NF-000001' },
+      ]);
+    });
+
+    it('descuenta el saldo una sola vez cuando viene incluido en discount', async () => {
+      await service.create({
+        ...baseOrder,
+        // El checkout envía cupón + saldo en `discount` y el total ya descontado.
+        discount: 2000,
+        balanceApplied: 1000,
+        total: 8000,
+      });
+
+      const orderData = prisma.order.create.mock.calls[0][0].data;
+      expect(orderData.discount).toBe(1000);
+      expect(orderData.balanceApplied).toBe(1000);
+      expect(orderData.total).toBe(8000);
+      expect(balanceService.buildDebitWrite).toHaveBeenCalledWith(
+        expect.objectContaining({ amount: 1000 }),
+      );
+    });
+
+    it('falla cerrado si el débito atómico no aplicó por saldo insuficiente', async () => {
+      prisma.$transaction.mockResolvedValueOnce([
+        0,
+        { id: 'order-1', orderNumber: 'NF-000001' },
+      ]);
+
+      await expect(
+        service.create({
+          ...baseOrder,
+          discount: 1000,
+          balanceApplied: 1000,
+          total: 9000,
+        }),
+      ).rejects.toThrow('Saldo NutriFit insuficiente');
+      expect(prisma.order.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({ data: { status: 'CANCELLED' } }),
+      );
+      expect(balanceService.release).not.toHaveBeenCalled();
     });
   });
 

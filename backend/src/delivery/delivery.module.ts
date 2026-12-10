@@ -9,9 +9,10 @@ import { NotificationService } from './notification.service';
 import { TodoistModule } from '../todoist/todoist.module';
 import { PushModule } from '../push/push.module';
 import { LogisticsModule } from '../logistics/logistics.module';
+import { RewardsModule } from '../rewards/rewards.module';
 
 @Module({
-  imports: [TodoistModule, PushModule, LogisticsModule],
+  imports: [TodoistModule, PushModule, LogisticsModule, RewardsModule],
   controllers: [MetroController, DeliveryController, DeliveryRemindersController],
   providers: [MetroService, DeliveryService, DeliverySeedService, NotificationService],
   exports: [MetroService, DeliveryService, NotificationService],

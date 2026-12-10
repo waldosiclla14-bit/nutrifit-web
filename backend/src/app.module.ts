@@ -25,6 +25,8 @@ import { FinancesModule } from './finances/finances.module';
 import { PushModule } from './push/push.module';
 import { CourierModule } from './courier/courier.module';
 import { LogisticsModule } from './logistics/logistics.module';
+import { CustomerAccountsModule } from './customer-accounts/customer-accounts.module';
+import { RewardsModule } from './rewards/rewards.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -33,8 +35,10 @@ import { LogisticsModule } from './logistics/logistics.module';
     AuthModule,
     UsersModule,
     CustomersModule,
+    CustomerAccountsModule,
     ProductsModule,
     OrdersModule,
+    RewardsModule,
     CouponsModule,
     CashRegisterModule,
     AuditModule,

@@ -36,6 +36,8 @@ type OrderPayload = {
   metroLine?: string;
   metroStation?: string;
   couponCode?: string;
+  balanceApplied?: number;
+  referralCode?: string;
   items: OrderItem[];
   subtotal: number;
   discount?: number;
@@ -73,6 +75,12 @@ export function buildWhatsAppMessage(order: OrderPayload) {
   }
   if (order.couponCode) {
     lines.push(`*Cupón:* ${order.couponCode}`);
+  }
+  if (order.balanceApplied) {
+    lines.push(`*Saldo NutriFit usado:* -${formatPrice(order.balanceApplied)}`);
+  }
+  if (order.referralCode) {
+    lines.push(`*Referido:* ${order.referralCode}`);
   }
   lines.push(
     `*Entrega:* ${order.shipping === 0 ? 'SIN COSTO' : formatPrice(order.shipping)}`,

@@ -165,6 +165,10 @@ export type Order = {
   comuna?: string;
   blueSize?: BlueSize;
   couponCode?: string;
+  /** Saldo NutriFit aplicado a esta compra (CLP entero, no cubre envío). */
+  balanceApplied?: number;
+  /** Código de referido atribuido al pedido (solo para invitados). */
+  referralCode?: string;
   items: OrderItem[];
   subtotal: number;
   discount?: number;

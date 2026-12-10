@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { BRAND } from '@/data/seed';
 import { CartProvider } from '@/context/CartContext';
 import { FavoritesProvider } from '@/context/FavoritesContext';
+import { CustomerAuthProvider } from '@/context/CustomerAuthContext';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import TopBar from '@/components/layout/TopBar';
@@ -77,23 +78,25 @@ export default function PublicLayout({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
       />
       <FavoritesProvider>
-        <CartProvider>
-          <a
-            href="#contenido"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-sm focus:font-bold focus:text-paper"
-          >
-            Saltar al contenido
-          </a>
-          <TopBar />
-          <Header />
-          <TrustStrip />
-          <main id="contenido">{children}</main>
-          <Footer />
-          <WhatsAppFloat />
-          <CartDrawer />
-          <MetaPixel />
-          <GA4 />
-        </CartProvider>
+        <CustomerAuthProvider>
+          <CartProvider>
+            <a
+              href="#contenido"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-sm focus:font-bold focus:text-paper"
+            >
+              Saltar al contenido
+            </a>
+            <TopBar />
+            <Header />
+            <TrustStrip />
+            <main id="contenido">{children}</main>
+            <Footer />
+            <WhatsAppFloat />
+            <CartDrawer />
+            <MetaPixel />
+            <GA4 />
+          </CartProvider>
+        </CustomerAuthProvider>
       </FavoritesProvider>
     </>
   );
