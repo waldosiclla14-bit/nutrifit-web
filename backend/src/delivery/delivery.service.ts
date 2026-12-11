@@ -8,6 +8,7 @@ import { PushService } from '../push/push.service';
 import { LogisticsService } from '../logistics/logistics.service';
 import { chileDayRange, chileWeekRange, todayChileISO } from '../common/date-range';
 import { ESTADOS_PENDIENTES } from './delivery-rules';
+import { RewardsService } from '../rewards/rewards.service';
 import {
   DELIVERY_ORDER_BY,
   DeliveryScope,
@@ -29,6 +30,7 @@ export class DeliveryService {
     private todoist: TodoistService,
     private push: PushService,
     @Optional() private logistics?: LogisticsService,
+    @Optional() private rewards?: RewardsService,
   ) {}
 
   async findAll(query: any = {}) {
@@ -601,6 +603,14 @@ export class DeliveryService {
           },
         });
       }
+    }
+
+    // Una vez entregada, si el pago ya estaba confirmado, se acreditan los
+    // bonos (idempotentes). Si el pago está pendiente, no se acredita nada.
+    if (order.paymentStatus === 'CONFIRMED' && this.rewards) {
+      await this.rewards
+        .settleOrder(orderId)
+        .catch((e) => this.logger.warn(`No se pudieron acreditar recompensas en ${orderId}: ${e?.message}`));
     }
 
     this.logger.log(`Orden ${order.orderNumber} auto-completada por entrega DELIVERED`);

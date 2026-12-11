@@ -6,10 +6,14 @@ import { Roles } from '../auth/roles.decorator';
 import { Role } from '@prisma/client';
 import { readJsonBody } from '../common/decorators/raw-body.decorator';
 import { OrdersService } from './orders.service';
+import { CustomerAuthService } from '../customer-accounts/customer-auth.service';
 
 @Controller('orders')
 export class OrdersController {
-  constructor(private ordersService: OrdersService) {}
+  constructor(
+    private ordersService: OrdersService,
+    private customerAuth: CustomerAuthService,
+  ) {}
 
   @Get()
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -61,7 +65,14 @@ export class OrdersController {
     if (!body.customerPhone) {
       throw new HttpException('Se requiere customerPhone para pedidos públicos', 400);
     }
-    return this.ordersService.create({ ...body, createdById: null });
+    // Sesión de cliente opcional: se resuelve desde la cookie HttpOnly.
+    // Un body con customerAccountId inventado se ignora en pedidos públicos.
+    const account = await this.customerAuth.resolveOptionalAccount(req);
+    return this.ordersService.create({
+      ...body,
+      createdById: null,
+      customerAccountId: account?.id ?? null,
+    });
   }
 
   @Patch(':id/status')

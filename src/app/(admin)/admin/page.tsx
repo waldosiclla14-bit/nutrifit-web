@@ -25,6 +25,7 @@ import {
   Coins,
   List,
   LayoutList,
+  Gift,
 } from 'lucide-react';
 import { apiFetch, fetchSession, getSessionUser, logoutServer } from '@/lib/api';
 import { ConfirmProvider, toast } from '@/lib/feedback';
@@ -61,6 +62,9 @@ const Configuracion = lazy(() => import('@/components/admin/Configuracion').then
 const RentabilidadLogistica = lazy(() =>
   import('@/components/admin/RentabilidadLogistica').then((m) => ({ default: m.RentabilidadLogistica })),
 );
+const Recompensas = lazy(() =>
+  import('@/components/admin/Recompensas').then((m) => ({ default: m.Recompensas })),
+);
 
 function TabSkeleton() {
   return (
@@ -94,6 +98,7 @@ export type TabKey =
   | 'reportes'
   | 'ia'
   | 'logistica'
+  | 'recompensas'
   | 'configuracion';
 
 export default function AdminPage() {
@@ -323,6 +328,7 @@ function Dashboard({
         { key: 'clientes' as TabKey, label: 'Clientes (CRM 360)', icon: Users },
         { key: 'desk' as TabKey, label: 'Desk / Atención', icon: LifeBuoy },
         { key: 'marketing' as TabKey, label: 'Marketing & Cupones', icon: Megaphone },
+        { key: 'recompensas' as TabKey, label: 'Saldo y referidos', icon: Gift },
       ],
     },
     {
@@ -518,6 +524,7 @@ function Dashboard({
                 {tab === 'clientes' && <Clientes token={token} />}
                 {tab === 'desk' && <Desk token={token} />}
                 {tab === 'marketing' && <Marketing token={token} />}
+                {tab === 'recompensas' && <Recompensas token={token} />}
                 {tab === 'caja' && <Caja cash={cash} token={token} onChanged={refreshTab} />}
                 {tab === 'finanzas' && <Finanzas token={token} />}
                 {tab === 'logistica' && <RentabilidadLogistica token={token} />}

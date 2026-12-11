@@ -35,6 +35,7 @@ export type AdminTabKey =
   | 'reportes'
   | 'ia'
   | 'logistica'
+  | 'recompensas'
   | 'configuracion';
 
 const SHEET_KEYS: AdminTabKey[] = [
@@ -47,6 +48,7 @@ const SHEET_KEYS: AdminTabKey[] = [
   'caja',
   'finanzas',
   'logistica',
+  'recompensas',
   'desk',
   'marketing',
   'reportes',

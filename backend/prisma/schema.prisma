@@ -6,8 +6,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
   // Conexión directa (sin pooler) solo para `migrate deploy`:
   // los locks de migración no funcionan vía pooler en modo transacción.
   directUrl = env("DIRECT_URL")
@@ -27,25 +27,25 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  cashMovements CashMovement[]
-  openedRegisters CashRegister[]  @relation("RegistersOpened")
-  ordersCreated Order[]        @relation("CreatedBy")
-  auditLogs     AuditLog[]
-  assignedDeliveries Delivery[] @relation("DeliveryAssignee")
+  cashMovements        CashMovement[]
+  openedRegisters      CashRegister[]          @relation("RegistersOpened")
+  ordersCreated        Order[]                 @relation("CreatedBy")
+  auditLogs            AuditLog[]
+  assignedDeliveries   Delivery[]              @relation("DeliveryAssignee")
   courierProfitability DeliveryProfitability[] @relation("ProfitabilityCourier")
-  courierSettlements   CourierSettlement[]      @relation("SettlementCourier")
+  courierSettlements   CourierSettlement[]     @relation("SettlementCourier")
 
   /// Fase 4: cobros y evidencia del repartidor. Nada de esto es caja POS.
-  courierCollections  DeliveryCollection[]  @relation("CourierCollections")
-  courierProofs       DeliveryProof[]       @relation("CourierProofs")
-  courierCashShifts   CourierCashShift[]    @relation("CourierCashShifts")
-  confirmedCashShifts CourierCashShift[]    @relation("CashShiftConfirmer")
+  courierCollections    DeliveryCollection[]   @relation("CourierCollections")
+  courierProofs         DeliveryProof[]        @relation("CourierProofs")
+  courierCashShifts     CourierCashShift[]     @relation("CourierCashShifts")
+  confirmedCashShifts   CourierCashShift[]     @relation("CashShiftConfirmer")
   courierActionReceipts CourierActionReceipt[] @relation("CourierActionReceipts")
 
   /// PIN corto del repartidor (bcrypt). `pinLookup` es HMAC determinista que
   /// permite encontrar la cuenta con el PIN sin recorrer todos los usuarios.
-  pinHash       String?
-  pinLookup     String?  @unique
+  pinHash   String?
+  pinLookup String? @unique
 
   @@map("users")
 }
@@ -76,14 +76,184 @@ model Customer {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
-  orders    Order[]
-  addresses Address[]
-  coupons   Coupon[]
-  reminders Reminder[]
-  deliveries Delivery[]
+  orders           Order[]
+  addresses        Address[]
+  coupons          Coupon[]
+  reminders        Reminder[]
+  deliveries       Delivery[]
+  customerAccounts CustomerAccount[]
 
   @@index([createdAt])
   @@map("customers")
+}
+
+// ───────────────────────────────────────────────
+// CUENTAS DE CLIENTES, SALDO Y REFERIDOS
+// ───────────────────────────────────────────────
+
+enum CustomerAccountStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  SUSPENDED
+}
+
+enum AccountTokenType {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+enum BalanceMovementType {
+  ORDER_SPEND
+  ORDER_RELEASE
+  PURCHASE_REWARD
+  REFERRAL_REWARD
+  REVERSAL
+  ADMIN_ADJUSTMENT
+}
+
+enum BalanceActorType {
+  CUSTOMER
+  SYSTEM
+  STAFF
+}
+
+enum ReferralStatus {
+  REGISTERED
+  PENDING_PURCHASE
+  REWARD_ACCRUED
+  REVERSED
+}
+
+enum RewardType {
+  PURCHASE
+  REFERRAL
+}
+
+enum RewardStatus {
+  ACTIVE
+  REVERSED
+}
+
+/// Cuenta autenticables del cliente. Separada de `User` (staff) para no
+/// mezclar roles ADMIN/SELLER/DELIVERY con permisos de compra.
+model CustomerAccount {
+  id                  String                @id @default(uuid())
+  customerId          String?               @unique
+  name                String
+  email               String                @unique
+  passwordHash        String
+  status              CustomerAccountStatus @default(PENDING_VERIFICATION)
+  emailVerifiedAt     DateTime?
+  balance             Int                   @default(0) // CLP entero
+  referralCode        String                @unique
+  tokenVersion        Int                   @default(0)
+  referredByAccountId String?
+  lastLoginAt         DateTime?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+
+  customer         Customer?         @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  referredBy       CustomerAccount?  @relation("AccountReferrals", fields: [referredByAccountId], references: [id], onDelete: SetNull)
+  referredAccounts CustomerAccount[] @relation("AccountReferrals")
+  tokens           AccountToken[]
+  movements        BalanceMovement[]
+  rewards          RewardCredit[]
+  orders           Order[]
+  referredOrders   Order[]           @relation("OrderReferrer")
+  referralsMade    Referral[]        @relation("ReferralsMade")
+  referralReceived Referral?         @relation("ReferralReceived")
+
+  @@index([status])
+  @@index([referredByAccountId])
+  @@map("customer_accounts")
+}
+
+/// Tokens de un solo uso para verificación de correo y recuperación.
+/// Solo se guarda el hash SHA-256 del token; el valor en claro viaja por email.
+model AccountToken {
+  id        String           @id @default(uuid())
+  accountId String
+  type      AccountTokenType
+  tokenHash String           @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  account CustomerAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, type])
+  @@index([expiresAt])
+  @@map("account_tokens")
+}
+
+/// Historial inmutable de saldo. Los importes son CLP enteros con signo:
+/// positivo = ingreso, negativo = gasto. Nunca se borra una fila.
+model BalanceMovement {
+  id             String              @id @default(uuid())
+  accountId      String
+  amount         Int
+  type           BalanceMovementType
+  reason         String
+  orderId        String?
+  idempotencyKey String?             @unique
+  actorType      BalanceActorType    @default(SYSTEM)
+  actorId        String?
+  createdAt      DateTime            @default(now())
+
+  account CustomerAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  order   Order?          @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([accountId, createdAt])
+  @@index([orderId])
+  @@map("balance_movements")
+}
+
+/// Atribución congelada de un referido. `referredAccountId` es único para
+/// impedir que un cliente cambie de referidor o reclame premios duplicados.
+model Referral {
+  id                String         @id @default(uuid())
+  referrerAccountId String
+  referredAccountId String?        @unique
+  codeUsed          String
+  status            ReferralStatus @default(REGISTERED)
+  sourceOrderId     String?
+  qualifyingOrderId String?        @unique
+  createdAt         DateTime       @default(now())
+  registeredAt      DateTime?
+  rewardedAt        DateTime?
+  reversedAt        DateTime?
+
+  referrer        CustomerAccount  @relation("ReferralsMade", fields: [referrerAccountId], references: [id], onDelete: Cascade)
+  referred        CustomerAccount? @relation("ReferralReceived", fields: [referredAccountId], references: [id], onDelete: SetNull)
+  sourceOrder     Order?           @relation("ReferralSourceOrder", fields: [sourceOrderId], references: [id], onDelete: SetNull)
+  qualifyingOrder Order?           @relation("ReferralQualifyingOrder", fields: [qualifyingOrderId], references: [id], onDelete: SetNull)
+
+  @@index([referrerAccountId, status])
+  @@index([codeUsed])
+  @@map("referrals")
+}
+
+/// Créditos de recompensa. La restricción única (orderId, type) garantiza
+/// una sola acreditación por pedido y por tipo, incluso con reintentos.
+model RewardCredit {
+  id           String       @id @default(uuid())
+  orderId      String
+  accountId    String
+  type         RewardType
+  amount       Int
+  status       RewardStatus @default(ACTIVE)
+  reversalOfId String?
+  createdAt    DateTime     @default(now())
+  reversedAt   DateTime?
+
+  order      Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  account    CustomerAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  reversalOf RewardCredit?   @relation("RewardReversal", fields: [reversalOfId], references: [id], onDelete: SetNull)
+  reversals  RewardCredit[]  @relation("RewardReversal")
+
+  @@unique([orderId, type])
+  @@index([accountId, createdAt])
+  @@map("reward_credits")
 }
 
 enum ReminderStatus {
@@ -110,7 +280,7 @@ model Reminder {
 }
 
 model Address {
-  id           String @id @default(uuid())
+  id           String  @id @default(uuid())
   customerId   String
   metroLine    String
   metroStation String
@@ -128,20 +298,20 @@ model Address {
 // ───────────────────────────────────────────────
 
 model Supplier {
-  id           String      @id @default(uuid())
-  name         String
-  rut          String?     @unique
-  email        String?
-  phone        String?
-  address      String?
-  city         String?
-  contactInfo  String?
+  id            String      @id @default(uuid())
+  name          String
+  rut           String?     @unique
+  email         String?
+  phone         String?
+  address       String?
+  city          String?
+  contactInfo   String?
   contactPerson String?
-  notes        String?
-  paymentTerms PaymentTerm @default(CONTADO)
-  isActive     Boolean     @default(true)
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
+  notes         String?
+  paymentTerms  PaymentTerm @default(CONTADO)
+  isActive      Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
 
   products  Product[]
   purchases Purchase[]
@@ -187,41 +357,41 @@ enum ReceiptStatus {
 // ───────────────────────────────────────────────
 
 model Purchase {
-  id                String         @id @default(uuid())
-  purchaseNumber    String         @unique
-  supplierId        String?
-  status            PurchaseStatus @default(DRAFT)
+  id             String         @id @default(uuid())
+  purchaseNumber String         @unique
+  supplierId     String?
+  status         PurchaseStatus @default(DRAFT)
 
-  documentType      DocumentType?
-  documentNumber    String?
-  documentDate      DateTime?
-  paymentMethod     String?
-  currency          String         @default("CLP")
+  documentType   DocumentType?
+  documentNumber String?
+  documentDate   DateTime?
+  paymentMethod  String?
+  currency       String        @default("CLP")
 
-  subtotal          Int            @default(0)
-  tax               Int            @default(0)
-  discount          Int            @default(0)
-  total             Int            @default(0)
+  subtotal Int @default(0)
+  tax      Int @default(0)
+  discount Int @default(0)
+  total    Int @default(0)
 
-  notes             String?
-  ocrRawData        Json?
-  ocrConfidence     Float?
-  humanCorrections  Json?
+  notes            String?
+  ocrRawData       Json?
+  ocrConfidence    Float?
+  humanCorrections Json?
 
-  receiptStatus     ReceiptStatus  @default(PENDING)
-  receivedAt        DateTime?
-  confirmedAt       DateTime?
-  confirmedById     String?
+  receiptStatus ReceiptStatus @default(PENDING)
+  receivedAt    DateTime?
+  confirmedAt   DateTime?
+  confirmedById String?
 
-  idempotencyKey    String?        @unique
-  createdAt         DateTime       @default(now())
-  updatedAt         DateTime       @updatedAt
+  idempotencyKey String?  @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
-  supplier          Supplier?      @relation(fields: [supplierId], references: [id])
-  items             PurchaseItem[]
-  documents         PurchaseDocument[]
-  receipts          GoodsReceipt[]
-  costHistory       ProductCostHistory[]
+  supplier    Supplier?            @relation(fields: [supplierId], references: [id])
+  items       PurchaseItem[]
+  documents   PurchaseDocument[]
+  receipts    GoodsReceipt[]
+  costHistory ProductCostHistory[]
 
   @@index([status])
   @@index([supplierId])
@@ -232,35 +402,35 @@ model Purchase {
 }
 
 model PurchaseItem {
-  id              String   @id @default(uuid())
-  purchaseId      String
-  productId       String?
-  variantId       String?
+  id         String  @id @default(uuid())
+  purchaseId String
+  productId  String?
+  variantId  String?
 
-  productName     String
-  variantName     String?
-  sku             String?
-  barcode         String?
+  productName String
+  variantName String?
+  sku         String?
+  barcode     String?
 
-  quantity        Int
-  unitCost        Int
-  discount        Int      @default(0)
-  tax             Int      @default(0)
-  totalCost       Int
+  quantity  Int
+  unitCost  Int
+  discount  Int @default(0)
+  tax       Int @default(0)
+  totalCost Int
 
-  receivedQty     Int      @default(0)
+  receivedQty Int @default(0)
 
-  notes           String?
-  ocrConfidence   Float?
-  ocrRawData      Json?
+  notes         String?
+  ocrConfidence Float?
+  ocrRawData    Json?
 
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  purchase        Purchase         @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
-  product         Product?         @relation(fields: [productId], references: [id])
-  variant         ProductVariant?  @relation(fields: [variantId], references: [id])
-  receiptItems    GoodsReceiptItem[]
+  purchase     Purchase           @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  product      Product?           @relation(fields: [productId], references: [id])
+  variant      ProductVariant?    @relation(fields: [variantId], references: [id])
+  receiptItems GoodsReceiptItem[]
 
   @@index([purchaseId])
   @@index([productId])
@@ -269,42 +439,42 @@ model PurchaseItem {
 }
 
 model PurchaseDocument {
-  id              String   @id @default(uuid())
-  purchaseId      String
-  documentType    String
-  fileName        String
-  originalName    String?
-  mimeType        String
-  fileSize        Int
-  storagePath     String
+  id           String  @id @default(uuid())
+  purchaseId   String
+  documentType String
+  fileName     String
+  originalName String?
+  mimeType     String
+  fileSize     Int
+  storagePath  String
 
-  ocrProcessed    Boolean  @default(false)
-  ocrRawData      Json?
-  ocrConfidence   Float?
+  ocrProcessed  Boolean @default(false)
+  ocrRawData    Json?
+  ocrConfidence Float?
 
-  createdAt       DateTime @default(now())
+  createdAt DateTime @default(now())
 
-  purchase        Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  purchase Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
 
   @@index([purchaseId])
   @@map("purchase_documents")
 }
 
 model GoodsReceipt {
-  id              String   @id @default(uuid())
-  purchaseId      String
-  receiptNumber   String   @unique
-  status          ReceiptStatus @default(PENDING)
+  id            String        @id @default(uuid())
+  purchaseId    String
+  receiptNumber String        @unique
+  status        ReceiptStatus @default(PENDING)
 
-  notes           String?
-  receivedAt      DateTime @default(now())
-  receivedById    String?
+  notes        String?
+  receivedAt   DateTime @default(now())
+  receivedById String?
 
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  purchase        Purchase          @relation(fields: [purchaseId], references: [id])
-  items           GoodsReceiptItem[]
+  purchase Purchase           @relation(fields: [purchaseId], references: [id])
+  items    GoodsReceiptItem[]
 
   @@index([purchaseId])
   @@index([status])
@@ -313,21 +483,21 @@ model GoodsReceipt {
 }
 
 model GoodsReceiptItem {
-  id              String   @id @default(uuid())
-  receiptId       String
-  purchaseItemId  String
-  variantId       String?
+  id             String  @id @default(uuid())
+  receiptId      String
+  purchaseItemId String
+  variantId      String?
 
-  expectedQty     Int
-  receivedQty     Int
-  damagedQty      Int      @default(0)
-  notes           String?
+  expectedQty Int
+  receivedQty Int
+  damagedQty  Int     @default(0)
+  notes       String?
 
-  createdAt       DateTime @default(now())
+  createdAt DateTime @default(now())
 
-  receipt         GoodsReceipt     @relation(fields: [receiptId], references: [id], onDelete: Cascade)
-  purchaseItem    PurchaseItem     @relation(fields: [purchaseItemId], references: [id])
-  variant         ProductVariant?  @relation(fields: [variantId], references: [id])
+  receipt      GoodsReceipt    @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  purchaseItem PurchaseItem    @relation(fields: [purchaseItemId], references: [id])
+  variant      ProductVariant? @relation(fields: [variantId], references: [id])
 
   @@index([receiptId])
   @@index([purchaseItemId])
@@ -335,23 +505,23 @@ model GoodsReceiptItem {
 }
 
 model ProductCostHistory {
-  id              String   @id @default(uuid())
-  productId       String?
-  variantId       String?
-  purchaseId      String?
+  id         String  @id @default(uuid())
+  productId  String?
+  variantId  String?
+  purchaseId String?
 
-  quantity        Int
-  unitCost        Int
-  totalCost       Int
-  previousCost    Int?
-  newAverageCost  Int?
+  quantity       Int
+  unitCost       Int
+  totalCost      Int
+  previousCost   Int?
+  newAverageCost Int?
 
-  purchaseDate    DateTime @default(now())
-  createdAt       DateTime @default(now())
+  purchaseDate DateTime @default(now())
+  createdAt    DateTime @default(now())
 
-  product         Product?         @relation(fields: [productId], references: [id])
-  variant         ProductVariant?  @relation(fields: [variantId], references: [id])
-  purchase        Purchase?        @relation(fields: [purchaseId], references: [id])
+  product  Product?        @relation(fields: [productId], references: [id])
+  variant  ProductVariant? @relation(fields: [variantId], references: [id])
+  purchase Purchase?       @relation(fields: [purchaseId], references: [id])
 
   @@index([productId])
   @@index([variantId])
@@ -365,13 +535,13 @@ model ProductCostHistory {
 // ───────────────────────────────────────────────
 
 model Category {
-  id          String    @id @default(uuid())
-  name        String    @unique
-  slug        String    @unique
+  id          String  @id @default(uuid())
+  name        String  @unique
+  slug        String  @unique
   description String?
   imageUrl    String?
-  isActive    Boolean   @default(true)
-  sortOrder   Int       @default(0)
+  isActive    Boolean @default(true)
+  sortOrder   Int     @default(0)
 
   products Product[]
 
@@ -379,11 +549,11 @@ model Category {
 }
 
 model Brand {
-  id       String    @id @default(uuid())
-  name     String    @unique
-  slug     String    @unique
+  id       String  @id @default(uuid())
+  name     String  @unique
+  slug     String  @unique
   logoUrl  String?
-  isActive Boolean   @default(true)
+  isActive Boolean @default(true)
 
   products Product[]
 
@@ -408,25 +578,25 @@ model Product {
   ingredients       String?
   descriptionShort  String?
   seoTitle          String?
-  aiSources         Json?    // fuentes usadas por el borrador (trazabilidad)
-  aiConfidence      Json?    // confianza por campo al aprobar
+  aiSources         Json? // fuentes usadas por el borrador (trazabilidad)
+  aiConfidence      Json? // confianza por campo al aprobar
   isActive          Boolean  @default(true)
   isFeatured        Boolean  @default(false)
   categoryId        String
   brandId           String?
-  lowStockThreshold Int?     // null = use global default (5)
+  lowStockThreshold Int? // null = use global default (5)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
-  category   Category         @relation(fields: [categoryId], references: [id])
-  brand      Brand?           @relation(fields: [brandId], references: [id])
-  variants   ProductVariant[]
-  orderItems OrderItem[]
-  supplier   Supplier?        @relation(fields: [supplierId], references: [id])
-  supplierId String?
+  category         Category             @relation(fields: [categoryId], references: [id])
+  brand            Brand?               @relation(fields: [brandId], references: [id])
+  variants         ProductVariant[]
+  orderItems       OrderItem[]
+  supplier         Supplier?            @relation(fields: [supplierId], references: [id])
+  supplierId       String?
   stockAdjustments StockAdjustment[]
-  purchaseItems PurchaseItem[]
-  costHistory    ProductCostHistory[]
+  purchaseItems    PurchaseItem[]
+  costHistory      ProductCostHistory[]
 
   @@index([isActive])
   @@index([categoryId])
@@ -436,30 +606,30 @@ model Product {
 }
 
 model ProductVariant {
-  id                String   @id @default(uuid())
-  productId         String
-  sku               String @unique
-  barcode           String?  @unique
-  variantName       String
-  attributes        Json
-  price             Int?
-  costPrice         Int?    @default(0)       // costo interno de última compra
-  physicalStock     Int     @default(0) @map("stock")  // stock físico interno
-  reservedStock     Int     @default(0)       // reservado para pedidos/ventas
-  publicStock       Int     @default(0)       // stock público visible en landing
-  publicPublished   Boolean @default(false) // controla si stock público es visible
-  imageUrl          String?
-  isActive          Boolean @default(true)
-  lowStockAlert     Int     @default(5)       // umbral de alerta stock bajo
+  id              String  @id @default(uuid())
+  productId       String
+  sku             String  @unique
+  barcode         String? @unique
+  variantName     String
+  attributes      Json
+  price           Int?
+  costPrice       Int?    @default(0) // costo interno de última compra
+  physicalStock   Int     @default(0) @map("stock") // stock físico interno
+  reservedStock   Int     @default(0) // reservado para pedidos/ventas
+  publicStock     Int     @default(0) // stock público visible en landing
+  publicPublished Boolean @default(false) // controla si stock público es visible
+  imageUrl        String?
+  isActive        Boolean @default(true)
+  lowStockAlert   Int     @default(5) // umbral de alerta stock bajo
 
-  product               Product              @relation(fields: [productId], references: [id], onDelete: Cascade)
-  batches               Batch[]
-  orderItems           OrderItem[]
-  inventoryMovements   InventoryMovement[]
-  stockAdjustments     StockAdjustment[]
-  purchaseItems        PurchaseItem[]
-  goodsReceiptItems    GoodsReceiptItem[]
-  costHistory          ProductCostHistory[]
+  product            Product              @relation(fields: [productId], references: [id], onDelete: Cascade)
+  batches            Batch[]
+  orderItems         OrderItem[]
+  inventoryMovements InventoryMovement[]
+  stockAdjustments   StockAdjustment[]
+  purchaseItems      PurchaseItem[]
+  goodsReceiptItems  GoodsReceiptItem[]
+  costHistory        ProductCostHistory[]
 
   @@index([productId])
   @@index([isActive])
@@ -488,50 +658,63 @@ model Batch {
 // ───────────────────────────────────────────────
 
 model Order {
-  id              String        @id @default(uuid())
-  orderNumber     String        @unique
-  idempotencyKey  String?       @unique
+  id              String         @id @default(uuid())
+  orderNumber     String         @unique
+  idempotencyKey  String?        @unique
   customerId      String
   customerName    String
   customerPhone   String
   customerRut     String?
-  deliveryType    DeliveryType  @default(METRO)
+  deliveryType    DeliveryType   @default(METRO)
   metroLine       String?
   metroStation    String?
   deliveryDay     String?
   deliveryTime    String?
   deliveryDetails String?
   subtotal        Int
-  discount        Int           @default(0)
+  discount        Int            @default(0)
   couponCode      String?
-  shippingCost    Int           @default(0)
+  shippingCost    Int            @default(0)
   total           Int
-  totalCost       Int           @default(0)
-  profit          Int           @default(0)
-  profitMargin    Float         @default(0)
-  paymentStatus   PaymentStatus @default(PENDING)
+  totalCost       Int            @default(0)
+  profit          Int            @default(0)
+  profitMargin    Float          @default(0)
+  paymentStatus   PaymentStatus  @default(PENDING)
   paymentMethod   PaymentMethod?
   paymentProofUrl String?
   paymentNotes    String?
   paidAt          DateTime?
-  status          OrderStatus   @default(PENDING)
-  needsInvoice    Boolean       @default(false)
+  status          OrderStatus    @default(PENDING)
+  needsInvoice    Boolean        @default(false)
   invoiceType     InvoiceType?
   invoiceFolio    String?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
-  scheduledAt     DateTime?     // fecha para la cual está agendado (state=AGENDADO)
-  soldAt          DateTime?     // fecha que efectivamente fue venta (cuando confirma)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  scheduledAt     DateTime? // fecha para la cual está agendado (state=AGENDADO)
+  soldAt          DateTime? // fecha que efectivamente fue venta (cuando confirma)
 
-  createdById     String?
-  cashRegisterId  String?
+  createdById    String?
+  cashRegisterId String?
 
-  customer             Customer            @relation(fields: [customerId], references: [id])
-  items                OrderItem[]
-  createdBy            User?               @relation("CreatedBy", fields: [createdById], references: [id])
-  inventoryMovements   InventoryMovement[]
-  delivery             Delivery?
-  profitability        DeliveryProfitability?
+  // Cuenta autenticada, saldo aplicado y atribución congelada (Rewards)
+  customerAccountId String?
+  balanceApplied    Int       @default(0) // CLP entero descontado al crear el pedido
+  referralCode      String? // código introducido en registro/checkout
+  referrerAccountId String? // referidor resuelto en servidor, no confiable desde browser
+  rewardSettledAt   DateTime?
+
+  customer           Customer               @relation(fields: [customerId], references: [id])
+  items              OrderItem[]
+  createdBy          User?                  @relation("CreatedBy", fields: [createdById], references: [id])
+  inventoryMovements InventoryMovement[]
+  delivery           Delivery?
+  profitability      DeliveryProfitability?
+  customerAccount    CustomerAccount?       @relation(fields: [customerAccountId], references: [id], onDelete: SetNull)
+  referrerAccount    CustomerAccount?       @relation("OrderReferrer", fields: [referrerAccountId], references: [id], onDelete: SetNull)
+  balanceMovements   BalanceMovement[]
+  rewardCredits      RewardCredit[]
+  referralsFromCode  Referral[]             @relation("ReferralSourceOrder")
+  referralsQualified Referral[]             @relation("ReferralQualifyingOrder")
 
   @@index([status])
   @@index([paymentStatus])
@@ -540,22 +723,24 @@ model Order {
   @@index([cashRegisterId])
   @@index([status, createdAt])
   @@index([customerId, createdAt])
+  @@index([customerAccountId])
+  @@index([referralCode])
   @@map("orders")
 }
 
 model Coupon {
-  id             String   @id @default(uuid())
-  code           String   @unique
-  customerId     String?
-  customerName   String
-  customerPhone  String
+  id              String    @id @default(uuid())
+  code            String    @unique
+  customerId      String?
+  customerName    String
+  customerPhone   String
   discountPercent Int
-  expiresAt      DateTime?
-  usedAt         DateTime?
-  usedOrderId    String?
-  isActive       Boolean  @default(true)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  expiresAt       DateTime?
+  usedAt          DateTime?
+  usedOrderId     String?
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   customer Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
 
@@ -573,13 +758,13 @@ model OrderItem {
   variantName String
   sku         String
   unitPrice   Int
-  unitCost    Int    @default(0)
+  unitCost    Int     @default(0)
   quantity    Int
   total       Int
-  profit      Int    @default(0)
+  profit      Int     @default(0)
 
-  order   Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product Product?       @relation(fields: [productId], references: [id])
+  order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product?        @relation(fields: [productId], references: [id])
   variant ProductVariant? @relation(fields: [variantId], references: [id])
 
   @@index([orderId])
@@ -632,15 +817,15 @@ enum InvoiceType {
 // ───────────────────────────────────────────────
 
 model CashRegister {
-  id            String    @id @default(uuid())
-  openedAt      DateTime  @default(now())
-  closedAt      DateTime?
-  openedById    String
-  initialAmount Int
-  finalAmount   Int?
+  id             String    @id @default(uuid())
+  openedAt       DateTime  @default(now())
+  closedAt       DateTime?
+  openedById     String
+  initialAmount  Int
+  finalAmount    Int?
   expectedAmount Int?
-  difference    Int?
-  isOpen        Boolean   @default(true)
+  difference     Int?
+  isOpen         Boolean   @default(true)
 
   openedBy  User           @relation("RegistersOpened", fields: [openedById], references: [id])
   movements CashMovement[]
@@ -650,14 +835,14 @@ model CashRegister {
 }
 
 model CashMovement {
-  id          String          @id @default(uuid())
+  id          String           @id @default(uuid())
   registerId  String
   type        CashMovementType
   amount      Int
   reason      String
   orderId     String?
   createdById String
-  createdAt   DateTime        @default(now())
+  createdAt   DateTime         @default(now())
 
   register  CashRegister @relation(fields: [registerId], references: [id])
   createdBy User         @relation(fields: [createdById], references: [id])
@@ -678,18 +863,22 @@ enum CashMovementType {
 // ───────────────────────────────────────────────
 
 model AuditLog {
-  id        String   @id @default(uuid())
-  userId    String?
-  action    String
-  entity    String
-  entityId  String?
-  oldValue  Json?
-  newValue  Json?
-  ipAddress String?
-  createdAt DateTime @default(now())
+  id              String   @id @default(uuid())
+  userId          String?
+  action          String
+  entity          String
+  entityId        String?
+  oldValue        Json?
+  newValue        Json?
+  ipAddress       String?
+  // Origen de la acción: staff (userId), customer (actorCustomerId) o sistema.
+  actorType       String?  @default("STAFF")
+  actorCustomerId String?
+  createdAt       DateTime @default(now())
 
-  user   User?  @relation(fields: [userId], references: [id])
+  user User? @relation(fields: [userId], references: [id])
 
+  @@index([actorCustomerId])
   @@map("audit_logs")
 }
 
@@ -764,19 +953,19 @@ enum MovementType {
 }
 
 model InventoryMovement {
-  id             String       @id @default(uuid())
-  variantId      String
-  type           MovementType
-  quantity       Int
-  previousStock  Int
-  newStock       Int
-  orderId        String?
-  purchaseId     String?
-  receiptId      String?
-  userId         String?
-  notes          String?
-  unitCost       Int?
-  createdAt      DateTime     @default(now())
+  id            String       @id @default(uuid())
+  variantId     String
+  type          MovementType
+  quantity      Int
+  previousStock Int
+  newStock      Int
+  orderId       String?
+  purchaseId    String?
+  receiptId     String?
+  userId        String?
+  notes         String?
+  unitCost      Int?
+  createdAt     DateTime     @default(now())
 
   variant ProductVariant @relation(fields: [variantId], references: [id])
   order   Order?         @relation(fields: [orderId], references: [id])
@@ -801,14 +990,14 @@ enum AdjustmentReason {
 }
 
 model StockAdjustment {
-  id             String           @id @default(uuid())
-  productId      String
-  variantId      String?
-  quantityDelta  Int              // positive = ingreso, negative = merma/devolución
-  reason         AdjustmentReason
-  notes          String?
-  createdById    String?
-  createdAt      DateTime         @default(now())
+  id            String           @id @default(uuid())
+  productId     String
+  variantId     String?
+  quantityDelta Int // positive = ingreso, negative = merma/devolución
+  reason        AdjustmentReason
+  notes         String?
+  createdById   String?
+  createdAt     DateTime         @default(now())
 
   product Product         @relation(fields: [productId], references: [id])
   variant ProductVariant? @relation(fields: [variantId], references: [id])
@@ -874,54 +1063,54 @@ enum DeliveryStatus {
 }
 
 model Delivery {
-  id              String          @id @default(uuid())
-  orderId         String          @unique
-  customerId      String
-  deliveryType    DeliveryType
+  id           String       @id @default(uuid())
+  orderId      String       @unique
+  customerId   String
+  deliveryType DeliveryType
 
-  stationId       String?
-  address         String?
+  stationId String?
+  address   String?
 
   /// Día de entrega en calendario Chile (YYYY-MM-DD). Es la ÚNICA verdad para
   /// filtrar y contar logística: no depende de zona horaria ni de la hora.
-  deliveryDay    String?
-  deliveryDate    DateTime?
-  windowStart     String?
-  windowEnd       String?
+  deliveryDay  String?
+  deliveryDate DateTime?
+  windowStart  String?
+  windowEnd    String?
 
-  meetingPoint    String?
-  notes           String?
+  meetingPoint String?
+  notes        String?
 
-  status          DeliveryStatus  @default(CREATED)
+  status DeliveryStatus @default(CREATED)
 
   calendarEventId String?
   routeId         String?
   routeSequence   Int?
 
-  assignedTo      String?
+  assignedTo String?
 
   /// Motivo del fallo (No entregado / No llegó / Problema). Obligatorio cuando
   /// el repartidor cierra la entrega sin éxito.
-  failureReason   String?
+  failureReason String?
 
-  deliveryCode    String          @default(uuid())
+  deliveryCode String @default(uuid())
 
-  confirmedAt     DateTime?
-  startedAt       DateTime?
-  arrivedAt       DateTime?
-  deliveredAt     DateTime?
+  confirmedAt DateTime?
+  startedAt   DateTime?
+  arrivedAt   DateTime?
+  deliveredAt DateTime?
 
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  order    Order         @relation(fields: [orderId], references: [id])
-  customer Customer      @relation(fields: [customerId], references: [id])
-  station  MetroStation? @relation(fields: [stationId], references: [id])
-  assignedUser User?     @relation("DeliveryAssignee", fields: [assignedTo], references: [id], onDelete: SetNull)
-  auditLogs DeliveryAuditLog[]
+  order         Order                  @relation(fields: [orderId], references: [id])
+  customer      Customer               @relation(fields: [customerId], references: [id])
+  station       MetroStation?          @relation(fields: [stationId], references: [id])
+  assignedUser  User?                  @relation("DeliveryAssignee", fields: [assignedTo], references: [id], onDelete: SetNull)
+  auditLogs     DeliveryAuditLog[]
   profitability DeliveryProfitability?
-  collection DeliveryCollection?
-  proof      DeliveryProof?
+  collection    DeliveryCollection?
+  proof         DeliveryProof?
 
   @@index([orderId])
   @@index([customerId])
@@ -937,14 +1126,14 @@ model Delivery {
 }
 
 model DeliveryAuditLog {
-  id          String   @id @default(uuid())
-  deliveryId  String
-  userId      String?
-  action      String
-  oldValue    Json?
-  newValue    Json?
-  metadata    Json?
-  createdAt   DateTime @default(now())
+  id         String   @id @default(uuid())
+  deliveryId String
+  userId     String?
+  action     String
+  oldValue   Json?
+  newValue   Json?
+  metadata   Json?
+  createdAt  DateTime @default(now())
 
   delivery Delivery @relation(fields: [deliveryId], references: [id])
 
@@ -1007,10 +1196,10 @@ model DeliveryProof {
 
 /// Rendición diaria del repartidor. Es su "caja", separada del POS.
 model CourierCashShift {
-  id                    String          @id @default(uuid())
-  courierId             String
-  day                   String
-  status                CashShiftStatus @default(ABIERTA)
+  id        String          @id @default(uuid())
+  courierId String
+  day       String
+  status    CashShiftStatus @default(ABIERTA)
 
   expectedEfectivo      Int @default(0)
   expectedTransferencia Int @default(0)
@@ -1025,8 +1214,8 @@ model CourierCashShift {
   closedAt      DateTime?
   confirmedAt   DateTime?
   confirmedById String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   courier     User  @relation("CourierCashShifts", fields: [courierId], references: [id])
   confirmedBy User? @relation("CashShiftConfirmer", fields: [confirmedById], references: [id], onDelete: SetNull)
@@ -1060,12 +1249,12 @@ model CourierActionReceipt {
 // ───────────────────────────────────────────────
 
 model ExpenseCategory {
-  id        String    @id @default(uuid())
-  name      String    @unique
+  id        String   @id @default(uuid())
+  name      String   @unique
   color     String?
-  isActive  Boolean   @default(true)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   expenses Expense[]
 
@@ -1073,15 +1262,15 @@ model ExpenseCategory {
 }
 
 model Expense {
-  id          String    @id @default(uuid())
+  id          String   @id @default(uuid())
   categoryId  String?
   description String
   amount      Int
-  spentAt     DateTime  @default(now())
+  spentAt     DateTime @default(now())
   notes       String?
   createdById String?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   category ExpenseCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 
@@ -1114,9 +1303,9 @@ model PushSubscription {
 // ───────────────────────────────────────────────
 
 model DeliverySettings {
-  id                       String @id @default(uuid())
-  key                      String @unique
-  value                    Json
+  id    String @id @default(uuid())
+  key   String @unique
+  value Json
 
   @@map("delivery_settings")
 }
@@ -1126,28 +1315,28 @@ model DeliverySettings {
 // ───────────────────────────────────────────────
 
 model PreferenciaNotificacion {
-  id                  String   @id @default(uuid())
-  usuarioId           String   @unique
-  nuevaVenta          Boolean  @default(true)
-  pagoRecibido        Boolean  @default(true)
-  pedidoAgendado      Boolean  @default(true)
+  id                    String   @id @default(uuid())
+  usuarioId             String   @unique
+  nuevaVenta            Boolean  @default(true)
+  pagoRecibido          Boolean  @default(true)
+  pedidoAgendado        Boolean  @default(true)
   recordatorioAgendados Boolean  @default(true)
-  stockBajo           Boolean  @default(true)
-  resumenDiario       Boolean  @default(true)
-  silencioDesde       String?  // HH:MM en horario de Santiago
-  silencioHasta       String?  // HH:MM en horario de Santiago
-  creadaEn            DateTime @default(now())
-  actualizadaEn       DateTime @updatedAt
+  stockBajo             Boolean  @default(true)
+  resumenDiario         Boolean  @default(true)
+  silencioDesde         String? // HH:MM en horario de Santiago
+  silencioHasta         String? // HH:MM en horario de Santiago
+  creadaEn              DateTime @default(now())
+  actualizadaEn         DateTime @updatedAt
 
   @@index([usuarioId])
   @@map("preferencias_notificacion")
 }
 
 model NotificacionEnviada {
-  id          String   @id @default(uuid())
-  tipo        String   // nueva_venta | pago_recibido | pedido_agendado | recordatorio_agendados | stock_bajo | resumen_diario
-  referencia  String   // id de pedido o fecha (yyyy-mm-dd) para los diarios
-  enviadaEn   DateTime @default(now())
+  id         String   @id @default(uuid())
+  tipo       String // nueva_venta | pago_recibido | pedido_agendado | recordatorio_agendados | stock_bajo | resumen_diario
+  referencia String // id de pedido o fecha (yyyy-mm-dd) para los diarios
+  enviadaEn  DateTime @default(now())
 
   @@unique([tipo, referencia])
   @@map("notificaciones_enviadas")
@@ -1180,14 +1369,14 @@ enum CourierChargeType {
 /// Tarifas logísticas versionadas. Actualizar crea una versión nueva y
 /// desactiva la anterior; los pedidos históricos conservan su snapshot.
 model LogisticsConfig {
-  id             String   @id @default(uuid())
-  courierCost    Int      @default(2500)
-  customerFee    Int      @default(1000)
-  nutrifitSubsidy Int     @default(1500)
-  effectiveFrom  DateTime @default(now())
-  isActive       Boolean  @default(true)
-  createdById    String?
-  createdAt      DateTime @default(now())
+  id              String   @id @default(uuid())
+  courierCost     Int      @default(2500)
+  customerFee     Int      @default(1000)
+  nutrifitSubsidy Int      @default(1500)
+  effectiveFrom   DateTime @default(now())
+  isActive        Boolean  @default(true)
+  createdById     String?
+  createdAt       DateTime @default(now())
 
   profitability DeliveryProfitability[]
 
@@ -1198,12 +1387,12 @@ model LogisticsConfig {
 /// Snapshot financiero inmutable por entrega. El unique en deliveryId/orderId
 /// impide contabilizar dos veces la misma entrega.
 model DeliveryProfitability {
-  id          String @id @default(uuid())
-  deliveryId  String @unique
-  orderId     String @unique
-  courierId   String?
-  orderNumber String
-  customerName String @default("")
+  id           String  @id @default(uuid())
+  deliveryId   String  @unique
+  orderId      String  @unique
+  courierId    String?
+  orderNumber  String
+  customerName String  @default("")
 
   deliveryDay String?
   deliveredAt DateTime?
@@ -1222,10 +1411,10 @@ model DeliveryProfitability {
   /// Ganancia bruta + cobro entrega - costo repartidor (sin doble descuento).
   netProfit       Int @default(0)
 
-  otherExpenses    Int @default(0)
-  operatingResult  Int @default(0)
+  otherExpenses   Int @default(0)
+  operatingResult Int @default(0)
 
-  chargeType       CourierChargeType @default(ENTREGA_REALIZADA)
+  chargeType       CourierChargeType   @default(ENTREGA_REALIZADA)
   chargeReason     String?
   configId         String?
   configSnapshot   Json?
@@ -1235,11 +1424,11 @@ model DeliveryProfitability {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  delivery   Delivery            @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
-  order      Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  courier    User?               @relation("ProfitabilityCourier", fields: [courierId], references: [id], onDelete: SetNull)
-  config     LogisticsConfig?    @relation(fields: [configId], references: [id], onDelete: SetNull)
-  settlement CourierSettlement?  @relation(fields: [settlementId], references: [id], onDelete: SetNull)
+  delivery   Delivery                @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  order      Order                   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  courier    User?                   @relation("ProfitabilityCourier", fields: [courierId], references: [id], onDelete: SetNull)
+  config     LogisticsConfig?        @relation(fields: [configId], references: [id], onDelete: SetNull)
+  settlement CourierSettlement?      @relation(fields: [settlementId], references: [id], onDelete: SetNull)
   items      CourierSettlementItem[]
 
   @@index([courierId, settlementStatus])
@@ -1257,15 +1446,15 @@ model CourierSettlement {
   courierName      String
   status           SettlementStatus @default(PENDIENTE)
 
-  periodFrom String?
-  periodTo   String?
-  deliveriesCount Int @default(0)
-  totalAmount     Int @default(0)
+  periodFrom      String?
+  periodTo        String?
+  deliveriesCount Int     @default(0)
+  totalAmount     Int     @default(0)
 
-  paymentMethod String?
-  paymentDate   DateTime?
-  paidAt        DateTime?
-  notes         String?
+  paymentMethod   String?
+  paymentDate     DateTime?
+  paidAt          DateTime?
+  notes           String?
   cancelledReason String?
 
   createdById   String?
@@ -1273,7 +1462,7 @@ model CourierSettlement {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  courier User? @relation("SettlementCourier", fields: [courierId], references: [id], onDelete: SetNull)
+  courier User?                   @relation("SettlementCourier", fields: [courierId], references: [id], onDelete: SetNull)
   entries DeliveryProfitability[]
   items   CourierSettlementItem[]
 
@@ -1286,16 +1475,16 @@ model CourierSettlement {
 /// Detalle explícito de cada entrega incluida en una liquidación. El unique
 /// en profitabilityId es la última barrera contra liquidar dos veces.
 model CourierSettlementItem {
-  id             String @id @default(uuid())
-  settlementId   String
-  profitabilityId String @unique
-  orderId        String
-  deliveryId     String
-  deliveryDay    String?
-  amount         Int
-  createdAt      DateTime @default(now())
+  id              String   @id @default(uuid())
+  settlementId    String
+  profitabilityId String   @unique
+  orderId         String
+  deliveryId      String
+  deliveryDay     String?
+  amount          Int
+  createdAt       DateTime @default(now())
 
-  settlement    CourierSettlement    @relation(fields: [settlementId], references: [id], onDelete: Cascade)
+  settlement    CourierSettlement     @relation(fields: [settlementId], references: [id], onDelete: Cascade)
   profitability DeliveryProfitability @relation(fields: [profitabilityId], references: [id], onDelete: Cascade)
 
   @@index([settlementId])

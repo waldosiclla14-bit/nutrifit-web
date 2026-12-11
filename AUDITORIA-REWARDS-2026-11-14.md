@@ -624,4 +624,38 @@ Sin estas tres respuestas, implementar sería construir sobre supuestos.
 
 ---
 
-*Fin del informe. No se modificó código, base de datos, checkout ni configuración. Se espera autorización explícita para la Fase 2/3.*
+*Fin del informe original (auditoría de solo lectura).*
+
+---
+
+## Implementación posterior (2026-11-28)
+
+Este documento se conserva como diagnóstico original. Con posterioridad se autorizó e implementó:
+
+- Identidad de cliente separada del staff (`CustomerAccount`, cookie HttpOnly `nf_customer_token`,
+  audiencia `nutrifit-customer`), con verificación de correo, recuperación y cambio de contraseña.
+- Saldo NutriFit CLP entero, debitado atómicamente al crear el pedido y devuelto con movimiento si
+  el pedido falla, se cancela o se reembolsa. No cubre envío y el total nunca es negativo.
+- Recompensas de $1.000 por compra pagada y entregada y $1.000 al referente por la primera compra
+  del referido, con restricciones únicas, reversas compensatorias e historial inmutable.
+- Códigos `NF-` + 16 hex, atribución congelada, bloqueo de autorreferidos y cuentas duplicadas, y
+  estados de invitación sin exponer datos del referido.
+- Checkout integrado: sesión de cliente, saldo aplicado y código de referido se sincronizan antes de
+  abrir WhatsApp; si falla la red, el pedido va por WhatsApp y se informa el estado.
+- Páginas `/registro`, `/verificar-correo`, `/iniciar-sesion`, `/recuperar-acceso`, `/programa`,
+  `/mi-cuenta` y pestaña admin **Saldo y referidos**.
+- Migración `backend/prisma/migrations/20261128_customer_accounts_rewards/migration.sql`.
+- Variables nuevas documentadas en `README.md` y `backend/.env.example`.
+- Specs agregadas: `balance.service.spec.ts`, `customer-auth.service.spec.ts`,
+  `referral.service.spec.ts`, `rewards.service.spec.ts`, pruebas de saldo en
+  `orders.service.spec.ts` y `src/lib/customer-auth.test.ts`. Totales: backend 330 tests,
+  frontend 281 tests, todos en verde.
+- Correcciones de revisión final: doble descuento de saldo en checkout, débito atómico fallado,
+  bono de referido por primera compra, `SameSite=Lax`, verificación idempotente, invalidación de
+  tokens al cambiar clave, `req.ip` para limitadores, regresión `DELIVERED→PAID`, bloqueo de
+  checkout sincronizado con saldo y accesibilidad de errores/enlaces.
+
+Pendiente de confirmación/operación: aplicación de la migración en Neon/Render, configuración de
+`EMAIL_API_KEY` en producción, confirmación de negocio de `REWARD_MIN_SUBTOTAL_CLP` (hoy `0`) y
+pruebas manuales de extremo a extremo. No existe pasarela de pago: la confirmación de pago y entrega
+sigue siendo manual.

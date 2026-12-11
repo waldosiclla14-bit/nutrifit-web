@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { ChevronDown, Heart, Instagram, Menu, ShoppingBag, X } from 'lucide-react';
+import { ChevronDown, Heart, Instagram, Menu, ShoppingBag, UserRound, X } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { useCustomerAuth } from '@/context/CustomerAuthContext';
 import { useFavorites } from '@/context/FavoritesContext';
 import { BRAND, CATEGORIES, GOALS } from '@/data/seed';
 import SearchBox from '@/components/layout/SearchBox';
@@ -19,6 +20,7 @@ const NAV = [
 
 export default function Header() {
   const { itemCount, openCart } = useCart();
+  const { session } = useCustomerAuth();
   const { count: favCount } = useFavorites();
   const [menuOpen, setMenuOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<'cat' | 'goal' | null>(null);
@@ -141,6 +143,14 @@ export default function Header() {
                 </span>
               )}
             </Link>
+            <Link
+              href="/mi-cuenta"
+              aria-label={session?.user?.emailVerified ? 'Mi cuenta' : 'Iniciar sesión'}
+              title={session?.user?.emailVerified ? 'Mi cuenta' : 'Iniciar sesión'}
+              className="relative flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-gray-100"
+            >
+              <UserRound size={19} />
+            </Link>
             <button
               type="button"
               onClick={openCart}
@@ -220,6 +230,13 @@ export default function Header() {
                 className="mt-1 flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors hover:bg-gray-100"
               >
                 <Heart size={16} /> Mis favoritos
+              </Link>
+              <Link
+                href="/mi-cuenta"
+                onClick={() => setMenuOpen(false)}
+                className="mt-1 flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors hover:bg-gray-100"
+              >
+                <UserRound size={16} /> Mi cuenta
               </Link>
             </div>
           </div>
