@@ -108,11 +108,24 @@ export function buildOfferShippingDetails(zone: ShippingZone) {
   };
 }
 
-/** priceValidUntil: último día del mes en curso (siempre futura, ISO 8601). */
+/**
+ * `priceValidUntil`: último día del mes en curso, en formato ISO 8601.
+ *
+ * Se construye con los getters locales a propósito. `toISOString()` convierte a
+ * UTC y, en husos con offset positivo, devuelve el día anterior (medianoche
+ * local del día 30 es día 29 en UTC). Los valores de fecha de Google son
+ * "fecha sin hora": no deben depender del huso del servidor.
+ *
+ * En el último día del mes este valor es hoy, no futuro: es el límite de la
+ * oferta, no una promesa de vigencia. El test verifica esa invariante real.
+ */
 export function priceValidUntil(): string {
   const now = new Date();
   const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-  return lastDay.toISOString().slice(0, 10);
+  const year = lastDay.getFullYear();
+  const month = String(lastDay.getMonth() + 1).padStart(2, '0');
+  const day = String(lastDay.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 /**

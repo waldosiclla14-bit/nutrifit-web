@@ -28,6 +28,7 @@ describe('CustomerAuthService', () => {
       accountToken: {
         create: jest.fn(),
         findUnique: jest.fn(),
+        deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
       customer: { create: jest.fn(), findUnique: jest.fn() },
@@ -75,6 +76,26 @@ describe('CustomerAuthService', () => {
     );
     expect(prisma.accountToken.updateMany).not.toHaveBeenCalled();
     expect(prisma.customerAccount.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('invalida enlaces de recuperación anteriores al emitir uno nuevo', async () => {
+    prisma.customerAccount.findUnique.mockResolvedValue({
+      id: 'acc-1',
+      name: 'Cliente',
+      email: 'cliente@example.cl',
+    });
+
+    await expect(service.forgotPassword('cliente@example.cl')).resolves.toEqual(
+      expect.objectContaining({ ok: true }),
+    );
+    expect(prisma.accountToken.deleteMany).toHaveBeenCalledWith({
+      where: {
+        accountId: 'acc-1',
+        type: AccountTokenType.RESET_PASSWORD,
+        usedAt: null,
+      },
+    });
+    expect(prisma.accountToken.create).toHaveBeenCalledTimes(1);
   });
 
   it('nunca reactiva una cuenta suspendida con un enlace antiguo', async () => {

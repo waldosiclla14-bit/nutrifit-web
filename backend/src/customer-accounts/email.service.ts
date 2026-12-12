@@ -15,8 +15,15 @@ export class CustomerEmailService {
     return (process.env.EMAIL_API_URL || 'https://api.resend.com/emails').replace(/\/$/, '');
   }
 
-  private isProduction(): boolean {
-    return process.env.NODE_ENV === 'production';
+  private isDevelopment(): boolean {
+    // Render no define NODE_ENV históricamente: cualquier valor distinto de
+    // development/test se trata como producción para no filtrar tokens de
+    // verificación en la respuesta de la API.
+    return (
+      process.env.NODE_ENV === 'development' ||
+      process.env.NODE_ENV === 'test' ||
+      process.env.ALLOW_DEV_EMAIL_TOKENS === 'true'
+    );
   }
 
   async sendVerificationEmail(input: {
@@ -61,7 +68,7 @@ export class CustomerEmailService {
   }): Promise<CustomerEmailResult> {
     const apiKey = process.env.EMAIL_API_KEY;
     if (!apiKey) {
-      if (this.isProduction()) {
+      if (!this.isDevelopment()) {
         throw new ServiceUnavailableException(
           'El envío de correos no está configurado. Contacta a NutriFit.',
         );

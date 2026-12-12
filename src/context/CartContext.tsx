@@ -11,7 +11,7 @@ import {
 } from 'react';
 import type { Bundle, CartItem, Settings } from '@/types';
 import { PRODUCTS } from '@/data/seed';
-import { getSettings, subscribeStore } from '@/lib/store';
+import { DEFAULT_SETTINGS, getSettings, subscribeStore } from '@/lib/store';
 import { trackEvent } from '@/lib/analytics';
 import { apiFetch } from '@/lib/api';
 
@@ -67,11 +67,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
-  const [settings, setSettings] = useState<Settings>(() => getSettings());
+  // Los ajustes viven en localStorage: el valor inicial debe ser idéntico en
+  // servidor y cliente; se aplica el guardado justo después de montar.
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
 
   useEffect(() => {
     setItems(loadCart());
+    setSettings(getSettings());
     setHydrated(true);
     return subscribeStore(() => setSettings(getSettings()));
   }, []);

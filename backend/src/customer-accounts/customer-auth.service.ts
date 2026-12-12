@@ -241,10 +241,16 @@ export class CustomerAuthService {
       iss: 'nutrifit-api',
       aud: CUSTOMER_JWT_AUDIENCE,
     });
-    const isProd = process.env.NODE_ENV === 'production';
+    // Render no define NODE_ENV: tratarlo como desarrollo dejaría la cookie
+    // sin `Secure` en producción. Solo se permite HTTP en modos explícitamente
+    // locales, o con el opt-in NUTRIFIT_INSECURE_COOKIES=true.
+    const isLocalHttp =
+      process.env.NODE_ENV === 'development' ||
+      process.env.NODE_ENV === 'test' ||
+      process.env.NUTRIFIT_INSECURE_COOKIES === 'true';
     res.cookie(CUSTOMER_SESSION_COOKIE, accessToken, {
       httpOnly: true,
-      secure: isProd,
+      secure: !isLocalHttp,
       // La app usa un proxy mismo-origen (/erp), por lo que `none` (cross-site)
       // no es necesario y ampliaría la superficie de CORS.
       sameSite: 'lax',
@@ -283,10 +289,13 @@ export class CustomerAuthService {
   }
 
   async logout(res: Response) {
-    const isProd = process.env.NODE_ENV === 'production';
+    const isLocalHttp =
+      process.env.NODE_ENV === 'development' ||
+      process.env.NODE_ENV === 'test' ||
+      process.env.NUTRIFIT_INSECURE_COOKIES === 'true';
     res.clearCookie(CUSTOMER_SESSION_COOKIE, {
       httpOnly: true,
-      secure: isProd,
+      secure: !isLocalHttp,
       sameSite: 'lax',
       path: '/',
     });
@@ -477,6 +486,11 @@ export class CustomerAuthService {
     const raw = randomBytes(32).toString('base64url');
     const minutes = type === AccountTokenType.VERIFY_EMAIL ? VERIFY_TTL_MINUTES : RESET_TTL_MINUTES;
     const expiresAt = new Date(Date.now() + minutes * 60 * 1000);
+    // Emitir un enlace nuevo debe invalidar los anteriores aún no usados:
+    // un enlace robado no puede seguir vigente tras un reenvío.
+    await this.prisma.accountToken.deleteMany({
+      where: { accountId, type, usedAt: null },
+    });
     await this.prisma.accountToken.create({
       data: { accountId, type, tokenHash: hashToken(raw), expiresAt },
     });
