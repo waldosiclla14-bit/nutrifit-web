@@ -180,11 +180,24 @@ export function Recompensas({ token }: { token: string | null }) {
                     <Button
                       type="button"
                       size="sm"
-                      disabled={settling === order.id || !!order.rewardSettledAt}
+                      disabled={
+                        settling === order.id || !!order.rewardSettledAt || !order.customerAccountId
+                      }
+                      title={
+                        order.customerAccountId
+                          ? undefined
+                          : 'Pedido de invitado: se liquidará cuando el cliente se registre y el pedido se vincule a su cuenta.'
+                      }
                       onClick={() => void settle(order.id)}
                     >
                       <Gift size={14} className="mr-1" />
-                      {settling === order.id ? 'Liquidando…' : order.rewardSettledAt ? 'Liquidado' : 'Liquidar'}
+                      {settling === order.id
+                        ? 'Liquidando…'
+                        : order.rewardSettledAt
+                          ? 'Liquidado'
+                          : order.customerAccountId
+                            ? 'Liquidar'
+                            : 'Sin cuenta'}
                     </Button>
                   </td>
                 </tr>

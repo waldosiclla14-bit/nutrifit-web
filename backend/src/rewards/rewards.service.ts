@@ -64,6 +64,17 @@ export class RewardsService {
         reason: 'El pedido debe estar pagado y entregado y cumplir el mínimo configurado',
       };
     }
+    // Sin cuenta no hay a quién acreditar. No se marca el pedido como liquidado:
+    // si el cliente se registra después, `linkGuestOrders` lo vincula y el admin
+    // puede liquidarlo desde el panel.
+    if (!order.customerAccountId) {
+      return {
+        orderId,
+        accrued: false,
+        reason:
+          'El pedido es de invitado y no tiene cuenta NutriFit. Se liquidará cuando el cliente se registre y el pedido se vincule.',
+      };
+    }
 
     let purchase: RewardSettlement['purchase'];
     if (order.customerAccountId) {
@@ -156,7 +167,7 @@ export class RewardsService {
     // Marca de liquidación para el panel administrativo (no es la garantía de
     // idempotencia; esa la dan las restricciones únicas). Si no se pudo acreditar
     // (por ejemplo, cuenta aún no activa) NO se marca: el admin puede reintentar.
-    if (!order.customerAccountId || purchase?.applied || referral?.applied) {
+    if (purchase?.applied || referral?.applied) {
       await this.prisma.order
         .updateMany({
           where: { id: orderId, rewardSettledAt: null },

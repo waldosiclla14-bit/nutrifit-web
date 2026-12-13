@@ -62,6 +62,37 @@ describe('RewardsService', () => {
     expect(balance.buildCreditWrite).not.toHaveBeenCalled();
   });
 
+  it('no liquida ni marca pedidos sin cuenta NutriFit (invitados)', async () => {
+    prisma.order.findUnique.mockResolvedValueOnce({
+      ...paidDeliveredOrder,
+      customerAccountId: null,
+    });
+
+    const result = await service.settleOrder('order-1', 'admin-1');
+
+    expect(result.accrued).toBe(false);
+    expect(result.reason).toContain('invitado');
+    expect(result.purchase).toBeUndefined();
+    expect(result.referral).toBeUndefined();
+    expect(prisma.order.updateMany).not.toHaveBeenCalled();
+    expect(balance.buildCreditWrite).not.toHaveBeenCalled();
+    expect(prisma.rewardCredit.create).not.toHaveBeenCalled();
+  });
+
+  it('no liquida bonos si la cuenta todavía no está verificada', async () => {
+    prisma.customerAccount.findUnique.mockResolvedValueOnce({
+      status: 'PENDING_VERIFICATION',
+      emailVerifiedAt: null,
+    });
+
+    const result = await service.settleOrder('order-1');
+
+    expect(result.accrued).toBe(true);
+    expect(result.purchase).toBeUndefined();
+    expect(prisma.order.updateMany).not.toHaveBeenCalled();
+    expect(balance.buildCreditWrite).not.toHaveBeenCalled();
+  });
+
   it('acredita el bono de compra una sola vez al cliente verificado', async () => {
     const result = await service.settleOrder('order-1', 'admin-1');
 
