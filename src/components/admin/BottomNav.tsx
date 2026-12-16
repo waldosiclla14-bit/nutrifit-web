@@ -118,7 +118,7 @@ export function AdminBottomNav({
       {moreOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setMoreOpen(false)} />
-          <div className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-paper p-4 pb-safe shadow-2xl max-h-[85vh] overflow-y-auto">
+          <div className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-paper p-4 pb-safe shadow-2xl max-h-[85dvh] overflow-y-auto">
             <div className="mb-3 flex items-center justify-between border-b border-line pb-2">
               <div>
                 <p className="font-display text-base uppercase text-ink">NUTRIFIT BUSINESS OS</p>

@@ -13,12 +13,12 @@ export function DocumentViewer({ url, name, onBack }: { url: string; name: strin
       </div>
       <div className="bg-paper rounded-xl border border-line overflow-hidden">
         {url.startsWith('data:application/pdf') ? (
-          <iframe src={url} className="w-full h-[70vh]" title={name} />
+          <iframe src={url} className="w-full h-[70dvh]" title={name} />
         ) : (
           // storagePath puede ser un data: URI o un blob local: next/image no
           // puede optimizarlos y el visor necesita el archivo original.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={url} alt={name} className="w-full object-contain max-h-[70vh]" />
+          <img src={url} alt={name} className="w-full object-contain max-h-[70dvh]" />
         )}
       </div>
     </div>

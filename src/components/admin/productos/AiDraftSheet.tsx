@@ -191,7 +191,7 @@ export function AiDraftSheet({ open, token, onClose, onApply, onQueue }: Props) 
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-6">
-      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-line bg-paper shadow-xl sm:rounded-3xl">
+      <div className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-line bg-paper shadow-xl sm:rounded-3xl">
         <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
           <div>
             <h2 className="font-display text-base uppercase">Crear ficha con IA</h2>

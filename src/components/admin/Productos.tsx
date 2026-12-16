@@ -1538,7 +1538,7 @@ export function Productos({
 
       {editing && editForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setEditing(null)}>
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-line bg-paper p-6" onClick={(e) => e.stopPropagation()}>
+          <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-line bg-paper p-6" onClick={(e) => e.stopPropagation()}>
             <p className="font-display text-xl uppercase">Editar producto</p>
             <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
               <input

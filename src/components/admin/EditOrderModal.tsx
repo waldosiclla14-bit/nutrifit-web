@@ -213,7 +213,7 @@ export function EditOrderModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-3xl border border-line bg-paper" onClick={(e) => e.stopPropagation()}>
+      <div className="flex max-h-[90dvh] w-full max-w-2xl flex-col rounded-3xl border border-line bg-paper" onClick={(e) => e.stopPropagation()}>
         <div className="border-b border-line p-6">
           <p className="font-display text-xl uppercase">Editar orden</p>
           <p className="mt-1 text-sm text-muted">

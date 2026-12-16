@@ -1900,7 +1900,7 @@ export function Pos({ token, onLogout }: { token: string; onLogout: () => void }
       {showMobileCart && (
         <div className="fixed inset-0 z-50 lg:hidden" style={{ touchAction: 'manipulation' }}>
           <div className="absolute inset-0 bg-black/40" onClick={() => setShowMobileCart(false)} />
-          <div className="absolute inset-x-0 bottom-0 max-h-[92vh] overflow-y-auto rounded-t-2xl bg-paper shadow-xl" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
+          <div className="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-2xl bg-paper shadow-xl" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-paper px-4 py-3">
               <p className="flex items-center gap-2 font-display text-base uppercase">
                 <ShoppingCart size={16} /> Venta
@@ -1912,7 +1912,7 @@ export function Pos({ token, onLogout }: { token: string; onLogout: () => void }
 
             <div className="px-4 py-3">
               {/* Cart items */}
-              <div className="max-h-[25vh] space-y-1 overflow-y-auto">
+              <div className="max-h-[25dvh] space-y-1 overflow-y-auto">
                 {cart.map((l) => (
                   <div key={lineKey(l)} className="flex items-center gap-1.5 rounded-lg border border-line bg-soft/30 px-2.5 py-2">
                     <div className="min-w-0 flex-1">

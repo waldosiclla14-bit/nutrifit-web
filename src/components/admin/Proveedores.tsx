@@ -259,7 +259,7 @@ export function Proveedores({ token }: { token: string }) {
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onClick={() => setShowModal(false)}>
-          <div className="w-full max-w-md rounded-3xl border border-line bg-paper p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-md rounded-3xl border border-line bg-paper p-5 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-line pb-3">
               <h3 className="font-display text-base tracking-wide uppercase text-ink">
                 {editing ? 'Editar Proveedor' : 'Nuevo Proveedor'}
