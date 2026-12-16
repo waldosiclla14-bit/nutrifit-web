@@ -490,7 +490,8 @@ export function Pos({ token, onLogout }: { token: string; onLogout: () => void }
     setCart((cart) => {
       const existing = cart.find((l) => lineKey(l) === key);
       if (existing) {
-        if (stock > 0 && existing.quantity >= stock) return cart;
+        // El POS vende también cuando no hay stock (pedido directo): no se
+        // limita la cantidad al stock disponible.
         return cart.map((l) => (lineKey(l) === key ? { ...l, quantity: l.quantity + 1 } : l));
       }
       return [
@@ -515,7 +516,7 @@ export function Pos({ token, onLogout }: { token: string; onLogout: () => void }
   const setQty = (key: string, quantity: number) => {
     setCart((cart) =>
       cart
-        .map((l) => (lineKey(l) === key ? { ...l, quantity: Math.max(0, Math.min(l.stock, quantity)) } : l))
+        .map((l) => (lineKey(l) === key ? { ...l, quantity: Math.max(0, quantity) } : l))
         .filter((l) => l.quantity > 0),
     );
   };
@@ -728,28 +729,10 @@ export function Pos({ token, onLogout }: { token: string; onLogout: () => void }
     }
   };
 
-  const insufficientStock = (): { name: string; avail: number } | null => {
-    for (const l of cart) {
-      const p = products.find((x) => x.id === l.productId);
-      if (!p) continue;
-      if (l.variantId) {
-        const v = p.variants?.find((x) => x.id === l.variantId);
-        if (!v) continue;
-        if (l.quantity > v.stock) return { name: `${p.name} · ${v.name}`, avail: v.stock };
-      } else if (p.stock != null && l.quantity > p.stock) {
-        return { name: p.name, avail: p.stock };
-      }
-    }
-    return null;
-  };
-
   const checkout = async () => {
     if (savingRef.current || saving || cart.length === 0) return;
-    const stockIssue = insufficientStock();
-    if (stockIssue) {
-      toast.error(`Stock insuficiente: ${stockIssue.name} (disponible: ${stockIssue.avail})`);
-      return;
-    }
+    // El POS permite vender sin stock (venta directa / pedido). El backend
+    // sigue reservando y descontando stock cuando sí hay disponibilidad.
     if (showCashPay && pago < total) {
       toast.error(`Faltan ${formatPrice(total - pago)} para completar el pago en efectivo.`);
       return;
@@ -1415,32 +1398,26 @@ export function Pos({ token, onLogout }: { token: string; onLogout: () => void }
               {filtered.map((p) => {
                 const variants = p.variants?.filter((v) => v.active) || [];
                 const list = variants.length > 0 ? variants : [{ id: null as string | null, name: '', sku: p.sku || '', price: p.price, stock: p.stock ?? 999 }];
-                const outOfStock = list.length > 0 && list.every((v: any) => v.stock != null && v.stock <= 0);
                 return (
-                  <div key={p.id} className={`ds-card p-[14px] transition hover:shadow-sm ${outOfStock ? 'ds-card-action-danger' : ''}`}>
+                  <div key={p.id} className="ds-card p-[14px] transition hover:shadow-sm">
                     <p className="line-clamp-2 min-h-[2.5em] text-[14px] font-medium leading-snug text-ink">{p.name}</p>
-                    {outOfStock ? (
-                      <span className="ds-badge ds-badge-danger mt-1">agotado</span>
-                    ) : (
-                      <p className="mt-0.5 truncate text-[13px] text-[var(--text-secondary)]">{p.brand?.name || ' '}</p>
-                    )}
+                    <p className="mt-0.5 truncate text-[13px] text-[var(--text-secondary)]">{p.brand?.name || ' '}</p>
                     <div className="mt-1.5 space-y-1">
                       {list.map((v: any) => (
                         <button
                           key={v.id ?? p.id}
                           onClick={() => addToCart(p, v.id)}
-                          disabled={v.stock != null && v.stock <= 0}
-                          className="flex w-full items-center justify-between rounded-lg border border-line bg-soft/30 px-2 py-1.5 text-left transition hover:border-accent active:scale-[0.98] disabled:opacity-40"
+                          className="flex w-full items-center justify-between rounded-lg border border-line bg-soft/30 px-2 py-1.5 text-left transition hover:border-accent active:scale-[0.98]"
                         >
                           <span className="truncate text-xs font-medium">
                             {v.name || 'Sin variante'}
                             {v.stock != null && v.stock <= 0 ? (
-                              <span className="ds-badge ds-badge-danger ml-1">Sin stock</span>
+                              <span className="ml-1 text-[10px] font-normal text-muted">sin stock · venta directa</span>
                             ) : (
                               <span className="ml-1 text-[10px] font-normal text-muted">({Math.max(0, v.stock ?? 0)})</span>
                             )}
                           </span>
-                          <span className={`ml-2 shrink-0 text-sm font-medium tabular-nums ${outOfStock ? 'text-muted' : 'text-accent'}`}>{formatPrice(v.price)}</span>
+                          <span className="ml-2 shrink-0 text-sm font-medium tabular-nums text-accent">{formatPrice(v.price)}</span>
                         </button>
                       ))}
                     </div>
@@ -1473,7 +1450,7 @@ export function Pos({ token, onLogout }: { token: string; onLogout: () => void }
                   <Minus size={12} />
                 </button>
                 <span className="w-6 text-center text-xs font-medium tabular-nums">{l.quantity}</span>
-                <button onClick={() => setQty(lineKey(l), l.quantity + 1)} disabled={l.quantity >= l.stock} className="ds-stepper-btn" aria-label="Agregar uno">
+                <button onClick={() => setQty(lineKey(l), l.quantity + 1)} className="ds-stepper-btn" aria-label="Agregar uno">
                   <Plus size={12} />
                 </button>
                 <span className="w-14 text-right text-[11px] font-bold text-accent tabular-nums">{formatPrice(l.unitPrice * l.quantity)}</span>
@@ -1946,7 +1923,7 @@ export function Pos({ token, onLogout }: { token: string; onLogout: () => void }
                       <Minus size={12} />
                     </button>
                     <span className="w-7 text-center text-sm font-medium tabular-nums">{l.quantity}</span>
-                    <button onClick={() => setQty(lineKey(l), l.quantity + 1)} disabled={l.quantity >= l.stock} className="ds-stepper-btn" aria-label="Agregar uno">
+                    <button onClick={() => setQty(lineKey(l), l.quantity + 1)} className="ds-stepper-btn" aria-label="Agregar uno">
                       <Plus size={12} />
                     </button>
                     <span className="w-16 text-right text-xs font-bold text-accent tabular-nums">{formatPrice(l.unitPrice * l.quantity)}</span>

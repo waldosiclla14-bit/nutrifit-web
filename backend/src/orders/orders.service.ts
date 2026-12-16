@@ -381,7 +381,11 @@ export class OrdersService implements OnModuleInit {
         const variant = variantMap.get(item.variantId);
         if (!variant) throw new BadRequestException(`Variante ${item.variantId} no existe`);
         const available = variant.physicalStock - variant.reservedStock;
-        if (available < item.quantity) {
+        // El POS (pedido interno, con createdById) puede vender aunque no haya
+        // stock: es una venta directa / pedido. El checkout público sí exige
+        // stock disponible. La reserva y el descuento físico siguen siendo
+        // condicionales en SQL, así que nunca se genera stock negativo.
+        if (available < item.quantity && !data.createdById) {
           throw new BadRequestException(`Stock insuficiente para ${variant.variantName} (disponible: ${available})`);
         }
         const realPrice = variant.price ?? variant.product.basePrice ?? 0;
@@ -570,39 +574,43 @@ export class OrdersService implements OnModuleInit {
         // Verify that stock was actually reserved for all variants.
         // The WHERE clause in the UPDATE prevents negative stock but
         // silently succeeds with 0 rows if stock is insufficient.
-        const verifyIds = itemsWithCost.filter(i => i.variantId).map(i => i.variantId);
-        const verified = verifyIds.length
-          ? await this.prisma.productVariant.findMany({
-              where: { id: { in: verifyIds } },
-              select: { id: true, reservedStock: true, physicalStock: true, variantName: true },
-            })
-          : [];
-        const verifiedMap = new Map(verified.map(v => [v.id, v]));
-        for (const item of itemsWithCost) {
-          if (!item.variantId) continue;
-          const v = verifiedMap.get(item.variantId);
-          const origVariant = variantMap.get(item.variantId);
-          if (v && origVariant && v.reservedStock <= origVariant.reservedStock) {
-            // Release the coupon if claimed
-            if (couponClaimed && couponCode) {
-              await this.prisma.coupon
-                .updateMany({ where: { code: couponCode }, data: { usedAt: null, usedOrderId: null } })
+        // Las ventas del POS (createdById) son pedidos directos: no se cancelan
+        // por falta de stock, aunque la reserva condicional no haya aumentado.
+        if (!data.createdById) {
+          const verifyIds = itemsWithCost.filter(i => i.variantId).map(i => i.variantId);
+          const verified = verifyIds.length
+            ? await this.prisma.productVariant.findMany({
+                where: { id: { in: verifyIds } },
+                select: { id: true, reservedStock: true, physicalStock: true, variantName: true },
+              })
+            : [];
+          const verifiedMap = new Map(verified.map(v => [v.id, v]));
+          for (const item of itemsWithCost) {
+            if (!item.variantId) continue;
+            const v = verifiedMap.get(item.variantId);
+            const origVariant = variantMap.get(item.variantId);
+            if (v && origVariant && v.reservedStock <= origVariant.reservedStock) {
+              // Release the coupon if claimed
+              if (couponClaimed && couponCode) {
+                await this.prisma.coupon
+                  .updateMany({ where: { code: couponCode }, data: { usedAt: null, usedOrderId: null } })
+                  .catch(() => undefined);
+              }
+              if (balanceApplied > 0 && account) {
+                await this.balanceService.release({
+                  accountId: account.id,
+                  amount: balanceApplied,
+                  reason: `Saldo liberado por falta de stock en pedido ${orderNumber}`,
+                  orderId: order.id,
+                  idempotencyKey: `balance-release:${order.id}`,
+                  actorId: null,
+                }).catch(() => undefined);
+              }
+              await this.prisma.order
+                .updateMany({ where: { id: order.id }, data: { status: OrderStatus.CANCELLED } })
                 .catch(() => undefined);
+              throw new BadRequestException(`Stock insuficiente para ${item.variantName || v.variantName}`);
             }
-            if (balanceApplied > 0 && account) {
-              await this.balanceService.release({
-                accountId: account.id,
-                amount: balanceApplied,
-                reason: `Saldo liberado por falta de stock en pedido ${orderNumber}`,
-                orderId: order.id,
-                idempotencyKey: `balance-release:${order.id}`,
-                actorId: null,
-              }).catch(() => undefined);
-            }
-            await this.prisma.order
-              .updateMany({ where: { id: order.id }, data: { status: OrderStatus.CANCELLED } })
-              .catch(() => undefined);
-            throw new BadRequestException(`Stock insuficiente para ${item.variantName || v.variantName}`);
           }
         }
 

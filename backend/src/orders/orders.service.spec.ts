@@ -570,6 +570,39 @@ describe('OrdersService', () => {
       ).rejects.toThrow(BadRequestException);
     });
 
+    it('permite venta POS sin stock cuando hay createdById', async () => {
+      prisma.$queryRaw.mockResolvedValue([{ next: 1 }]);
+      prisma.$executeRaw.mockResolvedValue(undefined);
+      prisma.order.findUnique.mockResolvedValue(null);
+      prisma.productVariant.findMany.mockResolvedValue([
+        {
+          id: 'v1',
+          variantName: '2kg',
+          physicalStock: 0,
+          reservedStock: 0,
+          price: 30000,
+          costPrice: 20000,
+          product: { id: 'p1', name: 'Whey', basePrice: 30000, costPrice: 20000 },
+        },
+      ]);
+      prisma.$transaction.mockResolvedValue([{ id: 'order-1', orderNumber: 'NF-000001' }]);
+
+      const result = await service.create({
+        items: [{ productId: 'p1', variantId: 'v1', productName: 'Whey', variantName: '2kg', sku: 'W-2K', unitPrice: 30000, quantity: 10, total: 300000 }],
+        customerId: 'c1',
+        customerName: 'Test User',
+        customerPhone: '1234567890',
+        deliveryType: 'RETIRO_TIENDA',
+        paymentMethod: 'EFECTIVO',
+        subtotal: 300000,
+        total: 300000,
+        createdById: 'seller-1',
+      });
+
+      expect(result).toBeDefined();
+      expect(prisma.order.create).toHaveBeenCalled();
+    });
+
     it('accepts when stock is sufficient', async () => {
       prisma.$queryRaw.mockResolvedValue([{ next: 1 }]);
       prisma.$executeRaw.mockResolvedValue(undefined);
