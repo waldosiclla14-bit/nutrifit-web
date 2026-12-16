@@ -1106,7 +1106,10 @@ export function Pos({ token, onLogout }: { token: string; onLogout: () => void }
   };
 
   return (
-    <div className="container-px py-3 sm:py-4 lg:py-5 pt-safe" style={{ touchAction: 'manipulation' }}>
+    <div
+      className="container-px py-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-safe sm:py-4 lg:py-5 lg:pb-5"
+      style={{ touchAction: 'manipulation' }}
+    >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="section-label text-[10px] sm:text-xs">PUNTO DE VENTA</p>
