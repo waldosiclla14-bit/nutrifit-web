@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: 'NF POS',
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
   },
 };
 

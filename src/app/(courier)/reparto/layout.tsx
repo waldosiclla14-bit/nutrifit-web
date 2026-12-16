@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: 'NF Reparto',
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
   },
 };
 

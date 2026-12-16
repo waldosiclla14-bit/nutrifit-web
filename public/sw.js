@@ -1,4 +1,4 @@
-const CACHE = 'nutrifit-v7';
+const CACHE = 'nutrifit-v8';
 const PRECACHE = [
   '/',
   '/login',
@@ -91,14 +91,19 @@ self.addEventListener('fetch', (event) => {
 
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith('/api')) return;
+  // El frontend llama a la API por el proxy mismo-origen `/erp`. Cachear esas
+  // respuestas sirve datos stale entre sesiones y, sin conexión, devuelve HTML
+  // donde el cliente espera JSON. Nunca las intercepta el SW.
+  if (url.pathname.startsWith('/api') || url.pathname.startsWith('/erp')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy));
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, copy));
+          }
           return response;
         })
         .catch(() =>
@@ -123,12 +128,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Recursos no navegacionales (imágenes, fuentes, etc.): si no hay copia,
+  // responder con error en vez de devolver el HTML de `/` con otro MIME.
   event.respondWith(
-    fetch(request).catch(
-      () =>
-        caches.match(request).then(
-          (cached) => cached || caches.match('/'),
-        ),
-    ),
+    fetch(request).then((response) => {
+      if (response.ok) {
+        const copy = response.clone();
+        caches.open(CACHE).then((cache) => cache.put(request, copy));
+      }
+      return response;
+    }).catch(async () => {
+      const cached = await caches.match(request);
+      return cached || new Response('', { status: 503, statusText: 'Sin conexión' });
+    }),
   );
 });
