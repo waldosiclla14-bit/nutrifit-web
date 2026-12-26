@@ -19,7 +19,7 @@ import ReorderReminder from '@/components/product/ReorderReminder';
 import ProductReviews from '@/components/product/ProductReviews';
 import StockUrgency from '@/components/product/StockUrgency';
 import BundleOffers from '@/components/product/BundleOffers';
-import { packTiers, PACK_FIXED_TOTALS } from '@/lib/packs';
+import { packTiers, NO_PACK_TIERS_IDS, PACK_FIXED_TOTALS } from '@/lib/packs';
 import { getProductFaqs } from '@/lib/product-faqs';
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
@@ -52,9 +52,23 @@ export default function ProductDetail({
   const [activeImage, setActiveImage] = useState(img);
   useEffect(() => setActiveImage(img), [img]);
 
+  const showPackTiers = product.category !== 'accesorios' && !NO_PACK_TIERS_IDS.has(product.id);
   const tiers = useMemo(
-    () => packTiers(product.price, Math.min(3, stock), PACK_FIXED_TOTALS[product.id]),
-    [product.id, product.price, stock],
+    () =>
+      showPackTiers
+        ? packTiers(product.price, Math.min(3, stock), PACK_FIXED_TOTALS[product.id])
+        : [
+            {
+              qty: 1,
+              percent: 0,
+              label: '1 unidad',
+              shortLabel: '1x',
+              unitPrice: product.price,
+              total: product.price,
+              saving: 0,
+            },
+          ],
+    [product.id, product.price, stock, showPackTiers],
   );
   const tier = tiers.find((t) => t.qty === packQty) ?? tiers[0] ?? {
     qty: 1,
@@ -227,7 +241,7 @@ export default function ProductDetail({
             </div>
           )}
 
-          {product.category !== 'accesorios' && (
+          {showPackTiers && (
             <PackTiers tiers={tiers} value={tier.qty} onChange={setPackQty} />
           )}
 

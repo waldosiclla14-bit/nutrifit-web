@@ -36,6 +36,15 @@ export const PACK_FIXED_TOTALS: Record<number, Record<number, number>> = {
   38: { 1: 12000, 2: 22000, 3: 30000 },
 };
 
+/**
+ * Productos que por ahora se venden solo por unidad: no muestran el selector
+ * "Tamaño del pack" ni descuentos por cantidad. Son los 12 productos
+ * importados recién ingresados al catálogo (ids 41–52).
+ */
+export const NO_PACK_TIERS_IDS: ReadonlySet<number> = new Set([
+  41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52,
+]);
+
 /** Redondea hacia abajo al múltiplo de `$1.000` más cercano. */
 export function roundPrice(value: number, step = PRICE_STEP) {
   return Math.floor(value / step) * step;
