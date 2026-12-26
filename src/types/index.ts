@@ -23,6 +23,8 @@ export type Product = {
   category: string;
   categoryLabel: string;
   price: number;
+  /** Precio de compra interno (no se muestra en la tienda pública). */
+  costPrice?: number;
   oldPrice?: number;
   /**
    * `true` solo si el precio "antes" (`oldPrice`) es un precio realmente

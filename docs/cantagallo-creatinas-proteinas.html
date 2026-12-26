@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canta el Gallo · Creatinas y Proteínas</title>
+<style>
+  :root{--bg:#0f1115;--panel:#171a21;--line:#262b36;--txt:#eef1f6;--mut:#98a2b3;--accent:#5DD62C;--warn:#ffb020;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.4 system-ui,Segoe UI,Roboto,sans-serif}
+  header{position:sticky;top:0;z-index:20;background:rgba(15,17,21,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 18px}
+  .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  h1{font-size:17px;margin:0}
+  h1 small{color:var(--mut);font-weight:400;margin-left:8px}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  label{color:var(--mut);font-size:12px}
+  input[type=number],select{background:#0c0e12;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 9px;font:inherit;width:90px}
+  select{width:auto}
+  button{background:var(--accent);color:#0b1305;border:0;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer}
+  button.ghost{background:#222833;color:var(--txt);font-weight:600}
+  button:hover{filter:brightness(1.08)}
+  .hint{color:var(--mut);font-size:12px;margin-top:6px}
+  nav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 0}
+  nav a{color:var(--txt);text-decoration:none;font-size:12px;background:var(--panel);border:1px solid var(--line);padding:6px 10px;border-radius:999px}
+  nav a:hover{border-color:var(--accent)}
+  main{padding:14px 18px 60px;max-width:1500px;margin:0 auto}
+  section{margin-top:26px}
+  .cathead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:14px;position:sticky;top:64px;background:var(--bg);z-index:10;padding-top:6px}
+  .cathead h2{font-size:15px;margin:0}
+  .cathead .n{color:var(--mut);font-weight:400;font-size:12px;margin-left:6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .thumb{height:170px;background:#fff;display:flex;align-items:center;justify-content:center;padding:8px}
+  .thumb img{max-width:100%;max-height:100%;object-fit:contain}
+  .thumb .noimg{color:#666;font-size:12px}
+  .body{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .name{font-size:12.5px;font-weight:600;line-height:1.3;min-height:48px}
+  .meta{color:var(--mut);font-size:11px;word-break:break-all}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
+  .costo{font-size:12px;color:var(--mut)}
+  .costo b{color:var(--txt)}
+  .pct{display:flex;align-items:center;gap:4px}
+  .pct input{width:74px;text-align:right}
+  .publico{margin-top:4px;background:#0c0e12;border:1px solid var(--line);border-radius:8px;padding:6px 8px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .publico span{color:var(--mut);font-size:11px}
+  .pubwrap{display:flex;align-items:center;gap:3px;color:var(--accent);font-weight:700}
+  .pPub{width:98px;text-align:right;font-weight:700;font-size:15px;color:var(--accent);background:#141922;border:1px solid #2d3644;border-radius:6px;padding:4px 6px;font-family:inherit}
+  .pPub:focus{outline:1px solid var(--accent);border-color:var(--accent)}
+  .zero{outline:2px solid var(--warn)}
+  .card.neg .pPub{color:var(--warn);border-color:var(--warn)}
+  .card.neg .pct span{color:var(--warn);font-weight:700}
+  .sum{margin:22px 18px 60px;max-width:1500px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between}
+  .sum b{color:var(--accent)}
+  @media(max-width:640px){.cathead{top:92px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Canta el Gallo · Creatinas y Proteínas <small>12 productos · precio de compra y precio de venta al público editables</small></h1>
+    <div class="controls">
+      <label>% general</label>
+      <input id="globalPct" type="number" value="50" min="0" step="1">
+      <button id="applyAll" class="ghost">Aplicar a todo</button>
+      <label>Redondeo</label>
+      <select id="rounding">
+        <option value="10">a los $10</option>
+        <option value="50">a los $50</option>
+        <option value="100">a los $100</option>
+        <option value="1">sin redondeo</option>
+      </select>
+      <button id="exportCsv">Exportar CSV</button>
+      <button id="copyJson">Copiar JSON</button>
+    </div>
+  </div>
+  <div class="hint">Cada tarjeta muestra la imagen, el <b>Precio de compra</b> y el <b>Precio de venta al público</b>. Puedes editar el <b>%</b> (por categoría o por producto) o escribir directamente el precio de venta: al cambiarlo se recalcula el % implícito.</div>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<div class="sum" id="sum"></div>
+
+<script>
+const PRODUCTS = [{"nombre":"Creatina Creapure Dymatize, Sin Sabor 300grs 300 Grs","categoria":"Proteínas y Creatinas","precio":25390,"sku":"479500366949","codigo":"79207953241292","imagen":"img/creatina-creapure-dymatize-300g.webp"},{"nombre":"Creatina Monohidratada Ostrovit Sabor Cola 500 Grs Nutrición","categoria":"Proteínas y Creatinas","precio":10090,"sku":"7985646454","codigo":"79427143369732","imagen":"img/creatina-ostrovit-cola-500g.webp"},{"nombre":"Creatina Muscletech Micronizada Platinum Monohidratada Sin Sabor 400 Grs","categoria":"Proteínas y Creatinas","precio":31190,"sku":"10551515411","codigo":"79207953241271","imagen":"img/creatina-muscletech-platinum-400g.webp"},{"nombre":"Creatina Ostrovit Monohidratada sin sabor 1000 Grs. 10000 Grs","categoria":"Proteínas y Creatinas","precio":17790,"sku":"111223355789","codigo":"79207953241268","imagen":"img/creatina-ostrovit-1kg.webp"},{"nombre":"Creatina Ostrovit Monohidratada sin sabor 300 Grs","categoria":"Proteínas y Creatinas","precio":6690,"sku":"7781023321485","codigo":"79207953241269","imagen":"img/creatina-ostrovit-300g.webp"},{"nombre":"Creatina Ostrovit Monohidratada sin sabor 500 Grs","categoria":"Proteínas y Creatinas","precio":9390,"sku":"75220005111","codigo":"79207953241270","imagen":"img/creatina-ostrovit-500g.webp"},{"nombre":"Gomitas Creatina Y Vitamina D3 Sabor Manzana Nutra Pharm 90 Unidades","categoria":"Proteínas y Creatinas","precio":12090,"sku":"744841895","codigo":"79207953241315","imagen":"img/gomitas-creatina-d3-nutrapharm.webp"},{"nombre":"Dymatize ISO100 Gourmet Vanilla 1,34 lb","categoria":"Proteínas y Creatinas","precio":57390,"sku":"295951087","codigo":"79493262641020","imagen":"img/dymatize-iso100-vanilla-134lb.webp"},{"nombre":"Dymatize ISO100 Gourmet Chocolate 1,4 lb","categoria":"Proteínas y Creatinas","precio":54690,"sku":"1965161076","codigo":"1965161076","imagen":"img/dymatize-iso100-chocolate-14lb.webp"},{"nombre":"Dymatize ISO100 Gourmet Chocolate 5 lb","categoria":"Proteínas y Creatinas","precio":125000,"sku":"480051","codigo":"480051","imagen":"img/dymatize-iso100-chocolate-5lb.webp"},{"nombre":"OstroVit Fusion Pro Sweet Choco Bliss 2.000 g","categoria":"Proteínas y Creatinas","precio":38000,"sku":"5700375","codigo":"5700375","imagen":"img/ostrovit-fusion-pro-2kg.webp"},{"nombre":"OstroVit Whey Protein Chocolate 2.000 g","categoria":"Proteínas y Creatinas","precio":63390,"sku":"57069","codigo":"57069","imagen":"img/ostrovit-whey-protein-2kg.webp"}];
+const DEFAULT_PCT = 50;
+const DEFAULT_PUB = {"57069":80000,"480051":133000,"5700375":48000,"295951087":69000,"744841895":16500,"1965161076":69000,"479500366949":28000,"7985646454":15000,"10551515411":35000,"111223355789":27000,"7781023321485":10000,"75220005111":15000};
+const key = 'cantagallo-margen-v1';
+let state = {};
+try { state = JSON.parse(localStorage.getItem(key) || '{}'); } catch(e) { state = {}; }
+if (!state.pct) state.pct = {};
+if (!state.cat) state.cat = {};
+if (!state.pub) state.pub = {};
+if (Object.keys(state.pub).length === 0 && Object.keys(DEFAULT_PUB).length) state.pub = { ...DEFAULT_PUB };
+
+const fmt = n => '$' + Math.round(n).toLocaleString('es-CL');
+const roundTo = (n, r) => { r = Number(r); return r <= 1 ? Math.round(n) : Math.round(n / r) * r; };
+const hasPub = p => state.pub[p.sku] !== undefined && state.pub[p.sku] !== '' && state.pub[p.sku] !== null;
+const rounding = () => Number(document.getElementById('rounding').value);
+const calcFromPct = (p, pct) => roundTo(p.precio * (1 + pct / 100), rounding());
+const pctFor = p => hasPub(p)
+  ? (p.precio > 0 ? ((Number(state.pub[p.sku]) / p.precio - 1) * 100) : 0)
+  : (state.pct[p.sku] ?? state.cat[p.categoria] ?? DEFAULT_PCT);
+const calc = p => hasPub(p) ? Math.round(Number(state.pub[p.sku])) : calcFromPct(p, pctFor(p));
+const cleanPct = v => Math.round(v * 10) / 10;
+
+function save(){ try { localStorage.setItem(key, JSON.stringify(state)); } catch(e){} }
+
+const cats = [...new Set(PRODUCTS.map(p => p.categoria))];
+const nav = document.getElementById('nav');
+const main = document.getElementById('main');
+
+cats.forEach(cat => {
+  const a = document.createElement('a');
+  a.href = '#cat-' + encodeURIComponent(cat);
+  a.textContent = cat;
+  nav.appendChild(a);
+});
+
+cats.forEach(cat => {
+  const items = PRODUCTS.filter(p => p.categoria === cat);
+  const sec = document.createElement('section');
+  sec.id = 'cat-' + cat;
+  const cpct = state.cat[cat] ?? '';
+  const esc = cat.replace(/"/g, '&quot;');
+  sec.innerHTML = '<div class="cathead"><h2>' + cat + '<span class="n">' + items.length + ' productos</span></h2>' +
+    '<div class="controls"><label>% para toda la categoría</label>' +
+    '<input type="number" class="catPct" data-cat="' + esc + '" value="' + cpct + '" min="0" step="1">' +
+    '<button class="ghost catApply" data-cat="' + esc + '">Aplicar categoría</button></div></div>' +
+    '<div class="grid"></div>';
+  const grid = sec.querySelector('.grid');
+  items.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const img = p.imagen ? '<img loading="lazy" src="' + p.imagen + '" alt="">' : '<span class="noimg">Sin imagen</span>';
+    card.innerHTML = '<div class="thumb">' + img + '</div>' +
+      '<div class="body">' +
+        '<div class="name">' + p.nombre + '</div>' +
+        '<div class="meta">SKU ' + (p.sku || '—') + ' · Cód. ' + (p.codigo || '—') + '</div>' +
+        '<div class="row"><div class="costo">Precio de compra<br><b>' + fmt(p.precio) + '</b></div>' +
+        '<div class="pct"><input type="number" class="pPct" data-sku="' + p.sku + '" value="' + cleanPct(pctFor(p)) + '" min="0" step="0.1" title="% de venta al público"><span>%</span></div></div>' +
+        '<div class="publico"><span>Precio de venta al público</span><span class="pubwrap">$<input type="number" class="pPub" data-sku="' + p.sku + '" value="' + calc(p) + '" min="0" step="10" title="Editable: precio de venta al público"></span></div>' +
+      '</div>';
+    if (p.precio <= 0) card.querySelector('.publico').classList.add('zero');
+    grid.appendChild(card);
+  });
+  main.appendChild(sec);
+});
+
+function findInputs(sku) {
+  const el = [...document.querySelectorAll('.pPct')].find(x => x.dataset.sku === sku);
+  if (!el) return null;
+  const card = el.closest('.card');
+  return { pct: el, pub: card.querySelector('.pPub') };
+}
+function refreshCard(sku) {
+  const p = PRODUCTS.find(x => x.sku === sku);
+  const ins = findInputs(sku);
+  if (!p || !ins) return;
+  ins.pct.value = cleanPct(pctFor(p));
+  ins.pub.value = calc(p);
+  ins.pct.closest('.card').classList.toggle('neg', pctFor(p) < 0);
+}
+function refreshAll() {
+  PRODUCTS.forEach(p => refreshCard(p.sku));
+  document.querySelectorAll('.catPct').forEach(inp => {
+    inp.value = state.cat[inp.dataset.cat] ?? '';
+  });
+  renderSum(); save();
+}
+function renderSum() {
+  let costo = 0, pub = 0;
+  PRODUCTS.forEach(p => { costo += p.precio; pub += calc(p); });
+  const el = document.getElementById('sum');
+  el.innerHTML = '<div>Productos: <b>' + PRODUCTS.length + '</b></div>' +
+    '<div>Precio de compra total: <b>' + fmt(costo) + '</b></div>' +
+    '<div>Precio de venta al público total: <b>' + fmt(pub) + '</b></div>' +
+    '<div>Margen bruto total: <b>' + fmt(pub - costo) + '</b> (' + (costo ? ((pub - costo) / costo * 100).toFixed(1) : '0') + '% sobre costo)</div>';
+}
+
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.classList.contains('pPct')) {
+    const sku = t.dataset.sku;
+    state.pct[sku] = Number(t.value || 0);
+    delete state.pub[sku];
+    refreshCard(sku); renderSum(); save();
+  } else if (t.classList.contains('pPub')) {
+    const sku = t.dataset.sku;
+    const p = PRODUCTS.find(x => x.sku === sku);
+    if (t.value === '') delete state.pub[sku]; else state.pub[sku] = Number(t.value);
+    const ins = findInputs(sku);
+    if (ins) {
+      ins.pct.value = cleanPct(pctFor(p));
+      ins.pct.closest('.card').classList.toggle('neg', pctFor(p) < 0);
+    }
+    renderSum(); save();
+  } else if (t.classList.contains('catPct')) {
+    const cat = t.dataset.cat;
+    if (t.value === '') delete state.cat[cat]; else state.cat[cat] = Number(t.value);
+    renderSum(); save();
+  }
+});
+
+document.addEventListener('error', e => {
+  const t = e.target;
+  if (t && t.tagName === 'IMG') {
+    const span = document.createElement('span');
+    span.className = 'noimg';
+    span.textContent = 'Sin imagen';
+    t.replaceWith(span);
+  }
+}, true);
+
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('catApply')) {
+    const cat = e.target.dataset.cat;
+    const inp = [...document.querySelectorAll('.catPct')].find(x => x.dataset.cat === cat);
+    const v = Number(inp.value || 0);
+    state.cat[cat] = v;
+    PRODUCTS.filter(p => p.categoria === cat).forEach(p => { delete state.pct[p.sku]; delete state.pub[p.sku]; });
+    refreshAll();
+  }
+});
+
+document.getElementById('applyAll').addEventListener('click', () => {
+  const v = Number(document.getElementById('globalPct').value || 0);
+  state.cat = {}; state.pct = {}; state.pub = {};
+  cats.forEach(c => state.cat[c] = v);
+  refreshAll();
+});
+
+document.getElementById('rounding').addEventListener('change', refreshAll);
+
+document.getElementById('exportCsv').addEventListener('click', () => {
+  const lines = ['categoria,sku,codigo,nombre,precio_compra,porcentaje,precio_venta_publico,imagen'];
+  const esc = s => '"' + String(s ?? '').replace(/"/g, '""') + '"';
+  PRODUCTS.forEach(p => lines.push([p.categoria, p.sku, p.codigo, p.nombre, p.precio, cleanPct(pctFor(p)), calc(p), p.imagen].map(esc).join(',')));
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'cantagallo_precios_publicos.csv';
+  a.click();
+});
+
+document.getElementById('copyJson').addEventListener('click', async () => {
+  const data = PRODUCTS.map(p => ({ categoria: p.categoria, sku: p.sku, nombre: p.nombre, costo: p.precio, pct: cleanPct(pctFor(p)), publico: calc(p) }));
+  const txt = JSON.stringify(data);
+  try { await navigator.clipboard.writeText(txt); alert('JSON copiado al portapapeles (' + data.length + ' productos).'); }
+  catch(e) { prompt('Copia este JSON:', txt); }
+});
+
+refreshAll();
+</script>
+</body>
+</html>
